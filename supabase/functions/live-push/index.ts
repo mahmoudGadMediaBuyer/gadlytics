@@ -8,7 +8,7 @@
 // Nothing on any ad account is changed. Heartbeat + per-source state: docs sys/live_sync.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const VERSION = "1.1.0";
+const VERSION = "1.2.0";
 const env = (k: string) => Deno.env.get(k) || "";
 const SB_URL = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
 const sb = createClient(SB_URL, SRK, { auth: { persistSession: false } });
@@ -68,9 +68,12 @@ async function rebuild(client: string, from: string) {
 
 // ───────── /req — has the site asked for a refresh? ─────────
 async function epReq() {
-  const [c, p, d] = await Promise.all([getDoc("sys/campreq"), getDoc("sys/pullreq"), getDoc(DOC)]);
+  const [c, p, d, cs] = await Promise.all([getDoc("sys/campreq"), getDoc("sys/pullreq"), getDoc(DOC), getDoc("config/season")]);
   const pick = (x: any) => x ? { at: Number(x.at) || 0, status: x.status || null, client: x.client || null } : null;
-  return { today: today(), campreq: pick(c), pullreq: pick(p), sources: d?.sources || {} };
+  // 1.2.0: season mode (same rule as season-tick: !off && (on || today >= auto_start)) — the extension speeds up only while it is on
+  const auto = ISO.test(String(cs?.auto_start || "")) ? String(cs?.auto_start) : "2027-01-09";
+  const season = !cs?.off && (!!cs?.on || today() >= auto);
+  return { today: today(), campreq: pick(c), pullreq: pick(p), sources: d?.sources || {}, season };
 }
 
 // ───────── /tiktok — one account, one day, rows = one per ad group (from the «Ad» tab of Ads Manager) ─────────
