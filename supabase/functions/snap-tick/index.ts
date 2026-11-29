@@ -11,6 +11,7 @@
 // the change since the previous snapshot, and a warning when a source the numbers depend on is stale.
 // Heartbeat: docs sys/snaptick. READ-ONLY on every ad platform (camp-refresh only reads).
 import { createClient } from "jsr:@supabase/supabase-js@2";
+const OWN_KZ = ["meta", "tiktok", "snap", "bio", "com", "DM"];
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "content-type": "application/json" } });
@@ -63,7 +64,7 @@ async function snapClient(c: any, day: string, T: string, live: any, kz: any, se
     rev.store = { r: r2(cv.reduce((s, x) => s + n(x.revenue), 0)), d: cv.reduce((s, x) => s + n(x.purchases), 0) };
   } else {
     const kd = await all((a, b) => sb.from("khzama_link_daily").select("platform,donations,amount").eq("client_id", cid).eq("date", day).range(a, b));
-    for (const r of kd) { if (!r.platform) continue; const k = String(r.platform); rev[k] = rev[k] || { r: 0, d: 0 }; rev[k].r = r2(rev[k].r + n(r.amount)); rev[k].d += n(r.donations); }
+    for (const r of kd) { if (!OWN_KZ.includes(String(r.platform))) continue; /* own links only (ME/TT/SC + bio/com/DM) */ const k = String(r.platform); rev[k] = rev[k] || { r: 0, d: 0 }; rev[k].r = r2(rev[k].r + n(r.amount)); rev[k].d += n(r.donations); }
   }
 
   const S = Object.values(spend).reduce((a, b) => a + b, 0), R = Object.values(rev).reduce((a, x) => a + x.r, 0), D = Object.values(rev).reduce((a, x) => a + x.d, 0);
