@@ -8,7 +8,7 @@
 // Nothing on any ad account is changed. Heartbeat + per-source state: docs sys/live_sync.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 const env = (k: string) => Deno.env.get(k) || "";
 const SB_URL = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
 const sb = createClient(SB_URL, SRK, { auth: { persistSession: false } });
@@ -54,10 +54,11 @@ async function setDoc(path: string, d: Record<string, unknown>) {
   const { error } = await sb.from("docs").upsert({ path, coll: "sys", data: d, updated_at: new Date().toISOString() });
   if (error) throw new E(500, "db", "خطأ في قاعدة البيانات: " + error.message);
 }
+// 1.1.0: one atomic SQL update (public.live_sync_mark) — the extension now reads its sources in parallel, and a
+// read-modify-write here would let two sources overwrite each other's state
 async function mark(source: string, patch: Record<string, unknown>) {
-  const d = (await getDoc(DOC)) || {}; const sources = { ...(d.sources || {}) };
-  sources[source] = { ...(sources[source] || {}), ...patch };
-  await setDoc(DOC, { ...d, sources, last_at: Date.now(), version: VERSION });
+  const { error } = await sb.rpc("live_sync_mark", { p_source: source, p_patch: patch, p_version: VERSION });
+  if (error) throw new E(500, "db", "خطأ في قاعدة البيانات: " + error.message);
 }
 async function rebuild(client: string, from: string) {
   const fn = client === "dm1n4an" ? "rebuild_entries_dm1n4an" : "rebuild_entries_3sa3k1k";
@@ -90,7 +91,7 @@ async function epTiktok(b: any) {
   }
   const total = num(b?.total?.spend), sum = Math.round(out.reduce((a, r) => a + r.spend, 0) * 100) / 100;
   if (!(total >= 0) || Math.abs(total - sum) > 0.05 + total * 0.001) throw new E(409, "mismatch", `مجموع الصفوف (${sum}) مش زي إجمالي الصفحة (${total}) — الصفحة غالباً مكملتش تحميل`);
-  limit("tt|" + acc + "|" + date, 50e3);
+  limit("tt|" + acc + "|" + date, 15e3);   // 1.7.0: 15 s (was 50) — a site press right after a timer run must not be refused
   // guard: a half-loaded page must never shrink a day (stored by MCP or an earlier read)
   const { data: st } = await sb.from("ad_daily").select("spend").eq("client_id", cfg.client).eq("date", date).eq("platform", "tiktok").eq("level", "ad").eq("account_id", acc);
   const stored = Math.round((st || []).reduce((a: number, r: any) => a + (Number(r.spend) || 0), 0) * 100) / 100;
@@ -114,7 +115,7 @@ async function epBackend(b: any) {
     rows.push({ client_id: "dm1n4an", date, channel: "backend", os: "all", source_raw: "dimaan_backend", source: "total", platform: "total", campaign: "",
       purchases: o, revenue: Math.round(r * 100) / 100, new_customers: nc, new_customer_revenue: Math.round(nr * 100) / 100, pulled_at: new Date().toISOString() });
   }
-  limit("backend", 50e3);
+  limit("backend", 15e3);
   // guard: a day's orders never drop below half of what is stored (unless stored < 4)
   const { data: st } = await sb.from("conv_daily").select("date,purchases").eq("client_id", "dm1n4an").eq("channel", "backend").in("date", rows.map((r) => r.date));
   for (const s of st || []) { const n = rows.find((r) => r.date === s.date); if (n && Number(s.purchases) >= 4 && n.purchases < Number(s.purchases) * 0.5) throw new E(409, "guard", `طلبات ${s.date} (${n.purchases}) أقل من نص المتخزن (${s.purchases}) — مفيش حاجة اتغيرت`); }
