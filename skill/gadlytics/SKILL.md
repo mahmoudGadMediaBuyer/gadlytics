@@ -208,3 +208,5 @@ Mac sizes (final, Nov 10): `html.ma-desk .ma{max-width:none;margin:0}`; `.ma-spl
 - When a snapshot is due it writes `public.snapshots` and pushes one notification per client with the numbers (kind `snapshot`). Heartbeat: `sys/snaptick`.
 - To test: POST {"force":true} with the anon header copied from the `gad-season-tick` cron command.
 - Do not revive the Claude task `gadlytics-snapshots`. It read Khzama request headers.
+
+- **Live refresh 1.7.0 (Nov 29 2026):** khzama-live reads TikTok ديمان / TikTok ملبي / backend in parallel (one pinned tab each); `sitebridge.js` starts a run ~1 s after «تحديث الأرقام» on the Mac; check every 30 s for phone presses; site polls `sys/live_sync` every 8 s for 5 min after a press; live-push 1.1.0 writes state via `public.live_sync_mark` (atomic), rate limit 15 s. TikTok campaign builds go through the TikTok MCP first (Paused/DISABLE), Chrome draft only as fallback. README «khzama-live 1.7.0».
