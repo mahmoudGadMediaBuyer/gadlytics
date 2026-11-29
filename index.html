@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261129113635">
+<meta name="gad-build" content="20261129131820">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261129113635", last=0;
+(function(){ var B="20261129131820", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -1218,6 +1218,12 @@ html:not([data-theme="dark"]) .lc,html:not([data-theme="dark"]) .lc-modal,html[d
 .lc-rep.open>button svg{transform:rotate(180deg)}
 .lc-rept{display:none;padding:0 12px 12px;font-size:13px;line-height:1.75;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;text-align:start}
 .lc-rep.open .lc-rept{display:block}
+.lc-rept .lc-rl{margin:2px 0 6px;white-space:normal}
+.lc-rept .lc-rk{color:var(--ink-3);font-weight:600}
+.lc-rept .lc-rv{color:var(--ink);font-weight:800;overflow-wrap:anywhere;unicode-bidi:plaintext}
+.lc-rept .lc-cp{margin-inline-start:6px;padding:1px 8px;font-size:11px;font-weight:700;border:1px solid var(--line);border-radius:6px;background:transparent;color:var(--ink-2);cursor:pointer;vertical-align:middle}
+.lc-rept .lc-cp:hover{color:var(--ink);border-color:var(--ink-3)}
+.lc-rept .lc-rx{white-space:pre-wrap}
 .lc-acts{display:flex;gap:6px;flex-wrap:wrap}
 .lc-chat{border-top:1px dashed var(--line-2);padding-top:8px;display:flex;flex-direction:column;gap:7px}
 .lc-chat-h{font-size:12.5px;font-weight:700;color:var(--ink-2);display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}
@@ -15801,7 +15807,7 @@ function snapAccOpts(f){ if(f.platform==="Snapchat"&&!f.snapAcc){ const d0=snapA
   return '<option value="">— اختار —</option>'+snapAccs().map(a=>'<option value="'+E(a.account_id)+'"'+(f.snapAcc===a.account_id?" selected":"")+">"+E(a.account_name+" · "+(a.currency==="SAR"?"ريال":a.currency==="USD"?"دولار":a.currency)+" ("+a.currency+")")+"</option>").join(""); }
 /* المبالغ بتتكتب بالريال دايماً؛ على حساب الدولار بتتحول بنفس سعر camp-apply الثابت (÷ 3.75) */
 function fxTxt(f,sar){ const a=snapAcc(f),n=parseFloat(String(sar==null?"":sar).replace(/,/g,"")); if(f.platform!=="Snapchat"||!a||!(a.fx>0)||a.fx===1||!(n>0)) return ""; return "= "+(a.currency==="USD"?"$":"")+(n/a.fx).toFixed(2)+(a.currency==="USD"?"":" "+a.currency); }
-function intro(p){ const w={TikTok:"ابنيها على TikTok بالـ MCP (الأوامر المباشرة) على طول وسيبها Paused (DISABLE، من غير ما تنشر)، وAuto-generated assets والتحسينات التلقائية OFF في كل إعلان (creative_auto_add_toggle=false و creative_auto_enhancement_strategy_list=[]). ولو الـ MCP ماينفعش يبقى من TikTok Ads Manager في Chrome وسيبها درافت",Snapchat:"ابنيها على Snapchat بالـ Marketing API وسيبها Paused (من غير ما تنشر)، ولو الـ API ماينفعش يبقى من Snap Ads Manager في Chrome وسيبها درافت",Meta:"ابنيها على Meta بالـ connector وسيبها Paused (من غير ما تنشر)"}[p];
+function intro(p){ const w={TikTok:"تيك توك: ما تبنيش الحملة على TikTok خالص — محمود بيبنيها بإيده. اعمل أداة الإطلاق (كل الـ Ad sets) وروابط خزامى بس، وبعدين اكتب «شيت البناء» في التقرير: اسم الحملة، وكل Ad set باسمه وإعداداته من البريف، واسم كل إعلان، والفيديوهات (Creative ID واسم الملف)، ولينك كل إعلان بالـ UTM — جاهز للنسخ. وخلّصها كـ «جاهزة» من غير ما تلمس TikTok",Snapchat:"ابنيها على Snapchat بالـ Marketing API وسيبها Paused (من غير ما تنشر)، ولو الـ API ماينفعش يبقى من Snap Ads Manager في Chrome وسيبها درافت",Meta:"ابنيها على Meta بالـ connector وسيبها Paused (من غير ما تنشر)"}[p];
   return "اعمل الحملة دي من تمكين ادز مانجر. "+w+". ما تستناش موافقات: انطلق على طول، وما تنشرش ولا تفعّل حاجة.\n\n"; }
 function bidText(f){ const v=f.v; if(!hasTC(f)) return v.bid||""; if(cpaCustoms(f).length) return v.bid+" ( من اسم كل Custom )"; return v.targetCost?v.bid+" ( "+v.targetCost+" SAR )":v.bid; }
 function buildBrief(f){
@@ -16057,7 +16063,7 @@ function cardHTML(r){
     (act?'<div class="lc-stepl"><b class="lc-pct num">'+ltr(pct+"%")+"</b> · "+E(r.step||(r.state==="starting"?"الماك استلمها — بتبدأ تتبني":"بتتبني على الماك"))+' <span class="lc-age" style="color:var(--ink-3)">· '+ageTxt(r)+"</span></div>":"")+
     (fin?'<div class="lc-stepl">'+(r.state==="stopped"?'<b class="lc-pct num">'+ltr(pct+"%")+"</b> · وقفت هنا":'<b class="lc-pct num">'+ltr("100%")+"</b> · خلصت")+(ageTxt(r)?' <span style="color:var(--ink-3)">· '+ageTxt(r)+"</span>":"")+"</div>":"")+
     (r.state==="stopped"?'<div class="lc-why"><b>السبب:</b> '+E(r.stop_reason||"—").replace(/\d{14}/g,m=>ltr(m))+"</div>":"")+
-    (r.has_report?'<div class="lc-rep'+(ST.open[r.id]?" open":"")+'"><button type="button" data-a="lcRep" data-id="'+r.id+'" aria-expanded="'+(!!ST.open[r.id])+'"><span>التقرير</span>'+IC.down+'</button><div class="lc-rept" dir="auto">'+E(ST.rep[r.id]!=null?ST.rep[r.id]:"بيحمّل…")+"</div></div>":"")+
+    (r.has_report?'<div class="lc-rep'+(ST.open[r.id]?" open":"")+'"><button type="button" data-a="lcRep" data-id="'+r.id+'" aria-expanded="'+(!!ST.open[r.id])+'"><span>التقرير</span>'+IC.down+'</button><div class="lc-rept" dir="auto">'+(ST.rep[r.id]!=null?repHTML(ST.rep[r.id]):"بيحمّل…")+"</div></div>":"")+
     chatHTML(r)+
     '<div class="lc-acts"><button type="button" class="btn btn-s" data-a="lcBrief" data-id="'+r.id+'">البريف</button>'+(r.is_test?"":'<button type="button" class="btn btn-s" data-a="lcRepeat" data-id="'+r.id+'">كرّر</button>')+
       ((act||r.state==="queued")&&!r.is_test?(r.pause_requested?'<button type="button" class="btn btn-s" data-a="lcPause" data-v="resume" data-id="'+r.id+'">'+(r.state==="queued"?"كمّل":"الغي الإيقاف المؤقت")+"</button>":'<button type="button" class="btn btn-s" data-a="lcPause" data-v="pause" data-id="'+r.id+'">إيقاف مؤقت</button>'):"")+
@@ -16093,7 +16099,11 @@ function paintList(){
 async function loadReport(id){ if(ST.rep[id]!=null&&ST.rep["@"+id]===(ST.rows.find(r=>r.id===id)||{}).updated_at) return;
   try{ const q=await sb().from("launch_queue").select("report,updated_at").eq("id",id).maybeSingle(); ST.rep[id]=(q.data&&q.data.report)||"مفيش تقرير."; ST.rep["@"+id]=q.data&&q.data.updated_at; }
   catch(e){ ST.rep[id]="مش قادر أحمّل التقرير."; }
-  const el=document.querySelector('.lc-card[data-id="'+id+'"] .lc-rept'); if(el) el.textContent=ST.rep[id]; }
+  const el=document.querySelector('.lc-card[data-id="'+id+'"] .lc-rept'); if(el) el.innerHTML=repHTML(ST.rep[id]); }
+/* Nov 29 2026 — «شيت البناء»: سطر «**Label:** **value**» بيتعرض بولد وجنبه زرار copy بينسخ القيمة كلها؛ أي **نص** تاني بيبقى بولد */
+function repHTML(t){ return String(t==null?"":t).split("\n").map(l=>{ const m=/^\s*\*\*(.+?):?\*\*:?\s*\*\*(.+)\*\*\s*$/.exec(l);
+    if(m) return '<div class="lc-rl"><span class="lc-rk">'+E(m[1].replace(/:$/,""))+':</span> <b class="lc-rv">'+E(m[2])+'</b> <button type="button" class="lc-cp" data-a="lcCopyLine">copy</button></div>';
+    return '<div class="lc-rx">'+(l.trim()? E(l).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>") : "&nbsp;")+"</div>"; }).join(""); }
 
 /* ═════════ الإطلاق ═════════ */
 async function launch(){
@@ -16288,6 +16298,9 @@ Object.assign(ACT,{
     try{ const r=await sb().functions.invoke("media-sync",{body:{}}); if(r.error||(r.data&&r.data.error)) throw new Error((r.data&&r.data.error)||r.error.message); try{ LB.data=null; MA.data=null; NEWM.loaded=false; }catch(_){} await loadLib(true); toast("المكتبة اتحدّثت من Airtable"); }
     catch(e){ toast("المكتبة مااتحدّثتش: "+String((e&&e.message)||e).slice(0,100),true); await loadLib(true); }
     const nb=$("#lcLibSync"); if(nb){ nb.disabled=false; nb.textContent=t; } },
+  lcCopyLine:b=>{ const v=b.parentNode.querySelector(".lc-rv"); if(!v) return; const t=v.textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{ b.textContent="✓ copied"; setTimeout(()=>{ b.textContent="copy"; },1500); },
+      ()=>{ const r=document.createRange(); r.selectNodeContents(v); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="متعلّم — Cmd+C"; }); },
   lcCopyBrief:b=>{ const t=$("#lcBriefT").textContent; (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>{ b.textContent="اتنسخ"; },()=>{ const r=document.createRange(); r.selectNodeContents($("#lcBriefT")); const s=getSelection(); s.removeAllRanges(); s.addRange(r); b.textContent="متعلّم — انسخ"; }); },
   lcModalClose:()=>closeLc(),
   lcModalBg:(b,e)=>{ if(Date.now()-(window.__shAt||0)<600) return; if(e.target===b) closeLc(); },
