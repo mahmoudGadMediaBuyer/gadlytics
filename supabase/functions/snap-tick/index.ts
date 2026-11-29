@@ -109,12 +109,17 @@ Deno.serve(async (req: Request) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
   const t0 = Date.now();
   let b: any = {}; try { b = await req.json(); } catch { /* cron sends {} */ }
-  const cfg: any = (await getDoc("config/snapsched")) || {};
-  const every = n(cfg.every), start = hm(cfg.start) ?? 9 * 60, r = riy(t0), minOfDay = r.getUTCHours() * 60 + r.getUTCMinutes();
+  const [cfg0, cs]: any[] = await Promise.all([getDoc("config/snapsched"), getDoc("config/season")]);
+  const cfg: any = cfg0 || {};
+  // v3 (Nov 29 2026): season mode (config/season, same rule as season-tick) = a snapshot every 15 min, round the clock (from 00:00)
+  const sAuto = /^\d{4}-\d{2}-\d{2}$/.test(String(cs?.auto_start || "")) ? String(cs.auto_start) : "2027-01-09";
+  const season = !cs?.off && (!!cs?.on || riyDay(t0) >= sAuto);
+  const every = season ? 15 : n(cfg.every), start = season ? 0 : (hm(cfg.start) ?? 9 * 60), r = riy(t0), minOfDay = r.getUTCHours() * 60 + r.getUTCMinutes();
   const requested = cfg.requested ? Date.parse(cfg.requested) : 0;
   const nextAt = cfg.nextAt ? Date.parse(cfg.nextAt) : 0;
   const reqDue = requested > 0 && requested <= t0 + 60e3;                                   // a press from the site (never one from the future)
-  const timerDue = every > 0 && minOfDay >= start && (!nextAt || t0 >= nextAt - 30e3);
+  // a nextAt further away than one interval (e.g. left from an hourly schedule) does not hold the season's 15-min pace
+  const timerDue = every > 0 && minOfDay >= start && (!nextAt || t0 >= nextAt - 30e3 || nextAt - t0 > every * MIN);
   if (!reqDue && !timerDue && !b?.force) return json({ ok: true, due: false, every, nextAt: cfg.nextAt || null, ms: Date.now() - t0 });
 
   const hb: any = (await getDoc("sys/snaptick")) || {};
@@ -128,15 +133,15 @@ Deno.serve(async (req: Request) => {
 
   const out: any[] = [];
   try {
-    const [app, live, kz, season] = await Promise.all([getDoc("config/app"), getDoc("sys/live_sync"), getDoc("sys/khzama_live"), getDoc("sys/season")]);
-    const seasonFresh = !!season?.active && season?.last_tick_at && t0 - Date.parse(season.last_tick_at) < 3 * MIN;
+    const [app, live, kz, seasonHb] = await Promise.all([getDoc("config/app"), getDoc("sys/live_sync"), getDoc("sys/khzama_live"), getDoc("sys/season")]);
+    const seasonFresh = !!seasonHb?.active && seasonHb?.last_tick_at && t0 - Date.parse(seasonHb.last_tick_at) < 3 * MIN;
     const clients: any[] = ((app?.clients) || []).filter((c: any) => c && c.id && (!b?.client || c.id === b.client));
     for (const c of clients) {
       try { out.push(await snapClient(c, day, T, live, kz, seasonFresh)); }
       catch (e) { out.push({ client: c.id, error: String((e as Error)?.message || e).slice(0, 200) }); }
     }
   } finally {
-    await setDoc("sys/snaptick", { running: false, started_at: t0, last_at: Date.now(), taken_at: T, reason: reqDue ? "request" : timerDue ? "timer" : "force", ms: Date.now() - t0,
+    await setDoc("sys/snaptick", { running: false, started_at: t0, last_at: Date.now(), taken_at: T, reason: reqDue ? "request" : timerDue ? (season ? "season" : "timer") : "force", season, every, ms: Date.now() - t0,
       clients: Object.fromEntries(out.map((x) => [x.client, { total: x.total, push: x.push, skipped: x.skipped, error: x.error, refresh: x.refresh }])) });
   }
   return json({ ok: true, taken_at: T, next: nx, ms: Date.now() - t0, clients: out });
