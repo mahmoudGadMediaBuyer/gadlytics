@@ -11,6 +11,9 @@
 // Revenue = Khzama only (khzama_link_daily); platform purchases are never used. Rules that need revenue only run when Khzama is fresh.
 // Input (all optional): {dry:true → evaluate only, no refresh / snapshot / send · force:true → ignore throttle + hours · only:[rule keys]}
 import { createClient } from "jsr:@supabase/supabase-js@2";
+// Nov 29 2026: only Mahmoud's own Khzama links count (ME/TT/SC → meta/tiktok/snap, + bio/com/DM). WhatsApp, abandoned-cart,
+// Google/YAS and data links belong to other teams — they were inflating the total ROAS alarm and the 7-day CPA baseline.
+const OWN_KZ = ["meta", "tiktok", "snap", "bio", "com", "DM"];
 
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type", "Access-Control-Allow-Methods": "POST, OPTIONS" };
 const json = (o: unknown, status = 200) => new Response(JSON.stringify(o), { status, headers: { ...cors, "content-type": "application/json" } });
@@ -111,7 +114,7 @@ Deno.serve(async (req: Request) => {
     for (const c of clients) {
       const [ad, kz] = await Promise.all([
         pageAll(sb.from("ad_daily").select("spend").eq("client_id", c.id).eq("level", "ad").gte("date", addDay(D, -7)).lte("date", addDay(D, -1)).order("ad_id")),
-        pageAll(sb.from("khzama_link_daily").select("donations").eq("client_id", c.id).gte("date", addDay(D, -7)).lte("date", addDay(D, -1)).order("link_id")),
+        pageAll(sb.from("khzama_link_daily").select("donations").eq("client_id", c.id).in("platform", OWN_KZ).gte("date", addDay(D, -7)).lte("date", addDay(D, -1)).order("link_id")),
       ]);
       const s = ad.reduce((t, r) => t + Number(r.spend || 0), 0), o = kz.reduce((t, r) => t + Number(r.donations || 0), 0);
       cpaCache.vals[c.id] = o >= 10 && s > 0 ? Math.round(s / o * 100) / 100 : null;
@@ -142,8 +145,8 @@ Deno.serve(async (req: Request) => {
     // Khzama now
     let kzAt = 0; const kzCode: Record<string, number> = {}; let kzTotal = 0, kzDon = 0;
     if (hasKz) {
-      const kz = await pageAll(sb.from("khzama_link_daily").select("camp_no,donations,amount,pulled_at").eq("client_id", cid).eq("date", D).order("link_id"));
-      for (const r of kz) { const t = ms(r.pulled_at || ""); if (t > kzAt) kzAt = t; kzTotal += Number(r.amount || 0); kzDon += Number(r.donations || 0); if (r.camp_no) kzCode[r.camp_no] = (kzCode[r.camp_no] || 0) + Number(r.amount || 0); }
+      const kz = await pageAll(sb.from("khzama_link_daily").select("camp_no,platform,donations,amount,pulled_at").eq("client_id", cid).eq("date", D).order("link_id"));
+      for (const r of kz) { const t = ms(r.pulled_at || ""); if (t > kzAt) kzAt = t; if (!OWN_KZ.includes(String(r.platform))) continue; /* freshness from every row, totals from own links only */ kzTotal += Number(r.amount || 0); kzDon += Number(r.donations || 0); if (r.camp_no) kzCode[r.camp_no] = (kzCode[r.camp_no] || 0) + Number(r.amount || 0); }
       ev.khzamaAt = kzAt ? new Date(kzAt).toISOString() : null; ev.revenue = Math.round(kzTotal); ev.donations = kzDon;
     }
 
