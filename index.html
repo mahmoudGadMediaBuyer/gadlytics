@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261118131317">
+<meta name="gad-build" content="20261129092006">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261118131317", last=0;
+(function(){ var B="20261129092006", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -15194,6 +15194,8 @@ function cpFast(){ const k="cpFast|"+cpCid(); if(CP.fast&&CP.fast.cid===cpCid())
 ACT.cpRefresh=async()=>{ if(CP.fbusy){ CP.fagain=true; toast(L("فيه تحديث شغال — هيتعاد تاني أول ما يخلص","A refresh is running — it will run again right after")); return; } const cid=cpCid(), b=todayISO(), a=b, conv=convClient(cid);   // النهارده بس: من 12 بالليل (الرياض) لحد اللحظة دي
   CP.fbusy=true; if(CP.per!=="t"){ CP.per="t"; CP.key=""; } if(maOn()) maPrefsSave(); render();
   try{ await RT.set("sys/campreq",{at:Date.now(),by:ME.email||"",status:"pending",client:cid,from:a,to:b,parts:[conv?"conv":"khzama"]}); CP.req={at:Date.now(),status:"pending",from:a,to:b}; }catch(e){}
+  try{ window.postMessage({gadlytics:"live-req",client:cid},location.origin); }catch(e){}   /* إضافة كروم على نفس الجهاز بتبدأ تيك توك + الباك إند فوراً */
+  LW.fastUntil=Date.now()+5*60e3;
   const t0=Date.now(); let r=null;
   try{ const q=await SUPA_DB.client.functions.invoke("camp-refresh",{body:{client:cid,from:a,to:b}}); r=q.data||{ok:false,error:(q.error&&q.error.message)||"?"}; }
   catch(e){ r={ok:false,error:(e&&e.message)||String(e)}; }
@@ -15215,8 +15217,8 @@ function cpPoll(){ if(CP.polling) return; CP.polling=true; setTimeout(async()=>{
 /* Nov 18 2026: أرقام الإضافة (تيك توك + الباك إند) بتوصل بعد الضغط بدقيقة لـ 4 دقايق — الموقع كان بيقرا الكروت مرة واحدة قبلها،
    فكانت بتفضل قديمة لحد reload. دلوقتي: كل 30 ثانية (والصفحة قدامك) بيبص على sys/live_sync؛ أول ما يوصل رقم جديد
    بيعيد قراية الأرقام والشاشة لوحدها — بعد الضغط على التحديث وكمان مع السحب التلقائي كل 5 دقايق. */
-const LW={seen:0,busy:false,last:0};
-async function lwCheck(){ if(LW.busy||document.hidden||!RT.cloud()) return; const n=Date.now(); if(n-LW.last<15000) return; LW.last=n; LW.busy=true;
+const LW={seen:0,busy:false,last:0,fastUntil:0};
+async function lwCheck(){ if(LW.busy||document.hidden||!RT.cloud()) return; const n=Date.now(); if(n-LW.last<(n<LW.fastUntil?7000:28000)) return;   /* بعد الضغط على التحديث: كل 8 ثواني لمدة 5 دقايق */ LW.last=n; LW.busy=true;
   try{ const d=await RT.get("sys/live_sync").catch(()=>null), at=+(d&&d.last_at)||0;
     if(!LW.seen){ LW.seen=at; return; }
     if(at>LW.seen){ LW.seen=at;
@@ -15226,7 +15228,7 @@ async function lwCheck(){ if(LW.busy||document.hidden||!RT.cloud()) return; cons
       if(S.view==="campperf"){ await cpLoad(true); }
       render(); } }
   finally{ LW.busy=false; } }
-setInterval(lwCheck,30000);
+setInterval(lwCheck,8000);
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden){ LW.last=0; lwCheck(); } });
 window.addEventListener("focus",()=>{ LW.last=0; lwCheck(); });
 ACT.cpMapOpen=t=>{ CP.mapOpen=t.dataset.k; render(); };
@@ -15768,7 +15770,7 @@ function snapAccOpts(f){ if(f.platform==="Snapchat"&&!f.snapAcc){ const d0=snapA
   return '<option value="">— اختار —</option>'+snapAccs().map(a=>'<option value="'+E(a.account_id)+'"'+(f.snapAcc===a.account_id?" selected":"")+">"+E(a.account_name+" · "+(a.currency==="SAR"?"ريال":a.currency==="USD"?"دولار":a.currency)+" ("+a.currency+")")+"</option>").join(""); }
 /* المبالغ بتتكتب بالريال دايماً؛ على حساب الدولار بتتحول بنفس سعر camp-apply الثابت (÷ 3.75) */
 function fxTxt(f,sar){ const a=snapAcc(f),n=parseFloat(String(sar==null?"":sar).replace(/,/g,"")); if(f.platform!=="Snapchat"||!a||!(a.fx>0)||a.fx===1||!(n>0)) return ""; return "= "+(a.currency==="USD"?"$":"")+(n/a.fx).toFixed(2)+(a.currency==="USD"?"":" "+a.currency); }
-function intro(p){ const w={TikTok:"ابنيها من TikTok Ads Manager في Chrome وسيبها درافت",Snapchat:"ابنيها على Snapchat بالـ Marketing API وسيبها Paused (من غير ما تنشر)، ولو الـ API ماينفعش يبقى من Snap Ads Manager في Chrome وسيبها درافت",Meta:"ابنيها على Meta بالـ connector وسيبها Paused (من غير ما تنشر)"}[p];
+function intro(p){ const w={TikTok:"ابنيها على TikTok بالـ MCP (الأوامر المباشرة) على طول وسيبها Paused (DISABLE، من غير ما تنشر)، وAuto-generated assets والتحسينات التلقائية OFF في كل إعلان (creative_auto_add_toggle=false و creative_auto_enhancement_strategy_list=[]). ولو الـ MCP ماينفعش يبقى من TikTok Ads Manager في Chrome وسيبها درافت",Snapchat:"ابنيها على Snapchat بالـ Marketing API وسيبها Paused (من غير ما تنشر)، ولو الـ API ماينفعش يبقى من Snap Ads Manager في Chrome وسيبها درافت",Meta:"ابنيها على Meta بالـ connector وسيبها Paused (من غير ما تنشر)"}[p];
   return "اعمل الحملة دي من تمكين ادز مانجر. "+w+". ما تستناش موافقات: انطلق على طول، وما تنشرش ولا تفعّل حاجة.\n\n"; }
 function bidText(f){ const v=f.v; if(!hasTC(f)) return v.bid||""; if(cpaCustoms(f).length) return v.bid+" ( من اسم كل Custom )"; return v.targetCost?v.bid+" ( "+v.targetCost+" SAR )":v.bid; }
 function buildBrief(f){

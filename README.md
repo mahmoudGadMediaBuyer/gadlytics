@@ -2136,3 +2136,12 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
   6. Skips any client with no spend and no orders that day.
 - **Heartbeat:** docs `sys/snaptick`.
 - **Replaces** the Claude scheduled task `gadlytics-snapshots`. That task is disabled since Oct 25. It also read Khzama request headers, which is not allowed any more.
+
+### khzama-live 1.7.0 + live-push 1.1.0 (Nov 29 2026) — faster TikTok / backend refresh
+- **Parallel:** each source (تيك توك ديمان · تيك توك ملبي · الباك إند) has its own pinned tab and all three are read at the same time (was one tab, one after the other). Page checks every 1 s (was 2 s).
+- **Instant from this Mac:** `sitebridge.js` (content script on the GADLYTICS site only) forwards the site's `postMessage({gadlytics:'live-req'})` from «تحديث الأرقام» to the extension, so the run starts ~1 s after the press. It reads nothing from the page.
+- **From the phone:** the extension's check is every 30 s (was 1 min) — still free: ~86k `/req` calls a month.
+- **Site press reads today only;** yesterday is re-read only if older than 30 min (timer runs read both). A press during a run queues one more run right after it.
+- **Site:** while a refresh is pending (5 min) it checks `sys/live_sync` every 8 s (was 30 s).
+- **live-push 1.1.0:** rate limit per account/day 15 s (was 50 s); `sys/live_sync` is written with one atomic SQL call `public.live_sync_mark(source, patch, version)` so parallel sources can't overwrite each other's state.
+- Update: `chrome://extensions` → «GADLYTICS · خزامى لحظي» → reload (↻) → version 1.7.0. The site part goes live with the next upload.
