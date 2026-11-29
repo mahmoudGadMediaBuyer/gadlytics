@@ -1,4 +1,4 @@
-// GADLYTICS · «تحديث تلقائي» (1.6.0, Nov 18 2026; 1.7.0 Nov 29: parallel tabs, instant site trigger, 30 s check) — the 4th job of the extension, next to Khzama / links / launch tool.
+// GADLYTICS · «تحديث تلقائي» (1.6.0, Nov 18 2026; 1.7.0 Nov 29: parallel tabs, instant site trigger, 30 s check; 1.8.0: season mode = warm tabs, Khzama on press, 1-min runs) — the 4th job of the extension, next to Khzama / links / launch tool.
 // Every N minutes (5 / 15 / 30 / 60, popup) AND within a minute of the site's «تحديث الأرقام» / «حدّث كل حاجة», it opens
 // in ONE pinned tab of its own (never the user's tabs) and READS WHAT THE PAGE ALREADY RENDERED — no platform API, no cookies,
 // no storage, no headers, no request hooks — then sends it to the edge function live-push, which merges + rebuilds the numbers:
@@ -137,8 +137,10 @@ async function liveTab(key) {
 }
 async function liveOpen(url, key) {
   const t = await liveTab(key), wait = loaded(t.id);
+  // season mode (1.8.0): the tab stays on its page between runs — same page → reload (cached app, no blank start); else navigate
+  if (t.url && t.url.startsWith(url) && (await get('liveSeason')).liveSeason) await chrome.tabs.reload(t.id);
   // a tab parked by a tab suspender (Tiny Suspender etc.) or discarded by Chrome is simply loaded again with our URL
-  await chrome.tabs.update(t.id, { url });
+  else await chrome.tabs.update(t.id, { url });
   await wait;
   return t.id;
 }
@@ -195,13 +197,14 @@ async function liveRun(reason, reqAt) {
       if (liveTabId != null && !(liveTabs || {})[LIVE_SOURCES[0].id]) await set({ liveTabs: { ...(liveTabs || {}), [LIVE_SOURCES[0].id]: liveTabId }, liveTabId: null });
       for (const src of LIVE_SOURCES) if (!(st[src.id] || {}).off) await liveTab(src.id);
     }
+    const inSeason = !!(await get('liveSeason')).liveSeason;
     await Promise.all(LIVE_SOURCES.map(async (src) => {                            // 1.7.0: all sources at once, each in its own tab
       const cur = st[src.id] || {};
       if (cur.off) return;                                                            // turned off in the popup
       if (cur.login && reason === 'timer' && Date.now() - (cur.loginAt || 0) < 15 * MIN) return;
       if ((cur.fails || 0) >= 5 && reason === 'timer' && Date.now() - (cur.errAt || 0) < 60 * MIN) return;   // keeps failing → once an hour
       // a site press needs TODAY fast; yesterday is re-read only if it is older than 30 min (timer runs always read both)
-      const skipY = reason === 'site' && cur.yAt && Date.now() - cur.yAt < 30 * MIN;
+      const skipY = (reason === 'site' || inSeason) && cur.yAt && Date.now() - cur.yAt < 30 * MIN;   // season runs every minute: yesterday every 30 min is enough
       try {
         const r = await liveSource(src, T, Y, skipY ? [T] : [T, Y]);
         st[src.id] = { ...cur, okAt: Date.now(), err: null, login: false, fails: 0, last: r, yAt: skipY ? cur.yAt : Date.now() };
@@ -226,8 +229,8 @@ async function liveRun(reason, reqAt) {
   } catch (e) {
     await set({ liveLast: { at: Date.now(), reason, error: String(e.message || e).slice(0, 200) } });
   } finally {
-    // park the tab on a blank page so it uses no memory between runs
-    try { const { liveTabs, liveTabId } = await get(['liveTabs', 'liveTabId']);
+    // park the tab on a blank page so it uses no memory between runs — except in season mode (tabs stay warm)
+    if (!(await get('liveSeason')).liveSeason) try { const { liveTabs, liveTabId } = await get(['liveTabs', 'liveTabId']);
       for (const id of [...Object.values(liveTabs || {}), liveTabId].filter((x) => x != null)) { try { await chrome.tabs.update(id, { url: 'about:blank' }); } catch { /* closed */ } } } catch { /* */ }
     await chrome.storage.session.set({ liveRunning: 0 });
     await set({ liveBusy: 0 });
@@ -243,16 +246,20 @@ async function liveTick(force) {
   if (!s.apiKey) return;
   let req = null;
   try { req = await liveApi('/req'); } catch { /* offline: the timer still decides */ }
+  // 1.8.0 season mode (docs config/season via /req): warm tabs, Khzama on every site press, a run every minute
+  const season = !!(req && req.ok && req.season);
+  if (req && req.ok && season !== !!(await get('liveSeason')).liveSeason) await set({ liveSeason: season });
   const seen = s.liveReqSeen || 0;
   const asked = req && req.ok ? [req.campreq, req.pullreq].filter((x) => x && x.at > seen && Date.now() - x.at < 30 * MIN) : [];
   if (asked.length) {
     const newest = Math.max(...asked.map((x) => x.at));
     await set({ liveReqSeen: newest });
     const camp = req.campreq && req.campreq.at === newest && req.campreq.status === 'pending' ? req.campreq.at : 0;
+    if (season) tick(true).catch(() => {});                                       // season: Khzama donations now too, not at its next 2-min tick
     if (s.liveOn !== false || force) return liveRun('site', camp);
   }
   if (s.liveOn === false && !force) return;
-  const every = (s.liveInterval || 5) * MIN;
+  const every = (season ? 1 : (s.liveInterval || 5)) * MIN;                       // season: every minute
   if (force || !s.liveLast || Date.now() - s.liveLast.at >= every - 20e3) return liveRun(force ? 'manual' : 'timer', 0);
 }
 
