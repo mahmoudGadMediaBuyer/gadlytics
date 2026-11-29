@@ -2152,3 +2152,10 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 - `rebuild_entries_3sa3k1k` writes bio/com/DM as their own rows (no spend) → they show as «البايو» / «الكومنتات» / «الرسايل (DM)» and are inside the total revenue. Rebuilt from 2026-01-01; spend unchanged everywhere.
 - camp-alerts v3: total-ROAS alarm, norev and the 7-day CPA baseline use own links only (before: WhatsApp etc. made today's total ROAS ≈ 35x instead of 0.65x). Khzama freshness still comes from every row.
 - snap-tick v2: snapshot revenue = own links only (Google/YAS was counted before).
+
+### Season-mode switch + season speed-ups (Nov 29 2026)
+- **Button «وضع الموسم» at the top of لوحتي** (`seaCard`, admin only): writes `config/season` {on:true,off:false} / {on:false,off:true} (+changed_at/by). Same doc and rule as season-tick: active = !off && (on || today ≥ auto_start 2027-01-09). Turning it off by hand also blocks the auto-start until it is turned on again. Chat «فعّل / وقّف وضع الموسم» = the same doc.
+- **Rule:** anything Mahmoud says to keep «في الموسم» is built, uploaded, and gated on this one switch.
+- **live-push 1.2.0:** `/req` returns `season`. **khzama-live 1.8.0** while season is on: TikTok/backend tabs stay on their page between runs (reload instead of blank → navigate), a run every minute (yesterday re-read every 30 min), and every site refresh also starts a Khzama read at once. Season off → tabs are parked on about:blank after the next run, 5-min timer as before.
+- **Site:** after «تحديث الأرقام», `sys/live_sync` is checked every 2 s in season (7 s otherwise) for 5 min.
+- **snap-tick v3:** in season a snapshot every 15 min round the clock (from 00:00), whatever `config/snapsched.every` says; season off → back to that schedule.
