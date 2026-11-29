@@ -5,6 +5,7 @@
 // launchtool.js is the third: it runs the Tamkeen launch tool for campaign builds, one tab of its own per campaign.
 // live.js is the fourth: «تحديث تلقائي» — TikTok Ads Manager (ديمان + ملبي) and the ديمان backend, read from the page (1.6.0).
 importScripts('reader.js', 'links.js', 'launchtool.js', 'live.js');
+// sitebridge.js (content script on the GADLYTICS site, 1.7.0) only forwards «the user pressed refresh» — it reads nothing.
 
 const API = 'https://ibpwudzjwjraqhfdmzet.supabase.co/functions/v1/gad-api';
 const CONFIG_JS = 'https://mahmoudgadmediabuyer.github.io/gadlytics/config.js';
@@ -253,6 +254,7 @@ chrome.runtime.onMessage.addListener((m, _s, reply) => {
   if (m?.cmd === 'run') { tick(true).then(() => reply({ ok: true })); return true; }
   if (m?.cmd === 'badge') { badge().then(() => reply({ ok: true })); return true; }
   if (m?.cmd === 'live-run') { liveTick(true).then(() => reply({ ok: true })); return true; }
+  if (m?.cmd === 'live-site') { liveTick(false).then(() => reply({ ok: true })); return true; }   // sitebridge.js: «تحديث الأرقام» pressed on this Mac
 });
 ensureAlarm();
 liveAlarm();

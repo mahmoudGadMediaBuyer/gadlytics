@@ -1,4 +1,4 @@
-// GADLYTICS · «تحديث تلقائي» (1.6.0, Nov 18 2026) — the 4th job of the extension, next to Khzama / links / launch tool.
+// GADLYTICS · «تحديث تلقائي» (1.6.0, Nov 18 2026; 1.7.0 Nov 29: parallel tabs, instant site trigger, 30 s check) — the 4th job of the extension, next to Khzama / links / launch tool.
 // Every N minutes (5 / 15 / 30 / 60, popup) AND within a minute of the site's «تحديث الأرقام» / «حدّث كل حاجة», it opens
 // in ONE pinned tab of its own (never the user's tabs) and READS WHAT THE PAGE ALREADY RENDERED — no platform API, no cookies,
 // no storage, no headers, no request hooks — then sends it to the edge function live-push, which merges + rebuilds the numbers:
@@ -123,18 +123,20 @@ async function readBackendPage() {
 }
 
 // ───────── the tab + the loop ─────────
-async function liveTab() {
-  const { liveTabId } = await get('liveTabId');
-  if (liveTabId != null) {
-    try { const t = await chrome.tabs.get(liveTabId); if (t.pinned) return t; } catch { /* closed */ }
+// 1.7.0 (Nov 29 2026): one pinned tab PER SOURCE so the three sources are read at the same time (was one tab, one after the other)
+async function liveTab(key) {
+  const { liveTabs } = await get('liveTabs'), m = { ...(liveTabs || {}) };
+  if (m[key] != null) {
+    try { const t = await chrome.tabs.get(m[key]); if (t.pinned) return t; } catch { /* closed */ }
   }
   const t = await chrome.tabs.create({ url: 'about:blank', pinned: true, active: false });
   try { await chrome.tabs.update(t.id, { autoDiscardable: false }); } catch { /* */ }
-  await set({ liveTabId: t.id });
+  const now = (await get('liveTabs')).liveTabs || {};
+  await set({ liveTabs: { ...now, [key]: t.id } });
   return t;
 }
-async function liveOpen(url) {
-  const t = await liveTab(), wait = loaded(t.id);
+async function liveOpen(url, key) {
+  const t = await liveTab(key), wait = loaded(t.id);
   // a tab parked by a tab suspender (Tiny Suspender etc.) or discarded by Chrome is simply loaded again with our URL
   await chrome.tabs.update(t.id, { url });
   await wait;
@@ -142,8 +144,8 @@ async function liveOpen(url) {
 }
 async function liveRead(tabId, func, args, tries = 25) {
   let last = 'not-ready';
-  for (let i = 0; i < tries; i++) {
-    await sleep(2000);
+  for (let i = 0; i < tries * 2; i++) {
+    await sleep(1000);                                                                // 1.7.0: checks every second (was every 2)
     let r;
     try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func, args: args || [] }); } catch (e) { last = String(e.message || e); continue; }
     if (!r) continue;
@@ -155,11 +157,11 @@ async function liveRead(tabId, func, args, tries = 25) {
   throw new Error('الصفحة محمّلتش (' + last + ')');
 }
 
-async function liveSource(src, T, Y) {
+async function liveSource(src, T, Y, days) {
   if (src.kind === 'tiktok') {
     const out = [];
-    for (const d of [T, Y]) {
-      const tabId = await liveOpen(TT_URL(src.acc, d));
+    for (const d of days || [T, Y]) {
+      const tabId = await liveOpen(TT_URL(src.acc, d), src.id);
       const r = await liveRead(tabId, readTikTokPage, [src.acc, d]);
       const res = await liveApi('/tiktok', { account_id: src.acc, date: d, currency: r.currency, total: r.total, rows: r.rows });
       if (res.status === 429) { out.push(d + ': بدري'); continue; }
@@ -168,7 +170,7 @@ async function liveSource(src, T, Y) {
     }
     return out;
   }
-  const tabId = await liveOpen(BK_URL);
+  const tabId = await liveOpen(BK_URL, src.id);
   const r = await liveRead(tabId, readBackendPage, [], 20);
   const res = await liveApi('/backend', { days: r.days });
   if (res.status === 429) return ['بدري'];
@@ -178,21 +180,31 @@ async function liveSource(src, T, Y) {
 
 async function liveRun(reason, reqAt) {
   const { liveRunning } = await chrome.storage.session.get('liveRunning');
-  if (liveRunning && Date.now() - liveRunning < 6 * MIN) return;
+  if (liveRunning && Date.now() - liveRunning < 6 * MIN) {                          // a run is going: run again right after it (site request)
+    if (reason === 'site') await chrome.storage.session.set({ liveAgain: reqAt || 1 });
+    return;
+  }
   await chrome.storage.session.set({ liveRunning: Date.now() });
   const s = await get(['liveSrc', 'liveInterval', 'liveOn']);
   const st = { ...(s.liveSrc || {}) }, T = today(), Y = addDays(T, -1), summary = {};
   await set({ liveBusy: Date.now() });
   try {
     await keys();
-    for (const src of LIVE_SOURCES) {
+    { // open the per-source tabs one by one first (parallel creation would race on storage); the old single tab becomes the first one
+      const { liveTabs, liveTabId } = await get(['liveTabs', 'liveTabId']);
+      if (liveTabId != null && !(liveTabs || {})[LIVE_SOURCES[0].id]) await set({ liveTabs: { ...(liveTabs || {}), [LIVE_SOURCES[0].id]: liveTabId }, liveTabId: null });
+      for (const src of LIVE_SOURCES) if (!(st[src.id] || {}).off) await liveTab(src.id);
+    }
+    await Promise.all(LIVE_SOURCES.map(async (src) => {                            // 1.7.0: all sources at once, each in its own tab
       const cur = st[src.id] || {};
-      if (cur.off) continue;                                                          // turned off in the popup
-      if (cur.login && reason === 'timer' && Date.now() - (cur.loginAt || 0) < 15 * MIN) continue;
-      if ((cur.fails || 0) >= 5 && reason === 'timer' && Date.now() - (cur.errAt || 0) < 60 * MIN) continue;   // keeps failing → once an hour
+      if (cur.off) return;                                                            // turned off in the popup
+      if (cur.login && reason === 'timer' && Date.now() - (cur.loginAt || 0) < 15 * MIN) return;
+      if ((cur.fails || 0) >= 5 && reason === 'timer' && Date.now() - (cur.errAt || 0) < 60 * MIN) return;   // keeps failing → once an hour
+      // a site press needs TODAY fast; yesterday is re-read only if it is older than 30 min (timer runs always read both)
+      const skipY = reason === 'site' && cur.yAt && Date.now() - cur.yAt < 30 * MIN;
       try {
-        const r = await liveSource(src, T, Y);
-        st[src.id] = { ...cur, okAt: Date.now(), err: null, login: false, fails: 0, last: r };
+        const r = await liveSource(src, T, Y, skipY ? [T] : [T, Y]);
+        st[src.id] = { ...cur, okAt: Date.now(), err: null, login: false, fails: 0, last: r, yAt: skipY ? cur.yAt : Date.now() };
         summary[src.id] = 'ok';
         if (cur.login || (cur.fails || 0) >= 3) await liveApi('/status', { source: src.id, state: 'ok' }).catch(() => {});
       } catch (e) {
@@ -208,17 +220,20 @@ async function liveRun(reason, reqAt) {
         }
       }
       await set({ liveSrc: st });
-    }
+    }));
     await liveApi('/done', { req_at: reqAt || 0, summary, interval_min: s.liveInterval || 5, enabled: s.liveOn !== false }).catch(() => {});
     await set({ liveLast: { at: Date.now(), reason, summary } });
   } catch (e) {
     await set({ liveLast: { at: Date.now(), reason, error: String(e.message || e).slice(0, 200) } });
   } finally {
     // park the tab on a blank page so it uses no memory between runs
-    try { const { liveTabId } = await get('liveTabId'); if (liveTabId != null) await chrome.tabs.update(liveTabId, { url: 'about:blank' }); } catch { /* */ }
+    try { const { liveTabs, liveTabId } = await get(['liveTabs', 'liveTabId']);
+      for (const id of [...Object.values(liveTabs || {}), liveTabId].filter((x) => x != null)) { try { await chrome.tabs.update(id, { url: 'about:blank' }); } catch { /* closed */ } } } catch { /* */ }
     await chrome.storage.session.set({ liveRunning: 0 });
     await set({ liveBusy: 0 });
     await badge();
+    const { liveAgain } = await chrome.storage.session.get('liveAgain');
+    if (liveAgain) { await chrome.storage.session.set({ liveAgain: 0 }); liveRun('site', liveAgain > 1 ? liveAgain : 0); }
   }
 }
 
@@ -242,5 +257,7 @@ async function liveTick(force) {
 }
 
 async function liveAlarm() {
-  if (!(await chrome.alarms.get(LIVE_ALARM))) chrome.alarms.create(LIVE_ALARM, { periodInMinutes: 1, delayInMinutes: 0.5 });
+  // 1.7.0: every 30 s (Chrome's minimum) so a press from the phone is picked up within half a minute; a press on this Mac is instant (sitebridge.js)
+  const a = await chrome.alarms.get(LIVE_ALARM);
+  if (!a || a.periodInMinutes !== 0.5) chrome.alarms.create(LIVE_ALARM, { periodInMinutes: 0.5, delayInMinutes: 0.1 });
 }

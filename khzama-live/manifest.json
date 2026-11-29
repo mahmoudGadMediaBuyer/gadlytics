@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GADLYTICS · خزامى لحظي",
   "description": "بيقرا روابط خزامى (admin.molabi.sa) كل دقيقتين ويبعت تبرعات النهارده لـ GADLYTICS، وبيسجّل روابط الحملات الجديدة في خزامى، وبيشغّل أداة الإطلاق للحملات الجديدة، وبيحدّث صرف تيك توك (ديمان + ملبي) وأرقام الباك إند بتاع ديمان لوحده من الصفحة.",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "permissions": [
     "alarms",
     "tabs",
@@ -24,5 +24,16 @@
     "default_title": "GADLYTICS · خزامى لحظي",
     "default_popup": "popup.html"
   },
-  "options_page": "options.html"
+  "options_page": "options.html",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://mahmoudgadmediabuyer.github.io/gadlytics/*"
+      ],
+      "js": [
+        "sitebridge.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
 }
