@@ -413,7 +413,7 @@ async function ltResult(tabId, id, nav) {
     const sig = JSON.stringify(x.data);
     if (sig !== prev) { prev = sig; return false; }
     return true;
-  }, { tries: 140, gap: 150, what: 'نتيجة الإطلاق', scope: 'launch' });
+  }, { tries: 600, gap: 150, what: 'نتيجة الإطلاق', scope: 'launch' });   // 1.8.1: up to ~90 s (was ~21 s) — a Smart launch's result page can take that long to draw after a submit
   return r;
 }
 // «Campaign ads»: every ad of the campaign on screen → [{id, creative, ad_name}], then back to «This ad»
@@ -471,7 +471,7 @@ async function ltResolve(tabId, job, sinceMs, beat, onFirst) {
   await ltNav(tabId, LT_ORIGIN + '/launches');
   let h;
   try {
-    h = await ltPoll(tabId, 'history', {}, (x) => x.state === 'ok' && x.page === 'result' && x.items && x.items.length > 0, { tries: 50, gap: 400, what: 'History', scope: 'launch' });
+    h = await ltPoll(tabId, 'history', {}, (x) => x.state === 'ok' && x.page === 'result' && x.items && x.items.length > 0, { tries: 150, gap: 400, what: 'History', scope: 'launch' });
   } catch (e) { throw new LtHalt('unconfirmed', msg + ' (' + String(e.message || e).slice(0, 80) + ')', 'launch'); }
   // only launches made after this submit (3 s of clock difference allowed); for Campaign = New the whole campaign must be new
   const born = new Map();
