@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261129112011">
+<meta name="gad-build" content="20261129113635">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261129112011", last=0;
+(function(){ var B="20261129113635", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -11455,7 +11455,7 @@ html [style*="drop-shadow"]{filter:none!important}
 
 /* Nov 29 2026 — زرار «وضع الموسم» في لوحتي. config/season {on, off, auto_start}: on=true يشغّله، off=true يقفله (حتى لو جه يوم البدء اللوحده).
    كل مميزات الموسم (season-tick كل دقيقتين، إنذارات 24 ساعة، والتسريع الجاي) بتقرا نفس الـ doc — فالزرار ده بيفتحها ويقفلها كلها مع بعض. */
-const SEA={cs:null,ss:null,at:0,busy:false};
+const SEA={cs:null,ss:null,at:0,busy:false,arm:0};
 async function seaLoad(force){ if(!RT.cloud()) return; if(!force&&Date.now()-SEA.at<60000) return; SEA.at=Date.now();
   try{ const [cs,ss]=await Promise.all([RT.get("config/season").catch(()=>null),RT.get("sys/season").catch(()=>null)]); SEA.cs=cs||{}; SEA.ss=ss||{}; if(S.view==="me") render(); }catch(e){} }
 function seaActive(cs){ cs=cs||{}; if(cs.off) return false; return !!(cs.on||(cs.auto_start&&todayISO()>=cs.auto_start)); }
@@ -11470,10 +11470,12 @@ function seaCard(){
     '<div style="font-size:26px">'+(on?"🌙":"💤")+'</div>'+
     '<div style="flex:1;min-width:220px"><div style="font-weight:700;font-size:15px">'+esc(L("وضع الموسم","Season mode"))+' · <span style="color:'+(on?"var(--good)":"var(--muted)")+'">'+esc(on?L("شغّال","On"):L("مقفول","Off"))+'</span></div>'+
     '<div class="hint">'+esc(sub)+'</div><div class="hint" style="margin-top:2px">'+esc(feats)+'</div></div>'+
-    '<button class="btn '+(on?"":"btn-p")+'" data-a="seaToggle"'+(SEA.busy?" disabled":"")+'>'+esc(SEA.busy?L("لحظة…","One moment…"):on?L("اقفل وضع الموسم","Turn season mode off"):L("فعّل وضع الموسم","Turn season mode on"))+'</button></div>';
+    '<button class="btn '+(on?"":"btn-p")+'" data-a="seaToggle"'+(SEA.busy?" disabled":"")+'>'+esc(SEA.busy?L("لحظة…","One moment…"):on?(SEA.arm&&Date.now()-SEA.arm<6000?L("اضغط تاني للتأكيد","Press again to confirm"):L("اقفل وضع الموسم","Turn season mode off")):L("فعّل وضع الموسم","Turn season mode on"))+'</button></div>';
 }
 ACT.seaToggle=async()=>{ if(SEA.busy) return; const cs=Object.assign({},SEA.cs||{}), on=seaActive(cs);
-  if(on&&!confirm(L("تقفل وضع الموسم؟ كل مميزات الموسم هتقف لحد ما تفتحه تاني.","Turn season mode off? Every season feature stops until you turn it on again."))) return;
+  /* القفل بضغطتين (من غير confirm: شباك التأكيد بيتمنع في متصفح Claude وفي التطبيق المتثبّت فكان الزرار مش بيقفل) */
+  if(on&&!(SEA.arm&&Date.now()-SEA.arm<6000)){ SEA.arm=Date.now(); render(); setTimeout(()=>{ if(SEA.arm&&Date.now()-SEA.arm>=6000){ SEA.arm=0; render(); } },6100); return; }
+  SEA.arm=0;
   SEA.busy=true; render();
   try{ const cur=Object.assign({},(await RT.get("config/season").catch(()=>null))||cs);
     const nx=on? Object.assign(cur,{on:false,off:true,changed_at:Date.now(),changed_by:ME.email||""}) : Object.assign(cur,{on:true,off:false,changed_at:Date.now(),changed_by:ME.email||""});
