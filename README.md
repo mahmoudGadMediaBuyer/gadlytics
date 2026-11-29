@@ -2145,3 +2145,10 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 - **Site:** while a refresh is pending (5 min) it checks `sys/live_sync` every 8 s (was 30 s).
 - **live-push 1.1.0:** rate limit per account/day 15 s (was 50 s); `sys/live_sync` is written with one atomic SQL call `public.live_sync_mark(source, patch, version)` so parallel sources can't overwrite each other's state.
 - Update: `chrome://extensions` → «GADLYTICS · خزامى لحظي» → reload (↻) → version 1.7.0. The site part goes live with the next upload.
+
+### ملبي — own Khzama links only (Nov 29 2026)
+- Counted everywhere (entries, alerts, server snapshots): **ME/TT/SC** (old **IG/FB** = Meta) and the direct links **bio / com / DM**. WhatsApp, abandoned-cart, Google/YAS, data links belong to other teams and are never counted.
+- Trigger `khzama_norm_code` on `khzama_link_daily` classifies «bio/Bio/BIO», «com», «DM/dm» and maps IG/FB → meta. Backfill: bio now 1,273 donations / 320,751 SAR (was 1,112 — «Bio»/«BIO» were lost); IG+FB added 1,934 / 527,347 SAR to Meta history.
+- `rebuild_entries_3sa3k1k` writes bio/com/DM as their own rows (no spend) → they show as «البايو» / «الكومنتات» / «الرسايل (DM)» and are inside the total revenue. Rebuilt from 2026-01-01; spend unchanged everywhere.
+- camp-alerts v3: total-ROAS alarm, norev and the 7-day CPA baseline use own links only (before: WhatsApp etc. made today's total ROAS ≈ 35x instead of 0.65x). Khzama freshness still comes from every row.
+- snap-tick v2: snapshot revenue = own links only (Google/YAS was counted before).

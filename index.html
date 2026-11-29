@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261129092006">
+<meta name="gad-build" content="20261129111022">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261129092006", last=0;
+(function(){ var B="20261129111022", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -1855,7 +1855,7 @@ const rawMetrics  = () => S.cfg.metrics.filter(m=>m.type==="raw");
 const calcMetrics = () => S.cfg.metrics.filter(m=>m.type==="calc");
 const clientById  = id => S.cfg.clients.find(c=>c.id===id);
 const platById    = id => (id===ACCT? acctPlat()
-  : S.cfg.platforms.find(p=>p.id===id)) || {id:id,name:id,color:"#8B96B8"};
+  : S.cfg.platforms.find(p=>p.id===id)) || ({bio:{id:"bio",name:"البايو",color:"#16A34A"},com:{id:"com",name:"الكومنتات",color:"#0891B2"},DM:{id:"DM",name:"الرسايل (DM)",color:"#C026D3"}})[id] || {id:id,name:id,color:"#8B96B8"};
 
 function defaultConfig(){
   return { clients:[], platforms:DEF_PLATFORMS.slice(), metrics:DEF_METRICS.map(m=>Object.assign({},m)),
@@ -11453,6 +11453,34 @@ html [style*="drop-shadow"]{filter:none!important}
 .pm-kpis.pm-kpis10{grid-template-columns:repeat(5,minmax(0,1fr))}@media (max-width:900px){.pm-kpis.pm-kpis10{grid-template-columns:repeat(2,minmax(0,1fr))}}
 `+"</style>");
 
+/* Nov 29 2026 — زرار «وضع الموسم» في لوحتي. config/season {on, off, auto_start}: on=true يشغّله، off=true يقفله (حتى لو جه يوم البدء اللوحده).
+   كل مميزات الموسم (season-tick كل دقيقتين، إنذارات 24 ساعة، والتسريع الجاي) بتقرا نفس الـ doc — فالزرار ده بيفتحها ويقفلها كلها مع بعض. */
+const SEA={cs:null,ss:null,at:0,busy:false};
+async function seaLoad(force){ if(!RT.cloud()) return; if(!force&&Date.now()-SEA.at<60000) return; SEA.at=Date.now();
+  try{ const [cs,ss]=await Promise.all([RT.get("config/season").catch(()=>null),RT.get("sys/season").catch(()=>null)]); SEA.cs=cs||{}; SEA.ss=ss||{}; if(S.view==="me") render(); }catch(e){} }
+function seaActive(cs){ cs=cs||{}; if(cs.off) return false; return !!(cs.on||(cs.auto_start&&todayISO()>=cs.auto_start)); }
+function seaCard(){
+  if(!isAdmin()) return ""; if(SEA.cs==null){ seaLoad(); return ""; } seaLoad();
+  const cs=SEA.cs||{}, on=seaActive(cs), ss=SEA.ss||{}, auto=cs.auto_start||"";
+  const sub= on ? (cs.on? L("اتشغّل يدوي","Turned on by hand") : L("اشتغل لوحده من ","Started automatically on ")+auto)
+               : (cs.off? L("مقفول يدوي — مش هيشتغل لوحده لحد ما تفتحه","Turned off by hand — it won't auto-start until you turn it on")
+                        : (auto&&todayISO()<auto? L("هيشتغل لوحده يوم ","Starts automatically on ")+auto : L("مقفول","Off")));
+  const feats=L("تحديث صرف المنصات كل دقيقتين · الإنذارات 24 ساعة · كل مميزات الموسم اللي بتتضاف","Platform spend every 2 min · alerts 24 h · every season feature added later");
+  return '<div class="card" style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px;border:1px solid '+(on?"var(--good)":"var(--line)")+'">'+
+    '<div style="font-size:26px">'+(on?"🌙":"💤")+'</div>'+
+    '<div style="flex:1;min-width:220px"><div style="font-weight:700;font-size:15px">'+esc(L("وضع الموسم","Season mode"))+' · <span style="color:'+(on?"var(--good)":"var(--muted)")+'">'+esc(on?L("شغّال","On"):L("مقفول","Off"))+'</span></div>'+
+    '<div class="hint">'+esc(sub)+'</div><div class="hint" style="margin-top:2px">'+esc(feats)+'</div></div>'+
+    '<button class="btn '+(on?"":"btn-p")+'" data-a="seaToggle"'+(SEA.busy?" disabled":"")+'>'+esc(SEA.busy?L("لحظة…","One moment…"):on?L("اقفل وضع الموسم","Turn season mode off"):L("فعّل وضع الموسم","Turn season mode on"))+'</button></div>';
+}
+ACT.seaToggle=async()=>{ if(SEA.busy) return; const cs=Object.assign({},SEA.cs||{}), on=seaActive(cs);
+  if(on&&!confirm(L("تقفل وضع الموسم؟ كل مميزات الموسم هتقف لحد ما تفتحه تاني.","Turn season mode off? Every season feature stops until you turn it on again."))) return;
+  SEA.busy=true; render();
+  try{ const cur=Object.assign({},(await RT.get("config/season").catch(()=>null))||cs);
+    const nx=on? Object.assign(cur,{on:false,off:true,changed_at:Date.now(),changed_by:ME.email||""}) : Object.assign(cur,{on:true,off:false,changed_at:Date.now(),changed_by:ME.email||""});
+    await RT.set("config/season",nx); SEA.cs=nx;
+    toast(on? L("وضع الموسم اتقفل — المميزات وقفت.","Season mode is off — features paused.") : L("وضع الموسم اشتغل 🌙 — المميزات هتبدأ خلال دقيقتين.","Season mode is on 🌙 — features start within 2 minutes.")); }
+  catch(e){ toast(L("ماتحفظش: ","Not saved: ")+((e&&e.message)||e),true); }
+  SEA.busy=false; SEA.at=0; render(); };
 function renderMe(){
   if(!CH.started) chatStart();
   const t=todayISO(), y=addDays(t,-1), C=CURR[S.cfg.settings.currency]||"";
@@ -11463,6 +11491,7 @@ function renderMe(){
   const mt=myTasks(), late=mt.filter(taskLate).length, men=myMentions(), unread=chReady()?chTotalUnread():0;
   const tile=(l,v,sub,col)=>'<div class="card kpi"><div class="kpi-l">'+esc(l)+'</div><div class="kpi-v"'+(col?' style="color:'+col+'"':"")+">"+v+'</div><div class="kpi-f"><span class="dlt-c">'+esc(sub||"")+"</span></div></div>";
   let h=pmHead();
+  h+=seaCard();
   h+=newmCard()+rfCard();
   h+=pmBlock();
   h+='<div class="grid me-grid">'+briefCard();
