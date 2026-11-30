@@ -2159,3 +2159,7 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 - **live-push 1.2.0:** `/req` returns `season`. **khzama-live 1.8.0** while season is on: TikTok/backend tabs stay on their page between runs (reload instead of blank → navigate), a run every minute (yesterday re-read every 30 min), and every site refresh also starts a Khzama read at once. Season off → tabs are parked on about:blank after the next run, 5-min timer as before.
 - **Site:** after «تحديث الأرقام», `sys/live_sync` is checked every 2 s in season (7 s otherwise) for 5 min.
 - **snap-tick v3:** in season a snapshot every 15 min round the clock (from 00:00), whatever `config/snapsched.every` says; season off → back to that schedule.
+
+### khzama-live 1.8.1 / 1.8.2 (Nov 29–30 2026) — campaigns first
+- 1.8.1: the launch tool's result page is awaited up to ~90 s (was ~21 s) and the History up to ~60 s (was ~20 s).
+- 1.8.2: while the launch tool (`ltRunning`) or the Khzama-links worker (`linksRunning`) is busy with a campaign, the extension does campaign work only — no TikTok Ads Manager / backend reads (live.js) and no donations read (background `tick`). Site refresh requests are kept and run right after; the donations read catches up on the next tick (full-day snapshot, nothing lost). Reason: launches failed on 29–30 Nov («الصفحة بطيئة — اتلغى قبل الإرسال», result page late) — the first launches since 1.6.0 started loading the heavy TikTok pages every 5 min (three at once since 1.7.0); none of that existed during the 14 launches of 15 Nov.
