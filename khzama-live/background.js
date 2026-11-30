@@ -200,6 +200,10 @@ async function tick(manual = false) {
   if (!manual && s.nextTryAt && now < s.nextTryAt) return;
   const { running } = await chrome.storage.session.get('running');
   if (running && now - running < 4 * MIN) return;
+  // 1.8.2: while a campaign is in the launch tool or its Khzama links are being added, the extension does campaign work only;
+  // the donations read waits (≤ 2 min later) and catches up with the full day on the next tick — nothing is lost.
+  if (!manual) { const { ltRunning, linksRunning } = await chrome.storage.session.get(['ltRunning', 'linksRunning']);
+    if ((ltRunning && now - ltRunning < 200e3) || (linksRunning && now - linksRunning < 150e3)) return; }
   await chrome.storage.session.set({ running: now });
   await set({ busy: now });
   try {

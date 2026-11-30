@@ -244,6 +244,11 @@ async function liveRun(reason, reqAt) {
 async function liveTick(force) {
   const s = await get(['liveOn', 'liveInterval', 'liveLast', 'liveReqSeen', 'apiKey']);
   if (!s.apiKey) return;
+  // 1.8.2 (Nov 30 2026): campaigns first. While the launch tool or the Khzama-links worker is running a campaign, the heavy
+  // TikTok Ads Manager / backend pages are NOT loaded (since 1.6.0 they loaded every 5 min, since 1.7.0 three at once, and the
+  // launch tool's form started timing out). A site request is not marked seen, so it runs right after the campaign step.
+  if (!force) { const { ltRunning, linksRunning } = await chrome.storage.session.get(['ltRunning', 'linksRunning']), n = Date.now();
+    if ((ltRunning && n - ltRunning < 200e3) || (linksRunning && n - linksRunning < 150e3)) return; }
   let req = null;
   try { req = await liveApi('/req'); } catch { /* offline: the timer still decides */ }
   // 1.8.0 season mode (docs config/season via /req): warm tabs, Khzama on every site press, a run every minute
