@@ -1,6 +1,7 @@
 // GADLYTICS · live-push — receives what the Chrome extension «khzama-live» READ FROM THE PAGE (no platform API, no tokens):
 //   • TikTok Ads Manager (ad level = one row per ad group for Smart+) for ديمان and ملبي  → ad_daily (public.live_tiktok_merge)
 //   • ديمان backend dashboard.dimaan.sa/admin/marketing/statistics (today + 3 days back)   → conv_daily channel 'backend'
+//   • 1.3.0 (Dec 2 2026): ديمان Salla merchant home s.salla.sa (daily chart of this month)   → conv_daily channel 'web' (source salla)
 // then rebuilds the entries of the client (rebuild_entries_dm1n4an / rebuild_entries_3sa3k1k) so the site and the
 // phone / iPad app show the new numbers on the next read. It also tells the extension when the site asked for a refresh
 // («تحديث الأرقام» → sys/campreq, «حدّث كل حاجة» → sys/pullreq) and closes that request.
@@ -8,7 +9,7 @@
 // Nothing on any ad account is changed. Heartbeat + per-source state: docs sys/live_sync.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const env = (k: string) => Deno.env.get(k) || "";
 const SB_URL = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
 const sb = createClient(SB_URL, SRK, { auth: { persistSession: false } });
@@ -131,8 +132,32 @@ async function epBackend(b: any) {
   return { days: rows.map((r) => ({ date: r.date, orders: r.purchases, revenue: r.revenue, new_customers: r.new_customers, new_customer_revenue: r.new_customer_revenue })) };
 }
 
+// ───────── /salla — ديمان Salla store: [{date, orders, revenue}] (≤ 4 days, from the home «ملخص» daily chart) ─────────
+async function epSalla(b: any) {
+  const T = today(), days = Array.isArray(b?.days) ? b.days : null;
+  if (!days || !days.length || days.length > 4) throw new E(400, "bad_days", "days لازم تبقى 1–4 أيام");
+  const rows: any[] = [];
+  for (const d of days) {
+    const date = String(d?.date || ""), o = num(d?.orders), r = num(d?.revenue);
+    if (!ISO.test(date) || date > T || date < addDays(T, -4)) throw new E(400, "bad_date", "تاريخ برّه آخر 4 أيام: " + date.slice(0, 12));
+    if (!(o >= 0) || !(r >= 0) || !Number.isInteger(o) || o > 1e5 || r > 1e8) throw new E(400, "bad_row", "أرقام غلط ليوم " + date);
+    rows.push({ client_id: "dm1n4an", date, channel: "web", os: "web", source_raw: "salla", source: "salla", platform: null, campaign: "",
+      purchases: o, revenue: Math.round(r * 100) / 100, pulled_at: new Date().toISOString() });
+  }
+  limit("salla", 15e3);
+  // guard: a day's orders never drop below half of what is stored (unless stored < 4)
+  const { data: st } = await sb.from("conv_daily").select("date,purchases").eq("client_id", "dm1n4an").eq("channel", "web").eq("source_raw", "salla").in("date", rows.map((r) => r.date));
+  for (const s of st || []) { const n = rows.find((r) => r.date === s.date); if (n && Number(s.purchases) >= 4 && n.purchases < Number(s.purchases) * 0.5) throw new E(409, "guard", `طلبات سلة ${s.date} (${n.purchases}) أقل من نص المتخزن (${s.purchases}) — مفيش حاجة اتغيرت`); }
+  const { error } = await sb.from("conv_daily").upsert(rows, { onConflict: "client_id,date,channel,os,source_raw,campaign" });
+  if (error) throw new E(500, "db", "خطأ في قاعدة البيانات: " + error.message);
+  await rebuild("dm1n4an", rows.map((r) => r.date).sort()[0]);
+  const t = rows.find((r) => r.date === T);
+  await mark("salla_dm1n4an", { ok_at: Date.now(), state: "ok", detail: null, today: t ? { date: T, orders: t.purchases, revenue: t.revenue } : null });
+  return { days: rows.map((r) => ({ date: r.date, orders: r.purchases, revenue: r.revenue })) };
+}
+
 // ───────── /status — {source, state: ok|login_required|error, detail} → one notification per source+state per 2 h ─────────
-const SRC_AR: Record<string, string> = { tiktok_dm1n4an: "تيك توك ديمان", tiktok_3sa3k1k: "تيك توك ملبي", backend_dm1n4an: "الباك إند بتاع ديمان" };
+const SRC_AR: Record<string, string> = { tiktok_dm1n4an: "تيك توك ديمان", tiktok_3sa3k1k: "تيك توك ملبي", backend_dm1n4an: "الباك إند بتاع ديمان", salla_dm1n4an: "سلة بتاعة ديمان" };
 async function epStatus(b: any) {
   const source = String(b?.source || ""), state = String(b?.state || ""), detail = String(b?.detail ?? "").slice(0, 300);
   if (!SRC_AR[source]) throw new E(400, "bad_source", "source مش معروف");
@@ -172,7 +197,7 @@ Deno.serve(async (req: Request) => {
     await auth(req);
     const len = Number(req.headers.get("content-length") || 0); if (len > 512e3) throw new E(413, "too_big", "الطلب كبير");
     let b: any = {}; try { b = await req.json(); } catch { b = {}; }
-    const r = path === "/req" ? await epReq() : path === "/tiktok" ? await epTiktok(b) : path === "/backend" ? await epBackend(b)
+    const r = path === "/req" ? await epReq() : path === "/tiktok" ? await epTiktok(b) : path === "/backend" ? await epBackend(b) : path === "/salla" ? await epSalla(b)
       : path === "/status" ? await epStatus(b) : path === "/done" ? await epDone(b) : (() => { throw new E(404, "not_found", "مفيش endpoint بالاسم ده"); })();
     return json({ ok: true, version: VERSION, ...r });
   } catch (e) {
