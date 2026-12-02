@@ -47,7 +47,8 @@ camp-refresh (edge function): أي نداء ليها من Bash/سكريبت لا
 1. ToolSearch مرة واحدة لأدوات claude-in-chrome (tabs_context_mcp, tabs_create_mcp, navigate, javascript_tool, computer, browser_batch, tabs_close_mcp, select_browser).
    select_browser للمتصفح المسجّل دخول في خزامى، tabs_context_mcp، وبعدين tabs_create_mcp (تاب جديد بتاعك — متلمسش تابات تانية في الجروب، ساعات سيشن تانية شغالة فيها).
 2. الصفحة (بتتفتح بالـ URL، من غير ما تدوس على حاجة):
-   https://admin.molabi.sa/affiliateLinks?fromDate=D&toDate=D+1&size=1000&page=N
+   https://admin.molabi.sa/affiliateLinks?fromDate=DT00:00&toDate=D+1T00:00&size=1000&page=N
+   - لازم `T00:00`: التاريخ لوحده خزامى بيقراه 03:00 بتوقيت الرياض، فتبرعات 00:00–03:00 كانت بتروح لليوم اللي قبله. خانات التاريخ لازم تبين «…, 00:00».
    - toDate حصري (نص الليل): يوم واحد = fromDate=اليوم&toDate=اليوم اللي بعده. fromDate=toDate بيرجع صفر. التواريخ بتوقيت الرياض (خانة التاريخ بتعرض «03:00»).
    - القايمة بتعرض كل الروابط (~2,435، يعني 3 صفحات × 1000) والفلتر بيغيّر الأرقام بس. أكبر size في القايمة 1000 (size=3000 مبيحملش). page=N في الـ URL شغال.
    - أعمدة الجدول: المعلن · العنوان/الرابط · الزيارات · التبرعات · الطلبات · المبلغ · التاريخ · الحالة · خيارات. العنوان الكامل في p[title] (النص الظاهر مقصوص بـ «…»)، والـ id في رابط التعديل /affiliateLinks/<id>.

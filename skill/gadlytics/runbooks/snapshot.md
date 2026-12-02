@@ -20,7 +20,7 @@ execute_sql:
 ## 2) خزامى (Claude in Chrome)
 1. افتح تاب جديد على https://admin.molabi.sa/affiliateLinks (لو طلب تسجيل دخول: وقّف وبلّغ — متكتبش باسوردات).
 2. ⛔ متاخدش هيدرز/توكن ومتعملش XHR لـ api.molabi.sa (مصنّف الأمان بيوقفه). اقرا الصفحة زي daily_pull.md §2 بالظبط:
-   navigate لـ /affiliateLinks?fromDate=<النهارده>&toDate=<بكره>&size=1000&page=N (الـ 3 صفحات) + wait 7 + كود JS بتاع §2 خطوة 3.
+   navigate لـ /affiliateLinks?fromDate=<النهارده>T00:00&toDate=<بكره>T00:00&size=1000&page=N (الـ 3 صفحات) + wait 7 + كود JS بتاع §2 خطوة 3.
 3. (اتشال — مفيش نداء API مباشر.)
 4. من الصفوف اللي رجعت ([id,title,donations,amount]) اجمع التبرعات والمبلغ حسب الكود (6 أرقام × 2):
    الكود = المجموعة الرابعة من ^-?([A-Z]{2,4}-\d{3,6})-(?:([A-Za-z]+)-)?(\d{14}(?:~\d{14})*)-([A-Za-z]{2,3})-(.+)$ ،
