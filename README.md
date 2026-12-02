@@ -1090,6 +1090,16 @@ Also fixed while building this: `camp_struct` (2,450 rows for ملبي) was read
 - **Push notifications** (iPhone/iPad installed app on iOS 16.4+, and Chrome on the Mac): the bell 🔔 in the menu sheet's account row (or الإعدادات ← «التنبيهات») opens the **التنبيهات screen** (view `push`, `renderPushPage` — a full screen since Nov 10, not a sheet, see §28) → «تعديل» → «فعّل التنبيهات» (needs a tap; on iPhone only from the home-screen app) → «جرّب تنبيه». `sw.js` handles only `push` + `notificationclick` — no fetch handler, no caching, so the app always loads the latest build. Edge function `push` (source `supabase/functions/push/index.ts`): VAPID keys generated once and kept in `app_secrets` (never printed), RFC 8291 encryption with WebCrypto, actions vapid / subscribe / unsubscribe / prefs / mine / test, plus a server-only `send` (x-ingest-key). Subscriptions in `push_subs` (row security: each user sees only their own). Per-device settings under «تعديل» on the same screen: delivery hours (default 8–24), quiet hours, alert types on/off, daily summary time, silent. Sound can't be customised for web push on iOS — set it in iPhone Settings ← Notifications ← GADLYTICS.
 - Tables added: `camp_hourly` (intraday spend snapshots for «نفس الساعة امبارح»), `push_subs`, `alerts_sent`. The alert rules run on the server in `camp-alerts`, every 5 minutes (deployed Nov 10 — §28); bulk edit / undo / intraday stats / per-campaign log are in §26.
 
+### 22b) أداء الحملات — tags, grouping, quick filter, platform colours, speed (Nov 30 – Dec 2 2026)
+- **Tags «المشروع - الشخص»** (`cpTagAuto/cpTagSet/cpTagHTML`): project + person from the campaign's videos in Airtable (`media.project`, `media.advertiser`), the project with the most spend wins, several people = «ميكس». ✎ overrides per campaign (docs `camptag/<client>_<campaign>`; empty = back to automatic).
+- **Grouping** (localStorage `gad.cpGrp`): حسب المنصة / حسب المشروع / حسب المشهور / **حسب الأداء** (ROAS ≥ 2.5x · 2x–2.5x · < 2x · من غير صرف, always in that order). Each group shows its count + spend · orders · ROAS (table view: a totals row).
+- **Quick filter** (localStorage `gad.cpQf`): كل الحملات / الشغالة بس / اللي صرفت بس — one tap, totals follow the filter.
+- **Platform colours**: every campaign card is tinted by its platform (Meta blue, Snap yellow, TikTok black with cyan/pink) and carries a platform chip next to «إنذار/راقب/كويس»; the table shows the same chip under the campaign code.
+- **Khzama status line** (`cpKzState`): «خزامى: آخر قراءة HH:MM» from docs `sys/khzama_live` + `sys/khzama_links` (the extension's heartbeat now carries `ext <version>`); red warning when the extension is older than 1.8.4, not running, needs a Khzama login, or the last read is > 6 min old. Refreshed every minute.
+- **ديمان revenue cards**: «الإيراد الكلي» + «إيراد الباك إند» + «إيراد سلة» (store row fields `bk_*` / `salla_*` written by `rebuild_entries_dm1n4an`).
+- **Speed**: `cpLoad` reads everything at once (was ~12 requests one after another), `camp_struct` and the media dictionary in parallel pages, and when the app opens on «أداء الحملات» the numbers start loading during boot (`cpPrefetch`, `exFetch` de-duplicates in-flight reads). Full page ≈ 3.4 s from a cold start.
+- **TikTok statuses**: `camp_struct` for TikTok is not refreshed by any API (the TikTok app was rejected) — new TikTok campaigns are added by hand from the TikTok MCP (read only).
+
 ## 26) أداء الحملات — bulk edit, undo, spend pace, change log, alerts history (Nov 10 2026)
 Where each button is:
 
@@ -1499,7 +1509,7 @@ The first version was copied from the Mac to the iPhone through the clipboard an
 
 ### 34.1 How Khzama is read (the UI method)
 
-- Page: `https://admin.molabi.sa/affiliateLinks?fromDate=D&toDate=D+1&size=1000&page=N` — `toDate` is exclusive (one day = D → D+1), dates are Riyadh. The list always shows every link (~2,435 → pages 1–3 of 1000); the date filter only changes the numbers.
+- Page: `https://admin.molabi.sa/affiliateLinks?fromDate=DT00:00&toDate=D+1T00:00&size=1000&page=N` — `toDate` is exclusive (one day = D → D+1). **Always add `T00:00`**: a bare date (`fromDate=D`) is read by Khzama as UTC midnight = 03:00 Riyadh, so donations between 00:00 and 03:00 fell into the previous day (fixed in extension 1.8.4, Dec 1 2026; the date boxes must show «…, 00:00»). **1.8.5:** yesterday gets its final full read on the first run of the new day, whenever that is (was only 00:00–00:20 — when the Mac slept at midnight, the last hours of the day were never stored; that is how MGG-03155 lost 2 donations on Nov 27). Nov 26–29 were re-read and fixed by hand with `kz_backfill_day(date, rows)` (backup table `backup_khzama_link_daily_20261201`). The list always shows every link (~2,435 → pages 1–3 of 1000); the date filter only changes the numbers.
 - Each page gets a **full reload**; then the rows the page already loaded are read from the props of the table's React component (`memoizedProps.data` of the fiber that has `data` + `columns`) — memory only. Nothing else is touched: no network request, no cookies, localStorage, sessionStorage, tokens or headers, and no password is ever typed.
 - A page counts only when the two date inputs (`DD/MM/YYYY, 03:00`) equal D and D+1, the table's `pagination.page` equals N, and the row count is 1000 / 1000 / the rest (`pagination.rows` = total links). Page id sums must differ (a stale page from an earlier URL is rejected). The «المجموع» row (`id: customRow`) is dropped.
 - Rows kept: links with donations > 0 or amount > 0 → `[id, title, numberOfDonations, totalDonationAmount]`.
@@ -2117,7 +2127,14 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
   «محتاج تسجيل دخول» / error. Badge «دخول» when any source needs a login. A source failing 5× in a row is retried once an hour.
 - **Not read (yet):** AppsFlyer (dashboard widgets only load while the tab is visible) and Salla (the signed-in Salla user has no access
   to orders / reports). Both stay on Claude's pull; AppsFlyer can go server-side with an AppsFlyer API token (no approval needed).
-- **Needs:** Chrome open + the Mac awake (Double Shot), signed in to ads.tiktok.com and dashboard.dimaan.sa. Tab suspenders: the tab is
+- **ديمان Salla** (1.8.6, Dec 2 2026; live-push 1.3.0 `/salla`): `s.salla.sa` home, widget `[data-testid=home-widget-summary]` —
+  the Highcharts daily chart of this month; its React props give `{x (UTC midnight), originalPrimary = net sales, originalSecondary = orders,
+  isCurrentPeriod}`. Sends today + up to 3 days back (same month only) → `conv_daily` channel `web` source `salla` → rebuild. The Reports
+  pages are closed to this Salla user; the home widget is not. Month start: the last hours of the previous month's last day are only
+  caught if a run happened before midnight.
+- **Revenue cards (ديمان):** `rebuild_entries_dm1n4an` also writes `bk_orders/bk_revenue` and `salla_orders/salla_revenue` in the store row;
+  the campaigns page shows «الإيراد الكلي» + «إيراد الباك إند» + «إيراد سلة».
+- **Needs:** Chrome open + the Mac awake (Double Shot), signed in to ads.tiktok.com, dashboard.dimaan.sa and s.salla.sa. Tab suspenders: the tab is
   pinned and re-loaded with its URL each run; whitelist ads.tiktok.com, dashboard.dimaan.sa and admin.molabi.sa in Tiny Suspender anyway.
 - Airtable → media is already server-side (camp-alerts cron calls media-sync every 15 min, 08:00–23:59 Riyadh) — no Mac needed.
 
