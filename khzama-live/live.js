@@ -7,7 +7,9 @@
 //   2. ديمان backend dashboard.dimaan.sa/admin/marketing/statistics — clicks the 4 day tabs (today + 3 back) and reads
 //      «الطلبات» (عدد / إجمالي) and «العملاء الجدد» (عملاء جدد / إجمالي طلباتهم). Clicking a day tab only changes what is shown.
 // Nothing is typed, nothing is saved on any platform. A login page → that source pauses, badge «دخول», one notification.
-// AppsFlyer and Salla are NOT read here: AppsFlyer widgets only load while the tab is visible, and the Salla user has no orders/reports access.
+//   3. 1.8.6 (Dec 2 2026): ديمان Salla merchant home s.salla.sa — the «ملخص» widget's daily chart (this month): net sales + orders
+//      per day, read from the chart's own React props (the Reports pages are closed to this user, the home widget is not).
+// AppsFlyer is NOT read here: its widgets only load while the tab is visible.
 
 const LIVE_API = 'https://ibpwudzjwjraqhfdmzet.supabase.co/functions/v1/live-push';
 const LIVE_ALARM = 'live-tick';
@@ -15,9 +17,11 @@ const LIVE_SOURCES = [
   { id: 'tiktok_dm1n4an', ar: 'تيك توك ديمان', kind: 'tiktok', acc: '7267941711098494977' },
   { id: 'tiktok_3sa3k1k', ar: 'تيك توك ملبي', kind: 'tiktok', acc: '7338783723795595266' },
   { id: 'backend_dm1n4an', ar: 'الباك إند (ديمان)', kind: 'backend' },
+  { id: 'salla_dm1n4an', ar: 'سلة (ديمان)', kind: 'salla' },
 ];
 const TT_URL = (acc, d) => `https://ads.tiktok.com/i18n/manage/creative?aadvid=${acc}&st=${d}&et=${d}`;
 const BK_URL = 'https://dashboard.dimaan.sa/admin/marketing/statistics';
+const SL_URL = 'https://s.salla.sa/';
 
 async function liveApi(path, body) {
   const { apiKey, anonKey } = await keys();
@@ -122,6 +126,37 @@ async function readBackendPage() {
   return { state: 'ok', days: out };
 }
 
+// Salla merchant home: the «ملخص <الشهر>» widget (data-testid home-widget-summary) draws a Highcharts column per day of this
+// month; its React props hold {x: UTC-midnight ms, originalPrimary: net sales, originalSecondary: orders, isCurrentPeriod}.
+// Returns today + up to 3 days back that are in this month (earlier days were read on their own days).
+function readSallaPage() {
+  if (/accounts\.salla|\/login/i.test(location.host + location.pathname) || document.querySelector('input[type=password]')) return { state: 'login' };
+  if (location.host !== 's.salla.sa') return { state: 'wrong-page', path: location.host };
+  const w = document.querySelector('[data-testid="home-widget-summary"]');
+  const svg = w && w.querySelector('svg.highcharts-root');
+  if (!svg) return { state: 'not-ready' };
+  let n = svg; const fk = (x) => Object.keys(x).find((k) => k.startsWith('__reactFiber'));
+  while (n && !fk(n)) n = n.parentElement;
+  if (!n) return { state: 'not-ready' };
+  let f = n[fk(n)], opt = null;
+  for (let i = 0; i < 30 && f && !opt; i++, f = f.return) { const p = f.memoizedProps; if (p && p.options && Array.isArray(p.options.series)) opt = p.options; }
+  const pts = opt && opt.series[0] && Array.isArray(opt.series[0].data) ? opt.series[0].data : null;
+  if (!pts || !pts.length) return { state: 'not-ready' };
+  const xs = pts.map((p) => p.x).sort((a, b) => a - b);
+  if (xs.length > 1 && xs.some((x, i) => i && x - xs[i - 1] !== 864e5)) {                 // «شهري» is showing → switch to «يومي»
+    const d = [...w.querySelectorAll('*')].find((e) => e.children.length === 0 && e.textContent.trim() === 'يومي'); if (d) d.click();
+    return { state: 'not-ready', path: 'daily' };
+  }
+  const T = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const all = pts.map((p) => ({ date: new Date(p.x).toISOString().slice(0, 10), orders: Number(p.originalSecondary), revenue: Number(p.originalPrimary), cur: !!p.isCurrentPeriod }));
+  if (all.some((d) => !isFinite(d.orders) || !isFinite(d.revenue) || d.orders < 0 || d.revenue < 0)) return { state: 'not-ready', path: 'numbers' };
+  const cur = all.find((d) => d.cur);
+  if (!cur || cur.date !== T) return { state: 'not-ready', path: 'today ' + (cur && cur.date) };
+  const back = new Date(Date.parse(T + 'T00:00:00Z') - 3 * 864e5).toISOString().slice(0, 10);
+  const days = all.filter((d) => d.date <= T && d.date >= back).sort((a, b) => (a.date < b.date ? 1 : -1)).map(({ date, orders, revenue }) => ({ date, orders, revenue }));
+  return { state: 'ok', days };
+}
+
 // ───────── the tab + the loop ─────────
 // 1.7.0 (Nov 29 2026): one pinned tab PER SOURCE so the three sources are read at the same time (was one tab, one after the other)
 async function liveTab(key) {
@@ -171,6 +206,14 @@ async function liveSource(src, T, Y, days) {
       out.push({ date: d, spend: r.total.spend });
     }
     return out;
+  }
+  if (src.kind === 'salla') {
+    const tabId = await liveOpen(SL_URL, src.id);
+    const r = await liveRead(tabId, readSallaPage, [], 25);
+    const res = await liveApi('/salla', { days: r.days });
+    if (res.status === 429) return ['بدري'];
+    if (!res.ok) throw new Error(res.error_ar || 'HTTP ' + res.status);
+    return r.days;
   }
   const tabId = await liveOpen(BK_URL, src.id);
   const r = await liveRead(tabId, readBackendPage, [], 20);

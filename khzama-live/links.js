@@ -164,7 +164,7 @@ async function linksRpc(info) {
   const { apiKey, anonKey } = await keys();
   const s = await get(['linksOn', 'linksTest']);
   const r = await fetch(LINKS_RPC, { method: 'POST', headers: { 'content-type': 'application/json', Authorization: 'Bearer ' + anonKey, apikey: anonKey },
-    body: JSON.stringify({ p_key: apiKey, p_info: { v: LINKS_V, cap: ['links'], on: s.linksOn !== false, test: s.linksTest === true, max: Math.min(LINKS_TABS_MAX, LINKS_MAX_PARALLEL * LINKS_LANES), per: LINKS_LANES, ...info } }) });
+    body: JSON.stringify({ p_key: apiKey, p_info: { v: LINKS_V + ' ext ' + chrome.runtime.getManifest().version, cap: ['links'], on: s.linksOn !== false, test: s.linksTest === true, max: Math.min(LINKS_TABS_MAX, LINKS_MAX_PARALLEL * LINKS_LANES), per: LINKS_LANES, ...info } }) });
   let j = {}; try { j = await r.json(); } catch { /* */ }
   if (!r.ok || !j || j.ok !== true) throw new Error('السيرفر رفض (kz_jobs ' + r.status + ')');
   return j;

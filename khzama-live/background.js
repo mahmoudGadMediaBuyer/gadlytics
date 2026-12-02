@@ -17,7 +17,9 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const riyadh = () => new Date(Date.now() + 3 * 3600e3);                 // Riyadh = UTC+3, no DST
 const today = () => riyadh().toISOString().slice(0, 10);
 const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toISOString().slice(0, 10);
-const pageUrl = (d, n) => `${KZ}?fromDate=${d}&toDate=${addDays(d, 1)}&size=1000&page=${n}`;
+// 1.8.4: «T00:00» = Riyadh midnight → midnight, same as Khzama's own screen. A bare date (fromDate=D) is read by Khzama as
+// UTC midnight = 03:00 Riyadh, so donations from 00:00 to 03:00 used to land in the day before.
+const pageUrl = (d, n) => `${KZ}?fromDate=${d}T00:00&toDate=${addDays(d, 1)}T00:00&size=1000&page=${n}`;
 const get = (k) => chrome.storage.local.get(k);
 const set = (o) => chrome.storage.local.set(o);
 class LoginNeeded extends Error {}
@@ -169,7 +171,7 @@ async function readPage(tabId, d, n) {
     if (!r) continue;
     if (r.state === 'login') throw new LoginNeeded('login');
     last = r.state;
-    if (r.state === 'ok' && r.from === d && r.urlPage === n && r.page === n && r.dates[0] === d && r.dates[1] === addDays(d, 1)) return r;
+    if (r.state === 'ok' && r.from === d + 'T00:00' && r.urlPage === n && r.page === n && r.dates[0] === d && r.dates[1] === addDays(d, 1) && r.midnight) return r;
     if (r.state === 'ok') last = `الصفحة ${n} بتعرض ${r.dates.join('→') || '؟'} صفحة ${r.page}`;
   }
   throw new Error(`صفحة ${n} محمّلتش (${last})`);
@@ -209,7 +211,9 @@ async function tick(manual = false) {
   try {
     await keys();
     const T = today(), Y = addDays(T, -1), mins = riyadh().getUTCHours() * 60 + riyadh().getUTCMinutes();
-    const days = mins < 20 && s.finalDone !== Y ? [Y, T] : [T];          // 00:00–00:20 → final pass for yesterday too
+    // 1.8.5: yesterday gets its final full read on the FIRST tick of the new day, whenever that is (not only 00:00–00:20).
+    // Before, if Chrome/the Mac was off at midnight, the last 1–3 hours of every day (after the last read) were never stored.
+    const days = s.finalDone !== Y || s.kzWin !== 'riyadh' ? [Y, T] : [T];
     let pushedAt = 0;
     for (const d of days) {
       const { rows, pages } = await readDay(d);
@@ -221,6 +225,7 @@ async function tick(manual = false) {
       if (d === Y) await set({ finalDone: Y });
       else await set({ last: { at: Date.now(), date: d, pages, stored: r.stored, deleted: r.deleted } });
     }
+    if (days.includes(Y) && (await get('finalDone')).finalDone === Y) await set({ kzWin: 'riyadh' });
     await set({ fails: 0, nextTryAt: 0, paused: null, errorReported: false, loginReported: false, lastError: null });
   } catch (e) {
     if (e instanceof LoginNeeded) {

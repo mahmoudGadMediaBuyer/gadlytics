@@ -257,9 +257,12 @@ function ltStep(step, a) {
   if (step === 'result') {                                  // the launch on screen: the page's own data + the values its rows show
     if (!resId) return { state: 'ok', page: path === '/launch' ? 'launch' : 'other' };
     const tThis = tabOf('this'), tList = tabOf('bulk');
-    const panel = [...document.querySelectorAll('[role=tabpanel]')].find((p) => p.getAttribute('data-state') === 'active');
-    if (!tThis || !panel) return { state: 'not-ready' };
-    const tab = tThis.getAttribute('data-state') === 'active' ? 'this' : tList && tList.getAttribute('data-state') === 'active' ? 'list' : null;
+    // 1.8.3: a campaign with ONE ad (every Smart launch, a lone Single) draws its result with no «This ad / Campaign ads» tabs —
+    // the ad's data then sits straight in <main>. Before this the reader waited for the tabs forever (not-ready → MISSING).
+    const bare = !tThis && !tList && document.querySelector('main');
+    const panel = bare || [...document.querySelectorAll('[role=tabpanel]')].find((p) => p.getAttribute('data-state') === 'active');
+    if ((!tThis && !bare) || !panel) return { state: 'not-ready' };
+    const tab = bare ? 'this' : tThis.getAttribute('data-state') === 'active' ? 'this' : tList && tList.getAttribute('data-state') === 'active' ? 'list' : null;
     const out = { state: 'ok', page: 'result', id: resId, tab, listN: tList ? Number((/(\d+)\s*$/.exec(txt(tList)) || [])[1] || 0) : null, data: null, list: null };
     if (tab === 'this') {
       const rows = {}; let data = null, n = 0;

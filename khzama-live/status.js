@@ -36,7 +36,7 @@ async function renderLinks(el) {
 }
 const escapeHtml = (t) => String(t || '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 // «تحديث تلقائي» (live.js): TikTok ديمان + ملبي and the ديمان backend — per source: last success / login / error
-const LIVE_SRC_AR = [['tiktok_dm1n4an', 'تيك توك ديمان'], ['tiktok_3sa3k1k', 'تيك توك ملبي'], ['backend_dm1n4an', 'الباك إند (ديمان)']];
+const LIVE_SRC_AR = [['tiktok_dm1n4an', 'تيك توك ديمان'], ['tiktok_3sa3k1k', 'تيك توك ملبي'], ['backend_dm1n4an', 'الباك إند (ديمان)'], ['salla_dm1n4an', 'سلة (ديمان)']];
 async function renderLive(el) {
   const s = await chrome.storage.local.get(null), src = s.liveSrc || {};
   const busy = s.liveBusy && Date.now() - s.liveBusy < 6 * 60e3, every = s.liveInterval || 5;

@@ -17,6 +17,7 @@ function readKhzama() {
   const rows = p.data.filter((r) => 'title' in r);               // the last item is the «المجموع» row (id customRow)
   const pg = p.pagination || {};
   return {
+    midnight: [...document.querySelectorAll('input')].filter((i) => /^\d{2}\/\d{2}\/\d{4}/.test(i.value)).every((i) => /, 00:00$/.test(i.value)),   // 1.8.4: Riyadh day
     state: 'ok', from: q.get('fromDate'), to: q.get('toDate'), urlPage: Number(q.get('page')), dates,
     page: pg.page, size: pg.size, total: pg.rows, count: rows.length, idSum: rows.reduce((a, r) => a + Number(r.id), 0),
     rows: rows.filter((r) => r.numberOfDonations > 0 || r.totalDonationAmount > 0).map((r) => [r.id, r.title, r.numberOfDonations, r.totalDonationAmount]),
