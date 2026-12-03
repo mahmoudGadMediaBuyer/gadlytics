@@ -211,3 +211,10 @@ Mac sizes (final, Nov 10): `html.ma-desk .ma{max-width:none;margin:0}`; `.ma-spl
 - Do not revive the Claude task `gadlytics-snapshots`. It read Khzama request headers.
 
 - **Live refresh 1.7.0 (Nov 29 2026):** khzama-live reads TikTok ديمان / TikTok ملبي / backend in parallel (one pinned tab each); `sitebridge.js` starts a run ~1 s after «تحديث الأرقام» on the Mac; check every 30 s for phone presses; site polls `sys/live_sync` every 8 s for 5 min after a press; live-push 1.1.0 writes state via `public.live_sync_mark` (atomic), rate limit 15 s. TikTok campaign builds go through the TikTok MCP first (Paused/DISABLE), Chrome draft only as fallback. README «khzama-live 1.7.0».
+
+## مساعد سناب — Snap target-cost / budget rules (Dec 3 2026, README §43)
+- «أداء الحملات» → button «مساعد سناب» (badge = open suggestions) → panel `type:"snap"` (`srHTML`); chips on Snap ad-set / CBO campaign rows when the period is «النهارده». Hidden for AppsFlyer clients.
+- Rules come from the Wafd Al-Rahman Snap analysis (Ramadan + Hajj 2026): target cost steers, budget = ceiling; step ~9 % (USD account whole dollars); speed = last-3h spend ÷ (budget×3/24) from `camp_hourly`; cost = Khzama CPA ÷ target. slow+cheap → target +1 · fast+cheap → budget ×2 · 100–130 % → wait · fast+expensive → target −1 (then budget ×0.5) · slow+expensive → budget ×0.5. Season/hour slots by Umm al-Qura month; peak mode 21–30 Ramadan / 1–10 Dhu al-Hijjah.
+- Never applies by itself: «طبّق» → confirm → `cpDo` (campchg + camp-apply). Cooldown 90 min, max 8 edits/day/object. Settings `docs config/snaprules`.
+- Source block «مساعد سناب» in `mediabuyer-console.html`; copy + offline test target `gadlytics-site/tools/snap_rules.js`.
+- **Aggressive scaling** follows the «وضع الموسم» button (`config/season`, `seaActive`): step 15 %, budget ×3, scale from speed 0.5, raise target up to 130 % of target — only while ROAS ≥ roasAlarm (2.0). **Ramadan goal** box: 17,000,000 SAR Khzama donations, all platforms (`goal_3sa3k1k`), Umm al-Qura dates, last ten days weight 1.7, shows behind/ahead %, need-today, and Snap spend needed today.
