@@ -2,6 +2,8 @@
 //   • TikTok Ads Manager (ad level = one row per ad group for Smart+) for ديمان and ملبي  → ad_daily (public.live_tiktok_merge)
 //   • ديمان backend dashboard.dimaan.sa/admin/marketing/statistics (today + 3 days back)   → conv_daily channel 'backend'
 //   • 1.3.0 (Dec 2 2026): ديمان Salla merchant home s.salla.sa (daily chart of this month)   → conv_daily channel 'web' (source salla)
+//   • 1.4.0 (Dec 3 2026): ديمان Apple Ads campaigns report (app-ads.apple.com, Asia/Riyadh) → ad_daily platform asa (USD × 3.75)
+//     and the TikTok rows' own campaign / ad group status + budget → camp_struct (TikTok's API app was rejected)
 // then rebuilds the entries of the client (rebuild_entries_dm1n4an / rebuild_entries_3sa3k1k) so the site and the
 // phone / iPad app show the new numbers on the next read. It also tells the extension when the site asked for a refresh
 // («تحديث الأرقام» → sys/campreq, «حدّث كل حاجة» → sys/pullreq) and closes that request.
@@ -9,7 +11,7 @@
 // Nothing on any ad account is changed. Heartbeat + per-source state: docs sys/live_sync.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const VERSION = "1.3.0";
+const VERSION = "1.4.1";
 const env = (k: string) => Deno.env.get(k) || "";
 const SB_URL = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
 const sb = createClient(SB_URL, SRK, { auth: { persistSession: false } });
@@ -84,7 +86,7 @@ async function epTiktok(b: any) {
   if (date !== T && date !== addDays(T, -1)) throw new E(400, "bad_date", "التاريخ لازم يبقى النهارده أو امبارح (الرياض)");
   if (b?.currency && b.currency !== cfg.currency) throw new E(400, "currency", "العملة " + b.currency + " مش " + cfg.currency);
   const rows = Array.isArray(b?.rows) ? b.rows : null;
-  if (!rows || rows.length > 500) throw new E(400, "bad_rows", "rows لازم تبقى list (≤ 500)");
+  if (!rows || rows.length > 1500) throw new E(400, "bad_rows", "rows لازم تبقى list (≤ 1500)");
   const out: any[] = [], seen = new Set<string>();
   for (const r of rows) {
     const ag = String(r?.adgroup_id || ""), sp = num(r?.spend), im = num(r?.impressions ?? 0), cl = num(r?.clicks ?? 0);
@@ -102,9 +104,70 @@ async function epTiktok(b: any) {
   if (stored >= 20 && sum < stored * 0.7) throw new E(409, "guard", `الصرف الجديد (${sum}) أقل بكتير من المتخزن (${stored}) — مفيش حاجة اتغيرت`);
   const { data, error } = await sb.rpc("live_tiktok_merge", { p_client: cfg.client, p_account: acc, p_date: date, p_currency: cfg.currency, p_rows: out });
   if (error) throw new E(500, "db", "خطأ في الدمج: " + error.message);
+  const struct = await ttStruct(cfg.client, acc, b?.struct);
   await rebuild(cfg.client, date);
   await mark("tiktok_" + cfg.client, { ok_at: Date.now(), state: "ok", detail: null, [date === T ? "today" : "yesterday"]: { date, spend: sum, rows: out.length, at: Date.now() } });
-  return { client: cfg.client, date, page_spend: total, ...(data as Record<string, unknown>) };
+  return { client: cfg.client, date, page_spend: total, struct, ...(data as Record<string, unknown>) };
+}
+
+// 1.4.0: campaign + ad group status / daily budget / bid as the Ads Manager rows show them → camp_struct (upsert, never delete)
+async function ttStruct(client: string, acc: string, st: unknown) {
+  if (!Array.isArray(st) || !st.length) return 0;
+  if (st.length > 3000) throw new E(400, "bad_struct", "struct كبير");
+  const rows: any[] = [], seen = new Set<string>(), now = new Date().toISOString();
+  for (const x of st as any[]) {
+    const level = String(x?.level || ""), id = String(x?.id || ""), status = String(x?.status || "");
+    if ((level !== "campaign" && level !== "adset") || !/^\d{6,25}$/.test(id) || (status !== "active" && status !== "paused")) throw new E(400, "bad_struct", "صف struct غلط: " + id.slice(0, 30));
+    if (seen.has(level + id)) continue; seen.add(level + id);
+    const name = x?.name == null ? null : String(x.name).slice(0, 600), pid = x?.parent_id == null ? null : String(x.parent_id).slice(0, 30);
+    const bud = x?.daily_budget == null ? null : num(x.daily_budget), bid = x?.bid == null ? null : num(x.bid);
+    rows.push({ client_id: client, platform: "tiktok", level, id, parent_id: level === "adset" ? pid : null, account_id: acc, name,
+      camp_no: name ? (name.match(/[A-Z]{2,4}-\d{4,6}/) || [null])[0] : null, status, budget_mode: level === "campaign" ? "ABO" : null,
+      daily_budget: bud != null && bud > 0 ? bud : null, bid: bid != null && bid > 0 ? bid : null, updated_at: now });
+  }
+  // an ad group's camp_no comes from its campaign's name
+  const cn = new Map(rows.filter((r) => r.level === "campaign").map((r) => [r.id, r.camp_no]));
+  for (const r of rows) if (r.level === "adset" && !r.camp_no) r.camp_no = cn.get(r.parent_id) || null;
+  const { error } = await sb.from("camp_struct").upsert(rows, { onConflict: "client_id,platform,level,id" });
+  if (error) throw new E(500, "db", "حفظ حالات الحملات فشل: " + error.message);
+  return rows.length;
+}
+
+// ───────── /asa — ديمان Apple Ads «Campaigns» report for one day (Asia/Riyadh), USD → SAR × 3.75 ─────────
+// rows = [{campaign_id, name, spend, impressions, taps, installs}], total = the page's TOTALS row; stored under the same
+// ad_daily key the AppsFlyer cost pull uses (account appsflyer-asa, ad_id = campaign name) so the two never double count.
+const ASA_FX = 3.75;
+async function epAsa(b: any) {
+  const T = today(), date = String(b?.date || "");
+  if (date !== T && date !== addDays(T, -1)) throw new E(400, "bad_date", "التاريخ لازم يبقى النهارده أو امبارح (الرياض)");
+  if (String(b?.currency || "USD") !== "USD") throw new E(400, "currency", "العملة لازم USD");
+  if (String(b?.tz || "") !== "Asia/Riyadh") throw new E(400, "tz", "تقرير Apple لازم يبقى بتوقيت Asia/Riyadh");
+  const rows = Array.isArray(b?.rows) ? b.rows : null;
+  if (!rows || !rows.length || rows.length > 100) throw new E(400, "bad_rows", "rows لازم تبقى 1–100");
+  const out: any[] = [];
+  for (const r of rows) {
+    const id = String(r?.campaign_id || ""), name = String(r?.name || "").slice(0, 300), sp = num(r?.spend), im = num(r?.impressions ?? 0), tp = num(r?.taps ?? 0), ins = num(r?.installs ?? 0);
+    if (!/^\d{5,20}$/.test(id) || !name || ![sp, im, tp, ins].every((v) => v >= 0)) throw new E(400, "bad_row", "صف Apple غلط: " + id.slice(0, 30));
+    out.push({ id, name, sp, im, tp, ins });
+  }
+  const total = num(b?.total?.spend), sum = Math.round(out.reduce((a, r) => a + r.sp, 0) * 100) / 100;
+  if (!(total >= 0) || Math.abs(total - sum) > 0.02) throw new E(409, "mismatch", `مجموع حملات Apple (${sum}$) مش زي TOTALS (${total}$) — الصفحة مكملتش تحميل`);
+  limit("asa|" + date, 15e3);
+  const { data: st } = await sb.from("ad_daily").select("spend").eq("client_id", "dm1n4an").eq("date", date).eq("platform", "asa");
+  const stored = Math.round((st || []).reduce((a: number, r: any) => a + (Number(r.spend) || 0), 0) * 100) / 100, sar = Math.round(sum * ASA_FX * 100) / 100;
+  if (stored >= 20 && sar < stored * 0.7) throw new E(409, "guard", `صرف Apple الجديد (${sar}) أقل بكتير من المتخزن (${stored}) — مفيش حاجة اتغيرت`);
+  const now = new Date().toISOString();
+  const up = out.filter((r) => r.sp > 0 || r.im > 0).map((r) => ({ client_id: "dm1n4an", date, platform: "asa", level: "ad", account_id: "appsflyer-asa",
+    account_name: "Apple Ads (من الصفحة)", currency: "SAR", fx: 1, campaign_id: r.name, campaign_name: r.name, ad_id: r.name, ad_name: r.name, video_id: "",
+    camp_no: (r.name.match(/[A-Z]{2,4}-?\d{4,6}/) || [null])[0], spend: Math.round(r.sp * ASA_FX * 100) / 100, impressions: Math.round(r.im), clicks: Math.round(r.tp),
+    app_installs: Math.round(r.ins), pulled_at: now }));
+  if (up.length) {
+    const { error } = await sb.from("ad_daily").upsert(up, { onConflict: "client_id,date,platform,level,account_id,ad_id,video_id" });
+    if (error) throw new E(500, "db", "خطأ في قاعدة البيانات: " + error.message);
+  }
+  await rebuild("dm1n4an", date);
+  await mark("asa_dm1n4an", { ok_at: Date.now(), state: "ok", detail: null, [date === T ? "today" : "yesterday"]: { date, spend_usd: sum, spend: sar, rows: up.length, at: Date.now() } });
+  return { date, spend_usd: sum, spend_sar: sar, rows: up.length };
 }
 
 // ───────── /backend — ديمان dashboard: [{date, orders, revenue, new_customers, new_customer_revenue}] (≤ 4 days) ─────────
@@ -157,7 +220,7 @@ async function epSalla(b: any) {
 }
 
 // ───────── /status — {source, state: ok|login_required|error, detail} → one notification per source+state per 2 h ─────────
-const SRC_AR: Record<string, string> = { tiktok_dm1n4an: "تيك توك ديمان", tiktok_3sa3k1k: "تيك توك ملبي", backend_dm1n4an: "الباك إند بتاع ديمان", salla_dm1n4an: "سلة بتاعة ديمان" };
+const SRC_AR: Record<string, string> = { tiktok_dm1n4an: "تيك توك ديمان", tiktok_3sa3k1k: "تيك توك ملبي", backend_dm1n4an: "الباك إند بتاع ديمان", salla_dm1n4an: "سلة بتاعة ديمان", asa_dm1n4an: "Apple Ads بتاع ديمان" };
 async function epStatus(b: any) {
   const source = String(b?.source || ""), state = String(b?.state || ""), detail = String(b?.detail ?? "").slice(0, 300);
   if (!SRC_AR[source]) throw new E(400, "bad_source", "source مش معروف");
@@ -185,7 +248,7 @@ async function epDone(b: any) {
     await setDoc("sys/campreq", { ...c, status: "done", done_at: Date.now(), done_by: "live-sync", live: b?.summary || null });
     out.campreq = "done";
   }
-  await mark("run", { at: Date.now(), summary: b?.summary || null, interval_min: Number(b?.interval_min) || null, enabled: b?.enabled !== false });
+  await mark("run", { at: Date.now(), summary: b?.summary || null, errs: b?.errs && typeof b.errs === "object" ? Object.fromEntries(Object.entries(b.errs).slice(0, 10).map(([k, v]) => [String(k).slice(0, 40), String(v).slice(0, 240)])) : null, interval_min: Number(b?.interval_min) || null, enabled: b?.enabled !== false });
   return out;
 }
 
@@ -197,7 +260,7 @@ Deno.serve(async (req: Request) => {
     await auth(req);
     const len = Number(req.headers.get("content-length") || 0); if (len > 512e3) throw new E(413, "too_big", "الطلب كبير");
     let b: any = {}; try { b = await req.json(); } catch { b = {}; }
-    const r = path === "/req" ? await epReq() : path === "/tiktok" ? await epTiktok(b) : path === "/backend" ? await epBackend(b) : path === "/salla" ? await epSalla(b)
+    const r = path === "/req" ? await epReq() : path === "/tiktok" ? await epTiktok(b) : path === "/backend" ? await epBackend(b) : path === "/salla" ? await epSalla(b) : path === "/asa" ? await epAsa(b)
       : path === "/status" ? await epStatus(b) : path === "/done" ? await epDone(b) : (() => { throw new E(404, "not_found", "مفيش endpoint بالاسم ده"); })();
     return json({ ok: true, version: VERSION, ...r });
   } catch (e) {
