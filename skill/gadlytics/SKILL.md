@@ -218,3 +218,24 @@ Mac sizes (final, Nov 10): `html.ma-desk .ma{max-width:none;margin:0}`; `.ma-spl
 - Never applies by itself: «طبّق» → confirm → `cpDo` (campchg + camp-apply). Cooldown 90 min, max 8 edits/day/object. Settings `docs config/snaprules`.
 - Source block «مساعد سناب» in `mediabuyer-console.html`; copy + offline test target `gadlytics-site/tools/snap_rules.js`.
 - **Aggressive scaling** follows the «وضع الموسم» button (`config/season`, `seaActive`): step 15 %, budget ×3, scale from speed 0.5, raise target up to 130 % of target — only while ROAS ≥ roasAlarm (2.0). **Ramadan goal** box: 17,000,000 SAR Khzama donations, all platforms (`goal_3sa3k1k`), Umm al-Qura dates, last ten days weight 1.7, shows behind/ahead %, need-today, and Snap spend needed today.
+
+## khzama-live 1.9.2 / live-push 1.4.1 (Dec 3–4 2026, README §44)
+- **TikTok reader:**
+  - Scrolls the table's shadow-root `.table__wrapper`, nudging up 400 px and then to the bottom, until all rows load.
+  - Complete = «Total of N» reached, or the last chunk was short of 20 (hidden tab), marked in `window.__gadTtOk`.
+  - Totals come from the row props; the footer Spend is a cross-check only.
+  - Rows are summed per ad group.
+- **Salla reader:** `s.salla.sa/reports`, daterangepicker presets «اليوم» / «بالأمس», «إجمالي المبيعات (شامل التخفيضات)» + «N طلب».
+- **Failures:** a failing source's reason is in `sys/live_sync.sources.run.summary` ('error: …') and in `errs`. After 5 failures a timer run retries hourly; a site press always retries. Apple logs out periodically, so Mahmoud signs in again.
+- **live-push limits:** rows ≤ 1500, struct ≤ 3000 (deployed v6).
+- **Chat refresh («حدّث الأرقام»):**
+  1. Read `sys/live_sync` plus `pulled_at` per platform.
+  2. Re-pull any stale ديمان TikTok through the TikTok MCP with `live_tiktok_merge`, then `rebuild_entries_dm1n4an`.
+  3. Read Apple through Chrome at Asia/Riyadh time.
+  4. Mark anything stale inline.
+- **Snap:**
+  - Claude connector client id `claude-snap-ads`, one org per consent (now Tamkeen, USD).
+  - The Adlytics token sees all orgs.
+  - ملبي SAR account beats USD (Hajj: ROAS 2.40 vs 1.55), so SAR is the main account.
+- **Other charities' Snap/Meta accounts (Wafd Al-Rahman) are READ-ONLY:** learning only, never edit, never add to camp-apply. Analyses stay local under `~/Desktop/claude/gadlytics-data/`.
+- **Suggestions to Mahmoud:** always give exact numbers («التارجت 25 ← 27 · البادجت 5,000 ← 10,000»). Season budgets move in thousands.
