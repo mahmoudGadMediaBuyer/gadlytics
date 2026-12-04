@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "GADLYTICS · خزامى لحظي",
   "description": "بيقرا روابط خزامى (admin.molabi.sa) كل دقيقتين ويبعت تبرعات النهارده لـ GADLYTICS، وبيسجّل روابط الحملات الجديدة في خزامى، وبيشغّل أداة الإطلاق للحملات الجديدة، وبيحدّث صرف تيك توك (ديمان + ملبي) وأرقام الباك إند بتاع ديمان لوحده من الصفحة.",
-  "version": "1.8.6",
+  "version": "1.9.2",
   "permissions": [
     "alarms",
     "tabs",
@@ -15,6 +15,7 @@
     "https://dashboard.dimaan.sa/*",
     "https://s.salla.sa/*",
     "https://accounts.salla.sa/*",
+    "https://app-ads.apple.com/*",
     "https://launch.tamkeen-agency.com/*",
     "https://ibpwudzjwjraqhfdmzet.supabase.co/*",
     "https://mahmoudgadmediabuyer.github.io/*"

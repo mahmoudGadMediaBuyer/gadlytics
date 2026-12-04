@@ -237,6 +237,8 @@ async function tick(manual = false) {
       if (fails >= 3 && !s.errorReported && !/مفيش مفتاح/.test(msg)) { await api('/khzama/status', { state: 'error', detail: msg }).catch(() => {}); await set({ errorReported: true }); }
     }
   } finally {
+    // 1.9.0 (Dec 3 2026, his request): close the Khzama tab after every read (it was kept pinned between the 2-minute reads)
+    try { const { tabId } = await get('tabId'); if (tabId != null) { try { await chrome.tabs.remove(tabId); } catch { /* closed */ } await set({ tabId: null }); } } catch { /* */ }
     await chrome.storage.session.set({ running: 0 });
     await set({ busy: 0 });
     await badge();
