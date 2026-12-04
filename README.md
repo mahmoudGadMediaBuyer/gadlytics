@@ -2195,3 +2195,42 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 - **Code:** source block «مساعد سناب» in `mediabuyer-console.html` (copy in `tools/snap_rules.js`), CSS `<style id="sr-css">`. Offline test: `node` harness over `srDecide` with stubs (17 scenarios incl. USD, peak, cooldown).
 - **Aggressive scaling = «وضع الموسم» (Dec 3 2026):** `srAgg()` reads the same `config/season` as the لوحتي season button (`seaActive`). While it is on: target step 15 % (`aggStepPct`) instead of 9 %, budget ×3 (`aggBudUp`) instead of ×2, budget growth from speed 0.5 (`aggFast`) instead of 0.7, and a slow ad set may get a higher target even at 100–130 % of target — only while ROAS ≥ the client's `roasAlarm` (ملبي 2.0; below it nothing scales, season or not). Turning season mode off returns to the normal rules.
 - **Ramadan goal tracker (`srGoalState`):** goal = donations revenue from Khzama, all platforms (`goal_<client>` in `config/snaprules`; default ملبي 17,000,000). Ramadan dates from the Umm al-Qura calendar (`srRamRange`, 1448 = 2027-02-08 → 2027-03-08) or `ramA`/`ramB`. Day weights: last ten days ×`lastTenW` (1.7). Expected-by-now = goal × (weights of past days + today's weight × elapsed share) ÷ total weights; need-today = remaining goal × today's weight ÷ remaining weights; Snap share = Snap Khzama revenue ÷ all platforms since 1 Ramadan; Snap spend needed = need-today × share ÷ Snap ROAS (today + yesterday); the panel asks for total Snap budgets ≥ 1.5× that spend. Khzama rows read from `khzama_link_daily` (date, platform, amount), cached 10 min. Before Ramadan the box shows days to go and the daily amount needed.
+
+## 44) khzama-live 1.9.2 + live-push 1.4.1 — TikTok all rows, Salla reports page, error reasons (Dec 3–4 2026)
+- **Why:** «تحديث الأرقام» did not refresh ديمان while a chat refresh did. The chat reads the platforms through API connectors; the button reads pages in background tabs through the extension. Three ديمان readers were broken:
+  - TikTok: the list loads only 20 rows (ديمان has 49 creatives), so every read was «partial».
+  - Salla: the home «ملخص» chart was removed by Salla.
+  - Apple: the reader needed the «Reporting time zone» line (1.9.1 fix), and Apple also logs the session out.
+- **TikTok (`readTikTokPage`, now async):**
+  - `.table__wrapper` lives inside the table's **shadow root** (`[data-testid=campaign-list-main-table]`).
+  - The reader scrolls it, nudging 400 px up and then back to the bottom (scrolling to the same bottom twice loads nothing). Rows grow 20 → 40 → 49.
+  - `estimatedCount` stays at «first chunk + 1» after more rows load, so it is not a total.
+  - The load counts as complete when «Total of N» is reached or, in a hidden tab with no footer, when the last chunk came back short of 20. Completion is marked in `window.__gadTtOk`, and a later call never accepts a list that stopped half-way.
+  - Totals come from the rows' own props. The footer «Spend X SAR» is gone in the current layout and is only cross-checked when present.
+  - Rows are summed per ad group (`byAg`), and struct is deduped.
+  - Tested on ديمان: 761.22 vs API 761.20.
+- **Salla (`readSallaPage(want, date)`):**
+  - Reads `s.salla.sa/reports` («ملخص عرض المبيعات»).
+  - Clicks the jQuery daterangepicker presets «اليوم» / «بالأمس», which only changes what is shown.
+  - A read counts when the label shows that day and two reads 1.5 s apart agree.
+  - Revenue = «إجمالي المبيعات (شامل التخفيضات)» (the old chart's figure); orders = «N طلب». An empty day shows «—» / «لا توجد بيانات كافية», which counts as 0.
+- **Errors:**
+  - Each failing source's reason now travels in the run summary (`sys/live_sync` → `sources.run.summary[id] = 'error: <reason>'`, plus `errs`).
+  - Apple «tz» errors include tab visibility, whether the grid exists, and the body length.
+  - Note: after 5 failures, a timer run retries a source only once an hour; a site press always retries.
+- **live-push 1.4.1 (deployed v6, verify_jwt ON):**
+  - TikTok `rows` ≤ 1500 (was 500) and `struct` ≤ 3000 (was 600). The old limits break with more than ~300 ad groups in season.
+  - `/done` stores `errs`.
+- **Update:** `chrome://extensions` → «GADLYTICS · خزامى لحظي» → reload → 1.9.2.
+- **Open item:** Apple Ads (ديمان) needs Mahmoud to sign in again at app-ads.apple.com in Chrome; the reader redirects to idmsa.apple.com.
+
+### Snapchat — accounts and connector notes (Dec 3–4 2026)
+- **Claude's Snap connector:**
+  - URL `https://mcp.snapchat.com/ads`, «Use your own OAuth client», client id **`claude-snap-ads`**, no secret. Any other id fails with «app not set up for Snap's MCP server».
+  - One organization per consent. It is now **Tamkeen** (USD accounts).
+  - GADLYTICS' own Adlytics token sees all organizations (Mahmoud Gad, Tamkeen, Tamkeen SAR) and is independent of the connector.
+- **ملبي Snap accounts:**
+  - camp-refresh / snap-tick read both **Molabi [1] SAR `828aa8bb…`** and **Mulabbi [1] USD `961fd033…`** (×3.75).
+  - On the same 11 Hajj days (16–26 May 2026), with Khzama revenue: SAR ROAS 2.40 / CPA 81 vs USD ROAS 1.55 / CPA 109.
+  - USD targets only move in whole dollars (3.75 SAR steps). Recommendation: SAR as the main account, USD only as overflow with different creative/audience.
+- **Other charities' accounts that Mahmoud can see (Snap and Meta) are read-only for learning**: never edited and never added to camp-apply. The analysis data stays local, not in this public repo.
