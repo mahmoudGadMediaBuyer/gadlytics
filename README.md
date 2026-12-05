@@ -2239,3 +2239,27 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 - A separate Claude Code skill (**private** repo `mahmoudGadMediaBuyer/tamkeen-optimize-skill`) holds the Snapchat + Meta optimization rules. It gives exact target-cost / budget / bid / pause / structure suggestions in the season and applies nothing without Mahmoud's «موافق».
 - «مساعد سناب» (§43) is meant to follow the same rules. Once they are approved («ابني»), its defaults (`SR_DEF` / `config/snaprules`) are updated to match the skill.
 - Benchmark data and analyses stay in the private repo and on the Mac. None of it goes in this public repo.
+
+## 45) شريط هدف الموسم — فوق كل الصفحات (Dec 5 2026)
+- **Season:** Rajab + Sha'ban + Ramadan 1448 (Umm al-Qura). It runs from **1 Rajab = 2026-12-10** to **end of Ramadan = 2027-03-08**. The goal counts from 1 Rajab.
+- **Goal:** 17,000,000 SAR from **Mahmoud's own Khzama links only**:
+  - `camp_no` starting with `MGG-` or `MG-` (MG- was his code last season)
+  - codes `bio` / `BIO` / `com` / `DM`
+  - Google, WhatsApp and the other teams' links are excluded.
+- **Design (his choice):** one simple red bar.
+  - It shows «هدف الموسم 17 مليون · جبت X · باقي Y · %».
+  - Hovering or tapping reveals the exact riyal amounts, plus the start date before the season begins.
+  - A light shine runs on the fill.
+  - No budget bar, no daily mission, no plan marker.
+- **Data:** SQL function `public.gad_season_daily(p_client, p_from, p_to, p_prefixes, p_codes)` returns daily `rev / don / spend`.
+  - It is security invoker, granted to `authenticated`.
+  - It refreshes every 5 minutes.
+  - It also returns spend, and `sgState` still computes the plan curve, but neither is shown.
+- **Placement:**
+  - Desktop: `#sgbar`, under the top bar.
+  - Phone and iPad: under `.ma-nb`, or at the top of `.ap-pg`.
+  - Shown for ملبي (or «كل العملاء») only.
+- **Settings:** docs `config/seasongoal` can override `{client, start, end, goal, prefixes, codes}`.
+- **Preview only:** `?sg1447=1` shows last season with real numbers; `?sgday=YYYY-MM-DD` fakes the day.
+- **Code:** the block before `render()` in `mediabuyer-console.html` (`SG_DEF`, `sgState`, `sgLoad`, `sgHTML`, `sgMount`, `ACT.sgTip`, CSS `#sg-css`), mounted at the end of `render()`.
+- **Gotcha:** don't animate the fill width with keyframes. In the phone app the animation sat at frame 0 and the bar showed width 0.
