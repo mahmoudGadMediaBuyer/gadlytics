@@ -239,3 +239,8 @@ Mac sizes (final, Nov 10): `html.ma-desk .ma{max-width:none;margin:0}`; `.ma-spl
   - ملبي SAR account beats USD (Hajj: ROAS 2.40 vs 1.55), so SAR is the main account.
 - **Other charities' Snap/Meta accounts (Wafd Al-Rahman) are READ-ONLY:** learning only, never edit, never add to camp-apply. Analyses stay local under `~/Desktop/claude/gadlytics-data/`.
 - **Suggestions to Mahmoud:** always give exact numbers («التارجت 25 ← 27 · البادجت 5,000 ← 10,000»). Season budgets move in thousands.
+
+## شريط هدف الموسم (Dec 5 2026, README §45)
+- One simple red bar on every page (ملبي only): goal 17M · جبت · باقي · %. Hover or tap shows the exact riyals. No budget bar.
+- Revenue counted: his Khzama links only (MGG- / MG- + bio / com / DM), from 1 Rajab (2026-12-10) to 2027-03-08.
+- Data: RPC `gad_season_daily`. Settings: `config/seasongoal`. Preview: `?sg1447=1&sgday=…`.
