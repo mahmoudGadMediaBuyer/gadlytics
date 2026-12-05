@@ -2234,3 +2234,8 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
   - On the same 11 Hajj days (16–26 May 2026), with Khzama revenue: SAR ROAS 2.40 / CPA 81 vs USD ROAS 1.55 / CPA 109.
   - USD targets only move in whole dollars (3.75 SAR steps). Recommendation: SAR as the main account, USD only as overflow with different creative/audience.
 - **Other charities' accounts that Mahmoud can see (Snap and Meta) are read-only for learning**: never edited and never added to camp-apply. The analysis data stays local, not in this public repo.
+
+### Optimization skill `tamkeen-optimize` (Dec 4 2026)
+- A separate Claude Code skill (**private** repo `mahmoudGadMediaBuyer/tamkeen-optimize-skill`) holds the Snapchat + Meta optimization rules. It gives exact target-cost / budget / bid / pause / structure suggestions in the season and applies nothing without Mahmoud's «موافق».
+- «مساعد سناب» (§43) is meant to follow the same rules. Once they are approved («ابني»), its defaults (`SR_DEF` / `config/snaprules`) are updated to match the skill.
+- Benchmark data and analyses stay in the private repo and on the Mac. None of it goes in this public repo.
