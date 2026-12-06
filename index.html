@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261205013614">
+<meta name="gad-build" content="20261206204846">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261205013614", last=0;
+(function(){ var B="20261206204846", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -749,9 +749,9 @@ html.ma-on .toast{inset-inline:16px!important;bottom:calc(20px + env(safe-area-i
 .ma-row{padding:12px 16px;display:flex;flex-direction:column;gap:8px;position:relative}
 /* Nov 30 2026 — ثيم لكل كارت حملة بلون منصتها (ميتا أزرق، سناب أصفر، تيك توك أسود بلمسة السماوي والوردي بتوع اللوجو) + اسم المنصة جنب راقب/إنذار */
 .ma-pth-meta{--plc:#1877F2}.ma-pth-snap{--plc:#FFFC00}.ma-pth-tiktok{--plc:#FE2C55}
-.ma-row.ma-pth{background:color-mix(in srgb,var(--plc) 9%,transparent);border-inline-start:4px solid var(--plc)}
-.ma-row.ma-pth-snap{background:color-mix(in srgb,#F5C400 11%,transparent);border-inline-start-color:#F5C400}
-.ma-row.ma-pth-tiktok{background:linear-gradient(90deg,color-mix(in srgb,#25F4EE 8%,transparent),color-mix(in srgb,#FE2C55 8%,transparent));border-inline-start-color:#FE2C55;box-shadow:inset -2px 0 0 #25F4EE}
+.ma-row.ma-pth{background:color-mix(in srgb,var(--plc) 9%,transparent)}   /* Dec 6: الخط الجانبي اتشال بطلبه — اسم المنصة كفاية */
+.ma-row.ma-pth-snap{background:color-mix(in srgb,#F5C400 11%,transparent)}
+.ma-row.ma-pth-tiktok{background:linear-gradient(90deg,color-mix(in srgb,#25F4EE 8%,transparent),color-mix(in srgb,#FE2C55 8%,transparent))}
 .ma-row.ma-pth.sel,.ma-row.ma-pth.ma-bon{background:color-mix(in srgb,var(--plc) 20%,transparent)}
 .ma-row.ma-pth-snap.sel{background:color-mix(in srgb,#F5C400 22%,transparent)}
 .ma-vrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
@@ -1138,7 +1138,7 @@ html.ma-on #maRoot{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .sr-nowh{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px}
 .sr-nowh small{color:var(--ink-3)}
 .sr-pk{display:inline-block;margin-inline-start:6px;padding:1px 8px;border-radius:999px;background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad);font-size:12px}
-.sr-slot{display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-radius:10px;border-inline-start:4px solid var(--info);background:color-mix(in srgb,var(--info) 8%,transparent)}
+.sr-slot{display:flex;flex-direction:column;gap:3px;padding:9px 12px;border-radius:10px;background:color-mix(in srgb,var(--info) 8%,transparent)}
 .sr-slot span{color:var(--ink-2);line-height:1.6}
 .sr-m-cut,.sr-m-noRaise{border-color:var(--bad);background:color-mix(in srgb,var(--bad) 8%,transparent)}
 .sr-m-scale,.sr-m-cheap,.sr-m-grow{border-color:var(--good);background:color-mix(in srgb,var(--good) 8%,transparent)}
@@ -1155,7 +1155,7 @@ html.ma-on #maRoot{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .sr-sw{background:color-mix(in srgb,var(--ink-3) 15%,transparent);color:var(--ink-2)}
 .sr-sum small{color:var(--ink-3);margin-inline-end:auto}
 .sr-sec{font-weight:700;margin-top:4px;color:var(--ink-2)}
-.sr-card{border:1px solid var(--line);border-inline-start:4px solid var(--src,var(--line));border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:7px}
+.sr-card{border:1px solid color-mix(in srgb,var(--src,var(--line)) 40%,var(--line));background:color-mix(in srgb,var(--src,transparent) 6%,transparent);border-radius:12px;padding:11px 13px;display:flex;flex-direction:column;gap:7px}
 .sr-c-good{--src:var(--good)} .sr-c-warn{--src:var(--warn)} .sr-c-bad{--src:var(--bad)}
 .sr-wait{opacity:.78}
 .sr-ch{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-width:0}
@@ -9450,6 +9450,24 @@ function maVid(m){ const ps=MA.data.P[m.creative_id]||[], n=MA.data.N[m.creative
   const hist=n.stageHist||[]; v.stage=+n.stage||1; v.stageAt=(hist.length? hist[hist.length-1].at : v.first)||"";
   const sd={sp:0,n:0,a:0}; ((MA.data.DY||{})[m.creative_id]||[]).forEach(d=>{ if(!v.stageAt||d.date>=v.stageAt){ sd.sp+=+d.spend||0; sd.n+=+d.orders||0; sd.a+=+d.revenue||0; } });
   sd.roas=sd.sp? sd.a/sd.sp : null; v.stagePerf=sd; return v; }
+const MA_GRP_FROM="2026-11-16";   /* Dec 6 2026: التجميع بالمشهور والسكريبت بيبدأ من هنا (يوم فيديوهات منصور السالمي) */
+/** سكريبتات المشهور. الفيديوهات بتترفع دفعات (نفس الدفعة = أقل من 30 دقيقة بين كل فيديو واللي بعده)، والنسخ بتترفع أحياناً قبل «جديد» بثواني.
+    دفعة فيها «جديد» واحد = سكريبت واحد · من غير «جديد» = نسخ لآخر سكريبت · أكتر من «جديد» = سكريبت لكل واحد والنسخة تروح لأقرب «جديد».
+    media_notes.script (لو اتحط بإيد) بيغلب. */
+function maScripts(av){ const N=MA.data.N, out=[], byKey={}, auto=[];
+  av.forEach(v=>{ const man=(N[v.id]||{}).script; if(man){ if(!byKey[man]){ byKey[man]=[]; out.push(byKey[man]); } byKey[man].push(v); } else auto.push(v); });
+  const t=v=>Date.parse(v.m.created_at)||0, cat=v=>String(v.m.category||(v.m.fields||{})["تصنيف"]||"").trim();
+  auto.sort((x,y)=>t(x)-t(y)||String(x.id).localeCompare(String(y.id)));
+  const batches=[]; auto.forEach(v=>{ const b=batches[batches.length-1]; if(b&&t(v)-t(b[b.length-1])<=30*60e3) b.push(v); else batches.push([v]); });
+  let last=null;
+  batches.forEach(b=>{ const news=b.filter(v=>cat(v)==="جديد");
+    if(!news.length){ if(last) last.push(...b); else { last=b.slice(); out.push(last); } return; }
+    if(news.length===1){ last=b.slice(); out.push(last); return; }
+    const sc=news.map(n=>{ const a=[n]; out.push(a); return a; });
+    b.filter(v=>cat(v)!=="جديد").forEach(v=>{ let k=0, d=Infinity; news.forEach((n,ni)=>{ const dd=Math.abs(+n.id-+v.id); if(dd<d){ d=dd; k=ni; } }); sc[k].push(v); });
+    last=sc[sc.length-1]; });
+  out.forEach(sv=>sv.sort((x,y)=>(cat(y)==="جديد")-(cat(x)==="جديد")||String(x.id).localeCompare(String(y.id))));
+  return out; }
 function maAgg(vs){ const a={spend:0,orders:0,revenue:0}; vs.forEach(v=>{ a.spend+=v.spend; a.orders+=v.orders; a.revenue+=v.revenue; });
   a.roas=a.spend? a.revenue/a.spend : null; return a; }
 /** التقييم = ROAS الفيديو مقارنة بمتوسط مشروعه، وبشرط صرف معتبر */
@@ -9522,20 +9540,29 @@ function renderMediaAuto(mode){ const MG=mode==="manage";
   const vis=maColsGet(), cols=COLS.filter(c=>vis.indexOf(c[0])>=0).reverse();   // من اليمين: المشهور ← رقم الفيديو ← … ← القرار
   if(MA.pick) h+='<div class="ex-pick" style="margin-bottom:10px"><div class="hint">'+esc(L("دوس على أي عمود تظهره أو تخفيه — اختيارك بيتحفظ.","Click a column to show or hide it — saved."))+'</div><div class="chips">'+
     COLS.map(c=>'<button class="chip'+(vis.indexOf(c[0])>=0?" on":"")+'" data-a="maCol" data-k="'+c[0]+'">'+esc(c[1])+"</button>").join("")+"</div></div>";
-  const head="<tr><th>"+esc(L("المشهور","Creator"))+"</th>"+cols.map(c=>"<th>"+esc(c[1])+"</th>").join("")+"</tr>";
+  const head="<tr><th>"+esc(L("المشهور","Creator"))+"</th><th>"+esc(L("السكريبت","Script"))+"</th>"+cols.map(c=>"<th>"+esc(c[1])+"</th>").join("")+"</tr>";
   h+='<div class="tw"><table class="md-t ma-t">';
   let shown=0;
   pOrder.forEach(p=>{ if(shown>=600) return; const pv=byP[p], pa=maAgg(pv);
-    h+='<tr class="ma-ph"><td colspan="'+(cols.length+1)+'"><b>'+esc(L("مشروع ","Project "))+esc(p)+"</b>"+
+    h+='<tr class="ma-ph"><td colspan="'+(cols.length+2)+'"><b>'+esc(L("مشروع ","Project "))+esc(p)+"</b>"+
       '<span class="ma-pst">'+pv.length+esc(L(" فيديو"," videos"))+" · "+pv.filter(v=>v.launched).length+esc(L(" اتطلق"," launched"))+
       (pa.spend?" · "+esc(L("صرف ","spend "))+fnum(pa.spend,0)+" · "+fnum(pa.orders,0)+esc(L(" طلب"," orders"))+" · ROAS "+(pa.roas==null?"—":pa.roas.toFixed(2)+"x"):"")+"</span></td></tr>"+head;
-    const byA={}; pv.forEach(v=>{ const a=v.m.advertiser||"—"; (byA[a]=byA[a]||[]).push(v); });
+    /* Dec 6 2026 (طلبه): التجميع من 16 نوفمبر بس — المشهور ← السكريبت (Airtable «تصنيف»: «جديد» = سكريبت/أنجل جديد، «نسخة» = نسخة من آخر «جديد» لنفس المشهور).
+       الفيديوهات الأقدم بتظهر لوحدها من غير تجميع تحت «قبل 16 نوفمبر». */
+    const recent=pv.filter(v=>String(v.m.created_at||"").slice(0,10)>=MA_GRP_FROM), old=pv.filter(v=>String(v.m.created_at||"").slice(0,10)<MA_GRP_FROM);
+    const byA={}; recent.forEach(v=>{ const a=v.m.advertiser||"—"; (byA[a]=byA[a]||[]).push(v); });
     Object.keys(byA).sort((a,b)=>maAgg(byA[b]).spend-maAgg(byA[a]).spend||String(byA[b][0].m.created_at).localeCompare(String(byA[a][0].m.created_at))).forEach(a=>{
-      const av=byA[a], aa=maAgg(av), ar=maRate(aa,pAvg[p]);
-      av.forEach((v,i)=>{ if(shown>=600) return; shown++;
-        h+="<tr"+(i===0?' class="grp"':"")+">"+
-          (i===0? '<td class="md-cre ma-adv" rowspan="'+av.length+'">'+esc(a)+'<div style="margin-top:6px">'+maChip(ar)+"</div>"+maPerf(aa)+"</td>" : "")+
-          cols.map(c=>c[2](v)).join("")+"</tr>"; }); }); });
+      const scripts=maScripts(byA[a]), av=[].concat(...scripts), aa=maAgg(av), ar=maRate(aa,pAvg[p]);
+      let first=true;
+      scripts.forEach((sv,si)=>{ const sa=maAgg(sv), sr=maRate(sa,pAvg[p]);
+        sv.forEach((v,i)=>{ if(shown>=600) return; shown++;
+          h+="<tr"+(first?' class="grp"':i===0?' class="ma-sgrp"':"")+">"+
+            (first? '<td class="md-cre ma-adv" rowspan="'+av.length+'">'+esc(a)+'<div style="margin-top:6px">'+maChip(ar)+"</div>"+maPerf(aa)+"</td>" : "")+
+            (i===0? '<td class="ma-scr" rowspan="'+sv.length+'"><b>'+esc(L("سكريبت ","Script "))+(si+1)+'</b><div class="ma-st">'+sv.length+esc(L(sv.length>1?" نسخ":" فيديو",sv.length>1?" versions":" video"))+'</div>'+maChip(sr)+maPerf(sa)+"</td>" : "")+
+            cols.map(c=>c[2](v)).join("")+"</tr>"; first=false; }); }); });
+    if(old.length){ h+='<tr class="ma-oldh"><td colspan="'+(cols.length+2)+'">'+esc(L("قبل 16 نوفمبر — من غير تجميع","Before 16 Nov — not grouped"))+" · "+old.length+esc(L(" فيديو"," videos"))+"</td></tr>";
+      old.sort((x,y)=>String(y.m.created_at).localeCompare(String(x.m.created_at))).forEach(v=>{ if(shown>=600) return; shown++;
+        h+='<tr><td class="md-cre ma-adv">'+esc(v.m.advertiser||"—")+'</td><td class="ma-scr">—</td>'+cols.map(c=>c[2](v)).join("")+"</tr>"; }); } });
   h+="</table></div>";
   if(shown>=600) h+='<div class="hint">'+esc(L("ظاهر أول ٦٠٠ فيديو — استخدم الفلاتر عشان تضيّق.","Showing the first 600 videos — use the filters to narrow down."))+"</div>";
   if(MG) h+='<div class="hint" style="margin-top:12px">'+esc(L("هنا الفيديوهات اللي اتطلقت بس. القرار المتقطّع = اقتراح من الأداء (قوي ← هيكمل، ضعيف ← مش هيكمل، غير كده يتراقب). دوس ✓ أو ✕ أو … عشان تثبّت قرارك، ودوسة تانية على نفس الزرار ترجّعه للاقتراح.",
@@ -11494,6 +11521,10 @@ html [style*="drop-shadow"]{filter:none!important}
 .tsk-board .tsk-due.late{color:var(--bad);font-weight:600;background:none}
 .tsk-board .rs-add{border-radius:10px}
 /* جدول إدارة الميديا: أهدى */
+.ma-t td.ma-scr{min-width:120px;vertical-align:top;text-align:center;border-inline-start:1px solid var(--line);letter-spacing:normal}
+.ma-t td.ma-scr b{font-weight:700}
+.ma-t tr.ma-sgrp td{border-top:1px dashed var(--line)}
+.ma-t tr.ma-oldh td{padding:10px 12px;color:var(--ink-3);font-size:13px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .ma-t td{padding-top:10px;padding-bottom:10px;border-color:var(--line)}
 .ma-t .ma-ph td{padding-top:16px}
 
@@ -16971,7 +17002,7 @@ async function sgLoad(force){ if(SG.busy||!(window.SUPA_DB&&SUPA_DB.client)) ret
   if(!SG.timer) SG.timer=setInterval(()=>sgLoad(true),5*60e3);
 }
 function sgVisible(){ if(!(window.SUPA_DB&&SUPA_DB.client)||isPending()) return false; if(typeof isWelcome==="function"&&isWelcome()) return false;
-  const c=sgCfg(); if(S.ws&&S.ws!==c.client) return false; return !!clientById(c.client); }
+  const c=sgCfg(); return !!clientById(c.client); }   /* Dec 6 (طلبه): ظاهر في كل الصفحات وكل العملاء — الهدف دايماً بتاع ملبي */
 function sgMoon(p){ /* هلال بيكبر مع تقدّم الموسم: 0 = هلال رفيع، 1 = بدر */
   const x=(5+Math.max(0,Math.min(1,p))*17).toFixed(1);
   return '<svg class="sg-moon" viewBox="0 0 24 24" aria-hidden="true"><defs><mask id="sgm"><rect width="24" height="24" fill="#fff"/><circle cx="'+x+'" cy="9" r="9" fill="#000"/></mask></defs><circle cx="12" cy="12" r="9" fill="var(--sg-gold)" mask="url(#sgm)"/><circle cx="12" cy="12" r="9" fill="none" stroke="var(--sg-gold)" stroke-opacity=".35" stroke-width="1"/></svg>'; }
@@ -16989,7 +17020,7 @@ function sgHTML(){ if(!sgVisible()) return "";
   const exact=v=>fnum(Math.round(v),0)+" "+L("ريال","SAR");
   const anim=SG.rows!=null&&!SG.anim; if(anim) SG.anim=1;   /* الشريط بيكبر مرة واحدة بس (أول ما الأرقام توصل)، مش مع كل render */
   return '<div class="sg'+(anim?" sg-anim":"")+'" data-a="sgTip" title="'+esc(L("جبت ","Raised ")+exact(got)+" · "+L("باقي ","Left ")+exact(left))+'">'+
-    '<div class="sg-row"><span class="sg-k">'+esc(L("هدف الموسم","Season goal"))+' <b>'+sgMoneyH(c.goal)+'</b></span>'+
+    '<div class="sg-row"><span class="sg-k">'+esc(L("هدف الموسم","Season goal"))+(S.ws&&S.ws!==c.client?' '+esc(L("ملبي","Molabi")):"")+' <b>'+sgMoneyH(c.goal)+'</b></span>'+
     '<span class="sg-got">'+esc(L("جبت ","Raised "))+'<b>'+sgMoneyH(got)+'</b></span>'+
     '<span class="sg-left">'+esc(L("باقي ","Left "))+'<b>'+sgMoneyH(left)+'</b></span>'+
     '<span class="sg-pct"><bdi class="sg-n" dir="ltr">'+pct.toFixed(1)+'%</bdi></span></div>'+
@@ -17022,9 +17053,9 @@ document.head.insertAdjacentHTML("beforeend",'<style id="sg-css">'+`
 .sg-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:sgShine 3.2s 1.2s ease-in-out infinite}
 .sg:hover .sg-bar{block-size:18px}
 @keyframes sgShine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(220%)}}
-.sg-tip{max-block-size:0;overflow:hidden;opacity:0;font-size:13px;color:var(--ink-2);transition:max-block-size .25s,opacity .25s,margin .25s}
+.sg-tip{display:none;opacity:0;font-size:13px;color:var(--ink-2);transition:opacity .2s}
 .sg-tip b{color:var(--ink)}
-.sg.open .sg-tip,.sg:hover .sg-tip{max-block-size:40px;opacity:1;margin-top:8px}
+.sg.open .sg-tip,.sg:hover .sg-tip{display:block;opacity:1;margin-top:8px}
 #sgbar .sg{margin:0 0 18px}
 html.ma-on:not(.ma-desk) .sg-host,html.ap-on .sg-host{margin:8px 0 12px}
 @media (max-width:760px){.sg{padding:11px 13px}.sg-row{gap:2px 14px}.sg-got b{font-size:18px}}
