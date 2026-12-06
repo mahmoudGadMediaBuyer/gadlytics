@@ -248,3 +248,5 @@ Mac sizes (final, Nov 10): `html.ma-desk .ma{max-width:none;margin:0}`; `.ma-spl
 **Airtable msgpack (Dec 6 2026):** if the library stops updating, the shared-view data URL probably returns msgpack. Remove `allowMsgpackOfResult` from `stringifiedObjectParams`; `media-sync` v3, `media_sync.py` and `auto_media.py` already do this. `auto_media.py` keeps new videos in `~/Downloads/<id>.mp4` and sets `media.local_file`. The new-media push comes from the server (`camp-alerts`) only.
 
 **Media management script groups (Dec 6 2026):** from 2026-11-16: creator → script, built from Airtable «تصنيف» (جديد / نسخة) plus upload batches; `maScripts()`; manual override `media_notes.script`.
+
+**Smart+ in media management (Dec 7 2026):** `v_media_smart` marks every video of an `ID:a~b~c` ad on its platform/campaigns; numbers shown as shared, never added to per-video totals. Column «المشروع» added.
