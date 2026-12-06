@@ -244,3 +244,7 @@ Mac sizes (final, Nov 10): `html.ma-desk .ma{max-width:none;margin:0}`; `.ma-spl
 - One simple red bar on every page (ملبي only): goal 17M · جبت · باقي · %. Hover or tap shows the exact riyals. No budget bar.
 - Revenue counted: his Khzama links only (MGG- / MG- + bio / com / DM), from 1 Rajab (2026-12-10) to 2027-03-08.
 - Data: RPC `gad_season_daily`. Settings: `config/seasongoal`. Preview: `?sg1447=1&sgday=…`.
+
+**Airtable msgpack (Dec 6 2026):** if the library stops updating, the shared-view data URL probably returns msgpack. Remove `allowMsgpackOfResult` from `stringifiedObjectParams`; `media-sync` v3, `media_sync.py` and `auto_media.py` already do this. `auto_media.py` keeps new videos in `~/Downloads/<id>.mp4` and sets `media.local_file`. The new-media push comes from the server (`camp-alerts`) only.
+
+**Media management script groups (Dec 6 2026):** from 2026-11-16: creator → script, built from Airtable «تصنيف» (جديد / نسخة) plus upload batches; `maScripts()`; manual override `media_notes.script`.
