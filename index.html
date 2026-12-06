@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261206210135">
+<meta name="gad-build" content="20261206210518">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261206210135", last=0;
+(function(){ var B="20261206210518", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -9523,7 +9523,7 @@ function renderMediaAuto(mode){ const MG=mode==="manage";
   const chkP=(v,pl)=>{ const sm=v.smart.find(r=>r.platform===pl);
     if(!sm) return chk(v.plats[pl]);
     const ro=+sm.spend? (+sm.revenue/+sm.spend).toFixed(2)+"x" : "—";
-    return '<span class="md-chk on" title="'+esc(L("جوه إعلان Smart+ فيه ","Inside a Smart+ ad with ")+sm.n_videos+L(" فيديو — أرقام الإعلان كله (مشتركة): صرف "," videos — whole ad (shared): spend ")+fnum(+sm.spend,0)+" · "+sm.orders+L(" طلب"," orders")+" · ROAS "+ro+" · "+(sm.camps||[]).join(" ")+'">✓</span><div class="ma-sp">S+ · '+sm.n_videos+'</div>'; };
+    return '<span class="md-chk on" title="'+esc(L("جوه إعلان Smart+ فيه ","Inside a Smart+ ad with ")+sm.n_videos+L(" فيديو — أرقام الإعلان كله (مشتركة): صرف "," videos — whole ad (shared): spend ")+fnum(+sm.spend,0)+" · "+sm.orders+L(" طلب"," orders")+" · ROAS "+ro+" · "+(sm.camps||[]).join(" "))+'">✓</span><div class="ma-sp">S+ · '+sm.n_videos+'</div>'; };
   /* الأعمدة: تختار اللي يظهر (المشهور ثابت في الآخر) — «اسم الحملة» مخفي افتراضياً عشان السطور متكبرش */
   const COLS=[
     ["dec",L("القرار","Decision"),v=>{ const dc=MA_DEC[v.dec.k]; return '<td style="white-space:nowrap"><span class="md-rate" style="color:'+dc[2]+(v.dec.auto?";border-style:dashed":"")+'" title="'+esc(v.dec.auto?L("اقتراح من الأداء — أكّده أو غيّره","Suggested from performance — confirm or change"):L("قرارك","Your decision"))+'">'+esc(L(dc[0],dc[1]))+"</span>"+
