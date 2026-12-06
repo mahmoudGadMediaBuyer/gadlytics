@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261206204846">
+<meta name="gad-build" content="20261206210135">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261206204846", last=0;
+(function(){ var B="20261206210135", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -9425,18 +9425,20 @@ async function maLoad(force){ if(MA.busy){ if(force) MA.reload=true; return; } i
       for(let i=1000;;i+=4000){ const rs=await Promise.all([0,1,2,3].map(k=>q().range(i+k*1000,i+k*1000+999))); let end=false;
         for(const r of rs){ if(r.error) throw r.error; out.push(...r.data); if(r.data.length<1000){ end=true; break; } } if(end) return out; } };
     // Nov 16 2026: the four reads (and the fatigue load) go out together instead of one after another
-    const [media,perf,notes,daily]=await Promise.all([
+    const [media,perf,notes,daily,,smart]=await Promise.all([
       all(()=>sb.from("media").select("*").eq("client",cname).order("created_at",{ascending:false})).then(async m=>{ thumbVer(m); await thumbUrls(m.map(x=>x.thumb)); return m; }),   // covers sign while the rest loads
       all(()=>sb.from("v_media_perf").select("*").order("creative_id")),
       all(()=>sb.from("docs").select("path,data").eq("coll","media_notes").order("path")),
       all(()=>sb.from("v_media_daily").select("*").order("creative_id").order("date")),
-      ftLoad()]);
+      ftLoad(),
+      all(()=>sb.from("v_media_smart").select("*").order("creative_id").order("platform")).catch(()=>[])]);   /* Dec 7 2026: كل فيديو جوه إعلان Smart+ */
     const DY={}; daily.forEach(d=>{ (DY[d.creative_id]=DY[d.creative_id]||[]).push(d); });
     const disp={}, one=v=>{ v=String(v||"").trim(); if(!v) return v; const k=arKey(v); return disp[k]||(disp[k]=v); };
     media.forEach(m=>{ m.advertiser=one(m.advertiser); m.project=one(m.project); });
     const P={}; perf.forEach(p=>{ (P[p.creative_id]=P[p.creative_id]||[]).push(p); });
     const N={}; notes.forEach(n=>{ N[n.path.split("/")[1]]=n.data||{}; });
-    MA.data={media:media,P:P,N:N,DY:DY,synced:media.reduce((m,x)=>x.synced_at>m?x.synced_at:m,"")};
+    const SM={}; (smart||[]).forEach(r=>{ (SM[r.creative_id]=SM[r.creative_id]||[]).push(r); });
+    MA.data={media:media,P:P,N:N,DY:DY,SM:SM,synced:media.reduce((m,x)=>x.synced_at>m?x.synced_at:m,"")};
   }catch(e){ MA.err=e.message||String(e); }
   MA.busy=false; if(MA.reload){ MA.reload=false; return maLoad(true); } render(); }
 function maVid(m){ const ps=MA.data.P[m.creative_id]||[], n=MA.data.N[m.creative_id]||{};
@@ -9444,7 +9446,12 @@ function maVid(m){ const ps=MA.data.P[m.creative_id]||[], n=MA.data.N[m.creative
   ps.forEach(p=>{ v.plats[p.platform]=1; v.spend+=+p.spend||0; v.orders+=+p.orders||0; v.revenue+=+p.revenue||0;
     const f=p.first_day||p.kz_first; if(f&&(!v.first||f<v.first)) v.first=f;
     (p.camps||[]).forEach(c=>{ if(v.camps.indexOf(c)<0) v.camps.push(c); }); });
-  v.camps.sort(); v.uploaded=ps.length>0; v.launched=v.spend>0;
+  /* Dec 7 2026 (طلبه): فيديو جوه إعلان Smart+ (كذا فيديو في إعلان واحد) بيتعلّم على المنصة وحملاتها، بس الأرقام بتاعة الإعلان كله «مشتركة» —
+     متتقسمش على الفيديوهات ومتتجمعش على أرقام الفيديو (الصرف متسجّل على أول فيديو في الإعلان). */
+  v.smart=(MA.data.SM&&MA.data.SM[m.creative_id])||[];
+  v.smart.forEach(r=>{ if(!v.plats[r.platform]) v.plats[r.platform]=2; (r.camps||[]).forEach(c=>{ if(v.camps.indexOf(c)<0) v.camps.push(c); });
+    if(r.first_day&&(!v.first||r.first_day<v.first)) v.first=r.first_day; });
+  v.camps.sort(); v.uploaded=ps.length>0||v.smart.length>0; v.launched=v.spend>0||v.smart.some(r=>+r.spend>0);
   v.roas=v.spend? v.revenue/v.spend : null; v.cpa=v.orders? v.spend/v.orders : null;
   v.isNew=m.created_at&&(Date.now()-new Date(m.created_at).getTime())<3*864e5;
   const hist=n.stageHist||[]; v.stage=+n.stage||1; v.stageAt=(hist.length? hist[hist.length-1].at : v.first)||"";
@@ -9513,6 +9520,10 @@ function renderMediaAuto(mode){ const MG=mode==="manage";
   const byP={}; vids.forEach(v=>{ const p=v.m.project||"—"; (byP[p]=byP[p]||[]).push(v); });
   const pOrder=Object.keys(byP).sort((a,b)=>String(byP[b][0].m.created_at).localeCompare(String(byP[a][0].m.created_at)));
   const chk=on=>'<span class="md-chk'+(on?" on":"")+'">'+(on?"✓":"")+"</span>";
+  const chkP=(v,pl)=>{ const sm=v.smart.find(r=>r.platform===pl);
+    if(!sm) return chk(v.plats[pl]);
+    const ro=+sm.spend? (+sm.revenue/+sm.spend).toFixed(2)+"x" : "—";
+    return '<span class="md-chk on" title="'+esc(L("جوه إعلان Smart+ فيه ","Inside a Smart+ ad with ")+sm.n_videos+L(" فيديو — أرقام الإعلان كله (مشتركة): صرف "," videos — whole ad (shared): spend ")+fnum(+sm.spend,0)+" · "+sm.orders+L(" طلب"," orders")+" · ROAS "+ro+" · "+(sm.camps||[]).join(" ")+'">✓</span><div class="ma-sp">S+ · '+sm.n_videos+'</div>'; };
   /* الأعمدة: تختار اللي يظهر (المشهور ثابت في الآخر) — «اسم الحملة» مخفي افتراضياً عشان السطور متكبرش */
   const COLS=[
     ["dec",L("القرار","Decision"),v=>{ const dc=MA_DEC[v.dec.k]; return '<td style="white-space:nowrap"><span class="md-rate" style="color:'+dc[2]+(v.dec.auto?";border-style:dashed":"")+'" title="'+esc(v.dec.auto?L("اقتراح من الأداء — أكّده أو غيّره","Suggested from performance — confirm or change"):L("قرارك","Your decision"))+'">'+esc(L(dc[0],dc[1]))+"</span>"+
@@ -9522,13 +9533,14 @@ function renderMediaAuto(mode){ const MG=mode==="manage";
         '<div class="ma-dk"><button class="btn btn-s'+(ready?" ma-ready":"")+'" data-a="maStage" data-id="'+esc(v.id)+'" data-d="1" title="'+esc(ready?L("أداؤه قوي — جاهز يترحّل","Strong — ready to promote"):L("رحّله للمرحلة اللي بعدها","Promote"))+'">↑</button>'+
         (v.stage>1?'<button class="btn btn-s" data-a="maStage" data-id="'+esc(v.id)+'" data-d="-1" title="'+esc(L("رجّعه مرحلة","Demote"))+'">↓</button>':"")+"</div>"+
         '<div class="ma-st">'+(v.stageAt?esc(L("من ","since ")+fdate(v.stageAt)):"")+(sp.sp?" · ROAS "+sp.roas.toFixed(2)+"x":"")+"</div></td>"; }],
-    ["perf",L("الأداء","Performance"),v=>"<td>"+maChip(v.rate)+maPerf(v)+ftBadge(v.id)+"</td>"],
+    ["perf",L("الأداء","Performance"),v=>"<td>"+maChip(v.rate)+maPerf(v)+v.smart.map(r=>'<div class="ma-st">Smart+ '+esc(r.platform==="tiktok"?L("تيك توك","TikTok"):r.platform)+" ("+r.n_videos+esc(L(" فيديو، مشترك)"," videos, shared)"))+": "+fnum(+r.spend,0)+" · "+r.orders+esc(L(" طلب"," orders"))+(+r.spend?" · ROAS "+(+r.revenue/+r.spend).toFixed(2)+"x":"")+"</div>").join("")+ftBadge(v.id)+"</td>"],
     ["camps",L("اسم الحملة","Campaign"),v=>'<td class="md-vid"'+(v.camps.length>3?' title="'+esc(v.camps.join("\n"))+'"':"")+">"+(v.camps.slice(-3).map(esc).join("<br>")||"—")+(v.camps.length>3?'<div class="ma-st">+'+(v.camps.length-3)+esc(L(" حملات تانية"," more"))+"</div>":"")+"</td>"],
     ["launched",L("إطلاق الحملة","Launched"),v=>"<td>"+chk(v.launched)+"</td>"],
     ["uploaded",L("رفع الميديا","Uploaded"),v=>"<td>"+chk(v.uploaded)+"</td>"],
-    ["snap",L("سناب","Snap"),v=>"<td>"+chk(v.plats.snap)+"</td>"],
-    ["tiktok",L("تيك توك","TikTok"),v=>"<td>"+chk(v.plats.tiktok)+"</td>"],
-    ["meta",L("ميتا","Meta"),v=>"<td>"+chk(v.plats.meta)+"</td>"],
+    ["snap",L("سناب","Snap"),v=>"<td>"+chkP(v,"snap")+"</td>"],
+    ["tiktok",L("تيك توك","TikTok"),v=>"<td>"+chkP(v,"tiktok")+"</td>"],
+    ["meta",L("ميتا","Meta"),v=>"<td>"+chkP(v,"meta")+"</td>"],
+    ["project",L("المشروع","Project"),v=>'<td class="ma-prj">'+esc(v.m.project||"—")+(v.m.product&&v.m.product!==v.m.project?'<div class="ma-st">'+esc(v.m.product)+"</div>":"")+"</td>"],
     ["first",L("تاريخ الإطلاق","Launch date"),v=>'<td style="white-space:nowrap;text-align:center">'+(v.first? esc(rpDayName(v.first))+"<br><b>"+esc(fdate(v.first))+"</b>" : "—")+"</td>"],
     ["hook",L("الهوك","Hook"),v=>'<td class="md-hook">'+(v.hook? '<span data-a="maHook" data-id="'+esc(v.id)+'" style="cursor:pointer" title="'+esc(L("دوس تعدّل","Click to edit"))+'">'+esc(v.hook)+"</span>"
       : (v.hookWanted? '<span class="ma-st">⏳ '+esc(L("الهوك في الطابور","Hook queued"))+'</span> '
@@ -9581,9 +9593,10 @@ ACT.maSt=t=>{ MA.st=MA.st===t.dataset.s? "" : t.dataset.s; render(); };
 ACT.maClear=()=>{ MA.q=""; MA.proj=""; MA.adv=""; MA.plat=""; MA.st=""; MA.stg=0; MA.local=false; render(); };
 ACT.maLocal=()=>{ MA.local=!MA.local; render(); };
 ACT.maReload=()=>{ MA.at=Date.now(); return maLoad(true); };   // صفحة إدارة الميديا بس — بيقرا media + الأداء من الداتا بيز تاني (من غير Airtable)
-const MA_COLS_DEF=["dec","stage","perf","launched","uploaded","snap","tiktok","meta","first","hook","id","thumb"];
+const MA_COLS_DEF=["dec","stage","perf","launched","uploaded","snap","tiktok","meta","project","first","hook","id","thumb"];
 function maColsGet(){ try{ const v=JSON.parse(localStorage.getItem("gad.maCols")||"null");
     if(Array.isArray(v)){ if(v.indexOf("thumb")<0&&!localStorage.getItem("gad.maColsThumb")){ v.push("thumb"); localStorage.setItem("gad.maCols",JSON.stringify(v)); localStorage.setItem("gad.maColsThumb","1"); }
+      if(v.indexOf("project")<0&&!localStorage.getItem("gad.maColsProj")){ v.push("project"); localStorage.setItem("gad.maCols",JSON.stringify(v)); localStorage.setItem("gad.maColsProj","1"); }
       if(v.indexOf("stage")<0&&!localStorage.getItem("gad.maColsStage")){ v.splice(1,0,"stage"); localStorage.setItem("gad.maCols",JSON.stringify(v)); localStorage.setItem("gad.maColsStage","1"); } return v; } }catch(e){} return MA_COLS_DEF.slice(); }
 ACT.maPick=()=>{ MA.pick=!MA.pick; render(); };
 ACT.maHookReq=async t=>{ const id=t.dataset.id, n=Object.assign({},MA.data.N[id]||{},{hookWanted:true});
@@ -11523,6 +11536,8 @@ html [style*="drop-shadow"]{filter:none!important}
 /* جدول إدارة الميديا: أهدى */
 .ma-t td.ma-scr{min-width:120px;vertical-align:top;text-align:center;border-inline-start:1px solid var(--line);letter-spacing:normal}
 .ma-t td.ma-scr b{font-weight:700}
+.ma-t .ma-sp{font-size:11.5px;color:var(--ink-3);margin-top:2px;white-space:nowrap;letter-spacing:normal}
+.ma-t td.ma-prj{white-space:nowrap;text-align:center;letter-spacing:normal}
 .ma-t tr.ma-sgrp td{border-top:1px dashed var(--line)}
 .ma-t tr.ma-oldh td{padding:10px 12px;color:var(--ink-3);font-size:13px;background:color-mix(in srgb,var(--ink) 4%,transparent)}
 .ma-t td{padding-top:10px;padding-bottom:10px;border-color:var(--line)}
