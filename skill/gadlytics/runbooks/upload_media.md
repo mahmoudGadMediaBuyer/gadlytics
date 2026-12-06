@@ -33,6 +33,10 @@
 8. تأكد إن مفيش أي فيديو فاضل: `find /var/folders -maxdepth 4 -name "gad-up-*"` فاضي، ومفيش ملفات ID.mp4 في Downloads أو أي فولدر اشتغلنا فيه.
 9. لخّص لمحمود: كام فيديو اترفع على كل منصة، والـ IDs، وأي حاجة فشلت.
 
+## TikTok upload API is open (2026-12-06)
+- `tool_execute file_video_ad_upload` with params {advertiser_id, upload_type: UPLOAD_BY_URL, video_url: direct_url, file_name: "<ID>.mp4"} works now (1080×1920 kept, ~50 MB OK). Check `file_video_ad_search` first for duplicates. The Chrome route below is only a fallback.
+- Order when Mahmoud says «خلي ميتا في البداية»: Meta first, then TikTok + Snap.
+
 ## Learned on the first run (2026-11-04)
 - **TikTok:** `file_video_ad_upload` answers NOT_AVAILABLE / IN_ROLL_OUT for advertiser 7338783723795595266 ("estimated December"). Call shape: `tool_execute` with `params` (not `arguments`). Until it opens, skip TikTok and say so.
 - **Snap:** the API accepts only 9:16 **and at least 1080×1920**. Most Snap.mp4 files are 607–617×1080 → Snap rejects them (E2601). The script now uploads to Snap only when the file qualifies and returns `needs_canva` otherwise — don't create a Snap media item first (a failed upload leaves an empty PENDING_UPLOAD item).
