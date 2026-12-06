@@ -1,7 +1,7 @@
 # Deploy GADLYTICS («ارفع» / «حدّث آخر حاجة»)
 
 1. Build: `cd ~/Desktop/claude/gadlytics-site && python3 tools/build.py` (source: ~/Desktop/claude/mediabuyer-console.html).
-2. Syntax check: node over every inline <script> with `new Function(...)` → 0 errors.
+2. Syntax check: `python3 tools/check_syntax.py` (node --check on every inline <script>) must print `syntax: ok` and exit 0 — **never upload on FAILED**. (Dec 7 2026: the old `new Function` loop printed the error but exited 0, a missing «)» went live and the whole page was blank for ~4 min.)
 3. Optional local check: copy index.html, config.js, supa-db.js to a served folder (launch config "console", port 4180); Mahmoud signs in himself.
 4. Upload with Claude in Chrome (his GitHub session): open https://github.com/mahmoudGadMediaBuyer/gadlytics/upload/main → find the file input → file_upload
    index.html **+ version.txt** (+ README.md) → set the commit message → click "Commit changes". The skill goes to /upload/main/skill/gadlytics (and /scripts, /runbooks).
