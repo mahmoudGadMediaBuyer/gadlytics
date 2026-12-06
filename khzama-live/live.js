@@ -7,6 +7,7 @@
 //   2. ديمان backend dashboard.dimaan.sa/admin/marketing/statistics — clicks the 4 day tabs (today + 3 back) and reads
 //      «الطلبات» (عدد / إجمالي) and «العملاء الجدد» (عملاء جدد / إجمالي طلباتهم). Clicking a day tab only changes what is shown.
 // Nothing is typed, nothing is saved on any platform. A login page → that source pauses, badge «دخول», one notification.
+//   *. 1.9.3 (Dec 6 2026): Salla read only counts when every order date on the page = the day read (no month totals as today)
 //   3. 1.8.6 (Dec 2 2026): ديمان Salla merchant home s.salla.sa — the «ملخص» widget's daily chart (this month): net sales + orders
 //      per day, read from the chart's own React props (the Reports pages are closed to this user, the home widget is not).
 //   4. 1.9.0 (Dec 3 2026): ديمان Apple Ads «Campaigns» report (Asia/Riyadh, today + yesterday) and TikTok campaign/ad group
@@ -186,6 +187,11 @@ async function readSallaPage(want, date) {
     const revenue = sm[1] === '—' ? 0 : Number(sm[1].replace(/,/g, ''));
     const orders = om ? Number(om[1].replace(/,/g, '')) : (none && revenue === 0 ? 0 : null);
     if (orders == null || !isFinite(revenue)) return null;
+    // 1.9.3 (Dec 6 2026): the page opens on «هذا الشهر» and a background tab redraws late — the label already says the day while the
+    // cards still show the month (Dec 6 was stored as 815 = Dec 1–6). The orders card lists each order's date: every date must be `date`.
+    const oi = t.indexOf('الطلبات آخر تحديث'), seg0 = oi >= 0 ? t.slice(oi, oi + 600) : '', ek = seg0.indexOf('معدل'), seg = ek > 0 ? seg0.slice(0, ek) : seg0;
+    const ds = seg.match(/20\d\d-\d\d-\d\d/g) || [];
+    if (ds.some((x) => x !== date) || (orders > 0 && !ds.length)) return null;
     return { orders, revenue };
   };
   const a = grab(); await sleep(1500); const b = grab();
