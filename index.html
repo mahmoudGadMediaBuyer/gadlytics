@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261208112304">
+<meta name="gad-build" content="20261208112459">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261208112304", last=0;
+(function(){ var B="20261208112459", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -1384,8 +1384,9 @@ html:not([data-theme="dark"]) .lc,html:not([data-theme="dark"]) .lc-modal,html[d
 .lc-nbe{display:flex;flex-direction:column;gap:8px;min-width:0}
 .lc-nbtx{min-height:340px;font-family:ui-monospace,Menlo,"IBM Plex Sans Arabic",monospace;font-size:13.5px;line-height:1.6;letter-spacing:normal;resize:vertical;white-space:pre}
 .lc-nba{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lc-nbs{font-size:12.5px;color:var(--ink-3)}
-#lcNb textarea.lc-nbtx{min-height:380px;height:380px}
-@media (max-width:760px){.lc-nbw{grid-template-columns:1fr}.lc-nbl{max-height:none;border-inline-end:0;padding-inline-end:0;flex-direction:row;flex-wrap:wrap}.lc-nbg{width:100%}.lc-nbtx{font-size:14px}#lcNb textarea.lc-nbtx{min-height:300px;height:300px}}
+#lcNb textarea.lc-nbtx{min-height:360px;overflow:hidden;resize:none}
+.lc-nbbtn{font-size:12.5px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--ink-2);white-space:nowrap}
+@media (max-width:760px){.lc-nbw{grid-template-columns:1fr}.lc-nbl{max-height:none;border-inline-end:0;padding-inline-end:0;flex-direction:row;flex-wrap:wrap}.lc-nbg{width:100%}.lc-nbtx{font-size:14px}#lcNb textarea.lc-nbtx{min-height:300px}}
 .lc-rec:empty{display:none}
 .lc-rec small{font-size:12px;color:var(--ink-3);margin-inline-end:2px}
 .lc-rec .chip{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere;text-align:start}
@@ -16965,18 +16966,19 @@ function nbListHTML(){ const L=NB.list||[]; if(!L.length) return '<p class="hint
   return ["TikTok","Meta","Snapchat","أخرى"].filter(k=>g[k]).map(k=>'<div class="lc-nbg"><div class="lc-nbh"><span class="lc-pl" data-p="'+E(k)+'"><i class="lc-dot"></i>'+ltr(k)+"</span></div>"+
     g[k].map(n=>'<button type="button" class="lc-nbi'+(n.id===NB.cur?" on":"")+'" data-a="lcNbPick" data-id="'+E(n.id)+'"><span dir="auto">'+E(nbTitle(n.text))+"</span></button>").join("")+"</div>").join(""); }
 function nbHTML(){ const c=nbCur();
-  return '<div class="lc-nbt"><button type="button" class="lc-nbtog" data-a="lcNbTog" aria-expanded="'+NB.open+'"><b>دفتر البريفات</b> <small>اكتب البريف وعدّله هنا زي النوت — وبعدين «عبّي التمبلت»</small><span>'+(NB.open?"▾":"◂")+"</span></button></div>"+
+  return '<div class="lc-nbt"><button type="button" class="lc-nbtog" data-a="lcNbTog" aria-expanded="'+NB.open+'"><b>دفتر البريفات</b> <small>'+(NB.open?"اكتب البريف وعدّله هنا زي النوت — وبعدين «عبّي التمبلت»":(c?"البريف المفتوح: <bdi>"+E(nbTitle(c.text))+"</bdi> · ":"")+((NB.list||[]).length)+" بريف")+'</small><span class="lc-nbbtn">'+(NB.open?"ضم ▴":"افتح ▾")+"</span></button></div>"+
     (NB.open?'<div class="lc-nbw"><div class="lc-nbl" id="lcNbList">'+nbListHTML()+'<button type="button" class="btn btn-s" data-a="lcNbNew" style="margin-top:8px;width:100%">+ بريف جديد</button></div>'+
       '<div class="lc-nbe">'+(c?'<textarea class="inp lc-nbtx" id="lcNbTx" spellcheck="false" dir="auto">'+E(c.text||"")+"</textarea>"+
         '<div class="lc-nba"><button type="button" class="btn btn-p" data-a="lcNbFill">عبّي التمبلت</button><button type="button" class="btn btn-s" data-a="lcNbDup">نسخة</button><button type="button" class="btn btn-s" data-a="lcNbFromForm" title="يكتب الفورم الحالي هنا">من الفورم</button><span class="lc-sp"></span><span class="lc-nbs" id="lcNbS">'+(c.upd?"اتحفظ ✓":"")+'</span><button type="button" class="btn btn-s" data-a="lcNbDel">'+(NB.del===c.id?"متأكد؟ احذف":"احذف")+"</button></div>"
         :'<p class="hint">اختار بريف من القائمة أو اعمل واحد جديد.</p>')+"</div></div>":"");
 }
-function nbPaint(){ const h=$("#lcNb"); if(h) h.innerHTML=nbHTML(); }
+function nbGrow(){ const t=$("#lcNbTx"); if(!t) return; t.style.height="auto"; t.style.height=Math.max(t.scrollHeight+4,window.innerWidth<=760?300:360)+"px"; }   /* البريف كله ظاهر من غير سكرول */
+function nbPaint(){ const h=$("#lcNb"); if(h){ h.innerHTML=nbHTML(); nbGrow(); } }
 function nbSaveSoon(){ clearTimeout(NB.t); const st=$("#lcNbS"); if(st) st.textContent="بيتحفظ…";
   NB.t=setTimeout(async()=>{ const c=nbCur(), tx=$("#lcNbTx"); if(!c||!tx) return; c.text=tx.value; c.upd=Date.now();
     try{ await NBS.set(c); const s2=$("#lcNbS"); if(s2) s2.textContent="اتحفظ ✓"; const l=$("#lcNbList"); if(l){ const keep=l.querySelector(".btn"); l.innerHTML=nbListHTML(); if(keep) l.appendChild(keep); } }
     catch(e){ const s2=$("#lcNbS"); if(s2) s2.textContent="مااتحفظش — جرّب تاني"; } },700); }
-document.addEventListener("input",e=>{ if(e.target&&e.target.id==="lcNbTx") nbSaveSoon(); });
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="lcNbTx"){ nbGrow(); nbSaveSoon(); } });
 
 /* ═════════ الهيكل (render بيرسمه، و mount بيملاه) ═════════ */
 function view(){
