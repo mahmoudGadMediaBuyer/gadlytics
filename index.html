@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261206210518">
+<meta name="gad-build" content="20261208101939">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261206210518", last=0;
+(function(){ var B="20261208101939", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -16355,7 +16355,7 @@ function check(f){
     if(bid&&!/target|cost/.test(bid)) W(ltr("Custom CPA")+" لكن "+ltr("Bid Strategy")+" مش "+ltr("Target cost")); }
   const cities=cu.filter(x=>CITY_RE.test(x));
   if(cities.length) I("أسامي "+ltr("Custom")+" مدن — "+ltr(cities.join(", "))+": كل "+ltr("Ad Set")+" هيتحدد بمدينته، "+ltr("current city"));
-  if(p==="TikTok"&&f.kind!=="Smart") W(ltr("TikTok")+" لازم "+ltr("Launch kind = Smart"));
+  if(p==="TikTok") I(ltr("TikTok")+": "+ltr("Sales destination = Website")+" — "+(f.kind==="Smart"?ltr("Smart+ campaign")+" (إعلان واحد فيه كل الفيديوهات)":ltr("Manual campaign")+" (إعلان لكل فيديو، "+ltr("Launch kind = "+f.kind)+")"));
   if(p==="Snapchat"&&/value/.test(goal)) W(ltr("Snapchat")+": هدف "+ltr("Value")+" مش مدعوم في القالب");
   if(p==="Snapchat"){ const al=snapAccs(),a=snapAcc(f);
     if(!al.length) Er.snapAcc="قائمة حسابات سناب لسه ما اتحمّلتش — استنى لحظة أو حدّث الصفحة";
@@ -16383,13 +16383,14 @@ function snapAccOpts(f){ if(f.platform==="Snapchat"&&!f.snapAcc){ const d0=snapA
   return '<option value="">— اختار —</option>'+snapAccs().map(a=>'<option value="'+E(a.account_id)+'"'+(f.snapAcc===a.account_id?" selected":"")+">"+E(a.account_name+" · "+(a.currency==="SAR"?"ريال":a.currency==="USD"?"دولار":a.currency)+" ("+a.currency+")")+"</option>").join(""); }
 /* المبالغ بتتكتب بالريال دايماً؛ على حساب الدولار بتتحول بنفس سعر camp-apply الثابت (÷ 3.75) */
 function fxTxt(f,sar){ const a=snapAcc(f),n=parseFloat(String(sar==null?"":sar).replace(/,/g,"")); if(f.platform!=="Snapchat"||!a||!(a.fx>0)||a.fx===1||!(n>0)) return ""; return "= "+(a.currency==="USD"?"$":"")+(n/a.fx).toFixed(2)+(a.currency==="USD"?"":" "+a.currency); }
-function intro(p){ const w={TikTok:"تيك توك: ابنيها على TikTok بالـ MCP (TikTok for Business connector) — الحملة وكل Ad group وكل إعلان operation_status=DISABLE (موقوفة، ممنوع أي حاجة تشتغل أو تصرف). Auto-generated assets OFF في كل إعلان (creative_auto_add_toggle=false و creative_auto_enhancement_strategy_list فاضية) واقراها تاني. الفيديوهات بالظبط اللي في البريف بس، والـ CTA Donate now بس، ولينك كل إعلان بالـ UTM بتاعه. ما تستخدمش tool_execute لتغيير حالة أو حذف. وفي التقرير حط «شيت البناء» برضه",Snapchat:"ابنيها على Snapchat بالـ Marketing API وسيبها Paused (من غير ما تنشر)، ولو الـ API ماينفعش يبقى من Snap Ads Manager في Chrome وسيبها درافت",Meta:"ابنيها على Meta بالـ connector: الحملة وكل Ad set وكل إعلان PAUSED (أدوات الإنشاء بتحطهم ACTIVE في الدرافت: بعد الإنشاء اعمل ads_update_entity بـ status=PAUSED للحملة وكل Ad set وكل إعلان)، وبعدين انشر الدرافت (ads_activate_entity على الحملة، publish_as_active=false) وهي موقوفة واقرا الحالة تاني — لازم الكل PAUSED ومفيش حاجة تصرف. الـ Bid strategy: Highest value للفاليو و Maximize conversions للكونفرجن. حساب الإنستجرام molabi_mecca (ID 7128170673888417) في كل إعلان. البلايسمنت Facebook و Instagram بس (من غير Audience Network ولا Threads). Customer lifecycle strategy = Get conversions from all audiences (مش Acquire new customers). اقفل اختيار «Reach more people likely to respond to your ads» في كل Ad set: targeting_automation = {advantage_audience:1, individual_setting:{geo:0}} واقراه تاني (geo لازم 0)"}[p];
+function intro(p){ const w={TikTok:"تيك توك: ابنيها على TikTok بالـ MCP (TikTok for Business connector) — نوع الحملة من سطر Sales destination في البريف: Smart+ campaign = smart_plus_* ، Manual campaign = campaign_create/adgroup_create/ad_create العادية (tamkeen-launch، «TikTok Manual campaign»). الحملة وكل Ad group وكل إعلان operation_status=DISABLE (موقوفة، ممنوع أي حاجة تشتغل أو تصرف). Auto-generated assets OFF في كل إعلان (creative_auto_add_toggle=false و creative_auto_enhancement_strategy_list فاضية) واقراها تاني. الفيديوهات بالظبط اللي في البريف بس، والـ CTA Donate now بس، ولينك كل إعلان بالـ UTM بتاعه. ما تستخدمش tool_execute لتغيير حالة أو حذف. وفي التقرير حط «شيت البناء» برضه",Snapchat:"ابنيها على Snapchat بالـ Marketing API وسيبها Paused (من غير ما تنشر)، ولو الـ API ماينفعش يبقى من Snap Ads Manager في Chrome وسيبها درافت",Meta:"ابنيها على Meta بالـ connector: الحملة وكل Ad set وكل إعلان PAUSED (أدوات الإنشاء بتحطهم ACTIVE في الدرافت: بعد الإنشاء اعمل ads_update_entity بـ status=PAUSED للحملة وكل Ad set وكل إعلان)، وبعدين انشر الدرافت (ads_activate_entity على الحملة، publish_as_active=false) وهي موقوفة واقرا الحالة تاني — لازم الكل PAUSED ومفيش حاجة تصرف. الـ Bid strategy: Highest value للفاليو و Maximize conversions للكونفرجن. حساب الإنستجرام molabi_mecca (ID 7128170673888417) في كل إعلان. البلايسمنت Facebook و Instagram بس (من غير Audience Network ولا Threads). Customer lifecycle strategy = Get conversions from all audiences (مش Acquire new customers). اقفل اختيار «Reach more people likely to respond to your ads» في كل Ad set: targeting_automation = {advantage_audience:1, individual_setting:{geo:0}} واقراه تاني (geo لازم 0)"}[p];
   return "اعمل الحملة دي من تمكين ادز مانجر. "+w+". ما تستناش موافقات: انطلق على طول"+(p==="Meta"?"، وممنوع أي حاجة تشتغل أو تصرف: كل حاجة PAUSED، والنشر يبقى وهي PAUSED بس (publish_as_active=false).":"، وما تنشرش ولا تفعّل حاجة.")+"\n\n"; }
 function bidText(f){ const v=f.v; if(!hasTC(f)) return v.bid||""; if(cpaCustoms(f).length) return v.bid+" ( من اسم كل Custom )"; return v.targetCost?v.bid+" ( "+v.targetCost+" SAR )":v.bid; }
 function buildBrief(f){
   const ids=idInfo(f.ids).ids,cu=f.customs,v=f.v,Ln=[],A=(k,x)=>Ln.push(k+": "+(x==null?"":x)),S2=SCHEMA[f.platform];
   Ln.push(titleOf(f),"","Tamkeen Ads Manager Level (airtable)");
   A("Client",f.client.trim());A("Platform",f.platform);A("Launch kind",f.kind);
+  if(f.platform==="TikTok") A("Sales destination","Website — "+(f.kind==="Smart"?"Smart+ campaign":"Manual campaign"));   /* Dec 8 2026 (طلبه) */
   Ln.push("Creatives ID:");ids.forEach(i=>Ln.push(i));
   A("Campaign",f.campMode==="Select"?"Select (campaign number: "+f.campNum.trim()+")":f.campMode);
   A("Country",f.country);A("Objective",f.objective);A("Product Link",f.link.trim());
@@ -16443,6 +16444,9 @@ function briefToForm(t){
   if(pf["client"]) f.client=pf["client"];
   const toks=(P.idText.match(/[-\d]{6,}/g)||[]); f.ids=toks.map(x=>x.replace(/-/g,"")).filter(Boolean).join("\n");
   const k=oneOf(pf["launch kind"],["Single","Bulk","Smart"]); if(k&&KINDS[plat].includes(k)){ f.kind=k; f.kindManual=true; }
+  if(plat==="TikTok"&&pf["sales destination"]){ const sd=pf["sales destination"];   /* Dec 8 2026: Manual = إعلان لكل فيديو، Smart+ = إعلان Smart+ */
+    if(/manual|مانيوال|يدوي/i.test(sd)){ if(f.kind==="Smart"||!k){ f.kind=(P.idText.match(/\d{14}/g)||[]).length>1?"Bulk":"Single"; f.kindManual=true; } }
+    else if(/smart/i.test(sd)){ f.kind="Smart"; f.kindManual=true; } }
   const cv=pf["campaign"]||"",cmode=oneOf(cv,["New","Same","Select"]);
   if(cmode){ f.campMode=cmode; if(cmode==="Select"){ const nm=cv.match(/(?:MGG-)?\d{3,6}/i); f.campNum=nm?nm[0]:""; } }
   if(pf["country"]) f.country=pf["country"];
@@ -16480,12 +16484,14 @@ function renderForm(){
   if(!$("#lcBlocks")) return;
   const f=F,S2=SCHEMA[f.platform];
   $("#lcPlat").innerHTML=PLATS.map(p=>'<button type="button" role="radio" aria-checked="'+(p===f.platform)+'" class="'+(p===f.platform?"on":"")+'" data-a="lcPlat" data-v="'+p+'" data-p="'+p+'"><i class="lc-dot"></i>'+ltr(p)+"</button>").join("");
-  const seg=(opts,val,act)=>'<div class="seg" role="radiogroup">'+opts.map(o=>'<button type="button" role="radio" aria-checked="'+(o===val)+'" class="'+(o===val?"on":"")+'" data-a="'+act+'" data-v="'+o+'">'+ltr(o)+"</button>").join("")+"</div>";
+  const seg=(opts,val,act,lab)=>'<div class="seg" role="radiogroup">'+opts.map(o=>'<button type="button" role="radio" aria-checked="'+(o===val)+'" class="'+(o===val?"on":"")+'" data-a="'+act+'" data-v="'+o+'">'+ltr(lab&&lab[o]||o)+"</button>").join("")+"</div>";
+  /* Dec 8 2026 (طلبه): نفس تابات أداة الإطلاق — Single Ad · Bulk Ads · Smart Ad (Smart لتيك توك بس) */
+  const KIND_LAB={Single:"Single Ad",Bulk:"Bulk Ads",Smart:"Smart Ad"}, kindOpts=["Single","Bulk","Smart"].filter(k=>KINDS[f.platform].includes(k));
   const b1='<section class="card lc-blk">'+blkHead(1,"Tamkeen Ads Manager Level (airtable)","اللي بيتبعت لأداة الإطلاق")+'<div class="lc-fields">'+
     '<div class="fld lc-wide" data-f="title"><label for="lcf_title">عنوان الحملة<small>أول سطر في البريف — بيظهر على الكارت وفي شات مراقب الإطلاق</small></label><input class="inp" id="lcf_title" data-lk="title" data-ls="top" dir="auto" autocomplete="off" value="'+E(f.title)+'"><p class="lc-err" role="alert"></p></div>'+
     '<div class="fld" data-f="client"><label for="lcf_client">'+ltr("Client")+'<i class="lc-req">*</i></label><input class="inp" id="lcf_client" data-lk="client" data-ls="top" dir="auto" autocomplete="off" value="'+E(f.client)+'"><p class="lc-err" role="alert"></p></div>'+
     (f.platform==="Snapchat"?'<div class="fld" data-f="snapAcc"><label for="lcf_snapAcc">الحساب الإعلاني<i class="lc-req" title="إجباري">*</i><small>'+ltr("Snapchat")+' — الافتراضي حساب الريال، وتقدر تغيّره للدولار</small></label><select class="sel" id="lcf_snapAcc" data-lk="snapAcc" data-ls="top">'+snapAccOpts(f)+'</select><p class="lc-err" role="alert"></p></div>':"")+
-    '<div class="fld" data-f="kind"><label>'+ltr("Launch kind")+"<small>"+(f.kindManual?"اختيارك":f.platform==="Meta"?"تلقائي حسب عدد الفيديوهات":"الافتراضي للمنصة دي")+"</small></label>"+seg(KINDS[f.platform],f.kind,"lcKind")+'<p class="lc-err" role="alert"></p></div>'+
+    '<div class="fld lc-wide" data-f="kind"><label>'+ltr("Launch kind")+"<small>"+(f.platform==="TikTok"?ltr("Smart Ad")+" = "+ltr("Smart+ campaign")+" · "+ltr("Single / Bulk")+" = "+ltr("Manual campaign")+" — ":"")+(f.kindManual?"اختيارك":f.platform==="Meta"?"تلقائي حسب عدد الفيديوهات":"الافتراضي للمنصة دي")+"</small></label>"+seg(kindOpts,f.kind,"lcKind",KIND_LAB)+'<p class="lc-err" role="alert"></p></div>'+
     '<div class="fld lc-wide" data-f="ids"><label for="lcf_ids">'+ltr("Creatives ID")+'<i class="lc-req">*</i><small>الصق الأرقام (كل رقم '+ltr(14)+' خانة) أو اختار من المكتبة</small></label>'+
       '<textarea class="inp num lc-ids" id="lcf_ids" data-lk="ids" data-ls="top" dir="ltr" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="الصق الأرقام هنا — رقم في كل سطر">'+E(f.ids)+"</textarea>"+
       '<div class="lc-row"><button type="button" class="btn btn-s" data-a="lcPickOpen">'+IC.vid+'اختار من المكتبة</button><span class="lc-idm" id="lcIdm"></span></div><p class="lc-err" role="alert"></p></div>'+
