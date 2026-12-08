@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261208101939">
+<meta name="gad-build" content="20261208111518">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261208101939", last=0;
+(function(){ var B="20261208111518", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -1373,6 +1373,18 @@ html:not([data-theme="dark"]) .lc,html:not([data-theme="dark"]) .lc-modal,html[d
 .lc-skip{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .lc-skip .chip{cursor:pointer}
 .lc-rec{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lc-nb{padding:12px 14px}
+.lc-nbtog{all:unset;cursor:pointer;display:flex;align-items:baseline;gap:8px;width:100%;letter-spacing:normal}
+.lc-nbtog small{color:var(--ink-3);font-size:12.5px}.lc-nbtog span{margin-inline-start:auto;color:var(--ink-3)}
+.lc-nbw{display:grid;grid-template-columns:220px minmax(0,1fr);gap:12px;margin-top:10px}
+.lc-nbl{display:flex;flex-direction:column;gap:2px;max-height:420px;overflow:auto;border-inline-end:1px solid var(--line);padding-inline-end:10px}
+.lc-nbg{margin-bottom:8px}.lc-nbh{font-size:12.5px;color:var(--ink-3);margin:4px 0}
+.lc-nbi{all:unset;cursor:pointer;display:block;padding:7px 9px;border-radius:8px;font-size:13.5px;letter-spacing:normal;line-height:1.5}
+.lc-nbi:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}.lc-nbi.on{background:color-mix(in srgb,var(--accent,#7C6CFF) 18%,transparent);font-weight:700}
+.lc-nbe{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lc-nbtx{min-height:340px;font-family:ui-monospace,Menlo,"IBM Plex Sans Arabic",monospace;font-size:13.5px;line-height:1.6;letter-spacing:normal;resize:vertical;white-space:pre}
+.lc-nba{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.lc-nbs{font-size:12.5px;color:var(--ink-3)}
+@media (max-width:760px){.lc-nbw{grid-template-columns:1fr}.lc-nbl{max-height:none;border-inline-end:0;padding-inline-end:0;flex-direction:row;flex-wrap:wrap}.lc-nbg{width:100%}.lc-nbtx{min-height:260px;font-size:14px}}
 .lc-rec:empty{display:none}
 .lc-rec small{font-size:12px;color:var(--ink-3);margin-inline-end:2px}
 .lc-rec .chip{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;max-width:100%;overflow-wrap:anywhere;text-align:start}
@@ -16869,6 +16881,18 @@ Object.assign(ACT,{
       toast("اتشال "+ids.length+" من السجل"+(ST.rows.length>ids.length?" — اللي لسه شغّال فضل":"")); }catch(e){ toast("السجل مااتمسحش",true); } ST.sig=""; load(); },
   lcTab:b=>{ setTab(b.dataset.v); lsSet(TAB_KEY,ST.tab); window.scrollTo({top:0}); },
   lcPasteOpen:()=>pasteModal(),
+  lcNbTog:()=>{ NB.open=!NB.open; try{ localStorage.setItem("gad.lc.nbOpen",NB.open?"1":"0"); }catch(e){} nbPaint(); },
+  lcNbPick:b=>{ NB.cur=b.dataset.id; NB.del=""; nbPaint(); },
+  lcNbNew:async()=>{ const n={id:uid(),text:"",at:Date.now(),upd:0}; NB.list=(NB.list||[]).concat(n); NB.cur=n.id; nbPaint(); const t=$("#lcNbTx"); if(t) t.focus(); try{ await NBS.set(n); }catch(e){} },
+  lcNbDup:async()=>{ const c=nbCur(); if(!c) return; const n={id:uid(),text:nbTitle(c.text)+" (نسخة)"+String(c.text||"").slice(String(c.text||"").indexOf("\n")<0?String(c.text||"").length:String(c.text||"").indexOf("\n")),at:Date.now(),upd:Date.now()};
+    NB.list.push(n); NB.cur=n.id; nbPaint(); try{ await NBS.set(n); toast("اتعملت نسخة — عدّل فيها"); }catch(e){ toast("النسخة مااتحفظتش",true); } },
+  lcNbFromForm:()=>{ const t=$("#lcNbTx"); if(!t) return; t.value=buildBrief(F); nbSaveSoon(); toast("الفورم الحالي اتكتب في البريف"); },
+  lcNbDel:async()=>{ const c=nbCur(); if(!c) return; if(NB.del!==c.id){ NB.del=c.id; nbPaint(); setTimeout(()=>{ if(NB.del===c.id){ NB.del=""; nbPaint(); } },4000); return; }
+    NB.del=""; try{ await NBS.del(c.id); NB.list=NB.list.filter(x=>x.id!==c.id); NB.cur=NB.list[0]?NB.list[0].id:""; nbPaint(); toast("البريف اتحذف"); }catch(e){ toast("مااتحذفش",true); } },
+  lcNbFill:()=>{ const t=$("#lcNbTx"); const r=t&&briefToForm(t.value); if(!r){ toast("مش لاقي حقول القالب في البريف ده — لازم يكون فيه Tamkeen Ads Manager Level والحقول",true); return; }
+    const keepIds=idInfo(F.ids).ids; F=normalize(r.f); if(!idInfo(F.ids).ids.length&&keepIds.length) F.ids=keepIds.join("\n"); touched=true; briefName=(r.f.title||"").trim(); renderForm(); setTab("form");
+    const e=Object.keys(check(F).E).length; toast(r.notes[0]||(e?"التمبلت اتملى — فاضل "+e+" حاجة ناقصة":"التمبلت اتملى — حط الفيديوهات لو مش موجودة واطلق"),!!e&&!r.notes[0]);
+    const go=document.querySelector("#lcBlocks"); if(go) try{ go.scrollIntoView({behavior:"smooth",block:"start"}); }catch(_){} },
   lcPasteFill:()=>{ pasteFill(false); },
   lcPasteSave:()=>{ pasteFill(true); },
   lcPickOpen:()=>pickModal(),
@@ -16924,6 +16948,35 @@ document.addEventListener("keydown",e=>{ if(S.view!=="launch") return; const lm=
   if(e.key==="Enter"&&e.target&&e.target.id==="lcTplRenI"&&!e.isComposing){ e.preventDefault(); const b=$('#lcTplList [data-a="lcTplRenOk"]'); if(b) ACT.lcTplRenOk(b); return; }
   if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)&&!$("#modalHost").innerHTML&&$("#lcRoot")){ e.preventDefault(); launch(); } });
 
+/* ═════════ دفتر البريفات (Dec 8 2026، طلبه): البريف مكتوب قدامك زي النوت، تعدّل فيه وبيتحفظ لوحده،
+   و«عبّي التمبلت» بيملا الفورم منه (نفس «الصق بريف جاهز»). docs data/users/<uid>/lcnote_<id> — زي «قوالبي»، محدش غيره يشوفها ═════════ */
+const NB={ pre:"lcnote_", lk:"gad.lc.notes", list:null, cur:"", t:0, open:(()=>{ try{ return localStorage.getItem("gad.lc.nbOpen")!=="0"; }catch(e){ return true; } })() };
+const NBS={ async list(){ const u=await TPL.who(); if(u){ const q=await DB.collection("data/users/"+u).get(); return q.docs.filter(d=>d.id.indexOf(NB.pre)===0).map(d=>d.data()); } return Object.values(lsGet(NB.lk,{})); },
+  async set(n){ const u=await TPL.who(); if(u) return DB.doc("data/users/"+u+"/"+NB.pre+n.id).set(n); const a=lsGet(NB.lk,{}); a[n.id]=n; lsSet(NB.lk,a); },
+  async del(id){ const u=await TPL.who(); if(u) return DB.doc("data/users/"+u+"/"+NB.pre+id).delete(); const a=lsGet(NB.lk,{}); delete a[id]; lsSet(NB.lk,a); } };
+const nbTitle=t=>{ const l=String(t||"").split("\n").map(x=>x.trim()).find(x=>x&&!/^اعمل الحملة/.test(x)); return (l||"بريف جديد").slice(0,60); };
+const nbPlat=n=>guessPlat(nbTitle(n.text))||guessPlat((String(n.text).match(/Platform\s*:\s*([^\n]*)/i)||[])[1]||"")||"أخرى";
+async function nbLoad(){ try{ NB.list=(await NBS.list()).filter(n=>n&&n.id).sort((a,b)=>String(a.name||nbTitle(a.text)).localeCompare(String(b.name||nbTitle(b.text)),"ar")); }catch(e){ NB.list=NB.list||[]; }
+  if(!NB.cur&&NB.list.length) NB.cur=NB.list[0].id; nbPaint(); }
+function nbCur(){ return (NB.list||[]).find(n=>n.id===NB.cur)||null; }
+function nbListHTML(){ const L=NB.list||[]; if(!L.length) return '<p class="hint" style="padding:8px">مفيش بريفات لسه — دوس «+ بريف جديد» والصق التمبلت بتاعك.</p>';
+  const g={}; L.forEach(n=>{ (g[nbPlat(n)]=g[nbPlat(n)]||[]).push(n); });
+  return ["TikTok","Meta","Snapchat","أخرى"].filter(k=>g[k]).map(k=>'<div class="lc-nbg"><div class="lc-nbh"><span class="lc-pl" data-p="'+E(k)+'"><i class="lc-dot"></i>'+ltr(k)+"</span></div>"+
+    g[k].map(n=>'<button type="button" class="lc-nbi'+(n.id===NB.cur?" on":"")+'" data-a="lcNbPick" data-id="'+E(n.id)+'"><span dir="auto">'+E(nbTitle(n.text))+"</span></button>").join("")+"</div>").join(""); }
+function nbHTML(){ const c=nbCur();
+  return '<div class="lc-nbt"><button type="button" class="lc-nbtog" data-a="lcNbTog" aria-expanded="'+NB.open+'"><b>دفتر البريفات</b> <small>اكتب البريف وعدّله هنا زي النوت — وبعدين «عبّي التمبلت»</small><span>'+(NB.open?"▾":"◂")+"</span></button></div>"+
+    (NB.open?'<div class="lc-nbw"><div class="lc-nbl" id="lcNbList">'+nbListHTML()+'<button type="button" class="btn btn-s" data-a="lcNbNew" style="margin-top:8px;width:100%">+ بريف جديد</button></div>'+
+      '<div class="lc-nbe">'+(c?'<textarea class="inp lc-nbtx" id="lcNbTx" spellcheck="false" dir="auto">'+E(c.text||"")+"</textarea>"+
+        '<div class="lc-nba"><button type="button" class="btn btn-p" data-a="lcNbFill">عبّي التمبلت</button><button type="button" class="btn btn-s" data-a="lcNbDup">نسخة</button><button type="button" class="btn btn-s" data-a="lcNbFromForm" title="يكتب الفورم الحالي هنا">من الفورم</button><span class="lc-sp"></span><span class="lc-nbs" id="lcNbS">'+(c.upd?"اتحفظ ✓":"")+'</span><button type="button" class="btn btn-s" data-a="lcNbDel">'+(NB.del===c.id?"متأكد؟ احذف":"احذف")+"</button></div>"
+        :'<p class="hint">اختار بريف من القائمة أو اعمل واحد جديد.</p>')+"</div></div>":"");
+}
+function nbPaint(){ const h=$("#lcNb"); if(h) h.innerHTML=nbHTML(); }
+function nbSaveSoon(){ clearTimeout(NB.t); const st=$("#lcNbS"); if(st) st.textContent="بيتحفظ…";
+  NB.t=setTimeout(async()=>{ const c=nbCur(), tx=$("#lcNbTx"); if(!c||!tx) return; c.text=tx.value; c.upd=Date.now();
+    try{ await NBS.set(c); const s2=$("#lcNbS"); if(s2) s2.textContent="اتحفظ ✓"; const l=$("#lcNbList"); if(l){ const keep=l.querySelector(".btn"); l.innerHTML=nbListHTML(); if(keep) l.appendChild(keep); } }
+    catch(e){ const s2=$("#lcNbS"); if(s2) s2.textContent="مااتحفظش — جرّب تاني"; } },700); }
+document.addEventListener("input",e=>{ if(e.target&&e.target.id==="lcNbTx") nbSaveSoon(); });
+
 /* ═════════ الهيكل (render بيرسمه، و mount بيملاه) ═════════ */
 function view(){
   const test=/[?&]lctest=1/.test(location.search);
@@ -16935,6 +16988,7 @@ function view(){
         '<button class="btn" data-a="lcRepeatLast" id="lcRepeatB" type="button">كرّر آخر حملة</button>'+
         '<button class="btn" data-a="lcBlank" type="button">قالب فاضي</button>'+
         '<button class="btn" data-a="lcPasteOpen" type="button">الصق بريف جاهز</button></div>'+
+      '<div class="card lc-nb" id="lcNb" aria-label="دفتر البريفات"></div>'+
       '<div class="lc-rec" id="lcRec" aria-label="قوالب سريعة"></div>'+
       '<div id="lcBlocks" style="display:flex;flex-direction:column;gap:14px"></div>'+
       '<div class="card lc-notes" id="lcNotes" aria-live="polite"></div>'+
@@ -16960,7 +17014,7 @@ function mount(){
   if(!$("#lcRoot")) return;
   if(!F) F=normalize(lsGet(DRAFT_KEY,null)||blank("Meta"));
   renderForm(); paintList(); paintMac(); paintTplBtn(); setTab(ST.tab);
-  load(); poll(); loadTpls(); loadLib();
+  load(); poll(); loadTpls(); loadLib(); nbPaint(); nbLoad();
   /* «🚀 اطلقهم» من مكتبة الكريتيف: الفيديوهات تتحط في الفورم وقائمة القوالب تتفتح (مرة واحدة) */
   if(HAND&&HAND.length){ const ids=HAND; HAND=null; ST.keepIds=true; F.ids=ids.join("\n"); renderForm(); setTab("form"); try{ window.scrollTo(0,0); }catch(e){} setTimeout(()=>tplModal(ids.length),0); }
 }
