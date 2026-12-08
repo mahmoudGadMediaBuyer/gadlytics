@@ -129,7 +129,7 @@ Deno.serve(async (req: Request) => {
     const url = SITE + "?p=campperf&ws=" + cid, cname = c.name || cid;
 
     // today's spend now, per campaign (ad_daily is what camp-refresh just wrote)
-    const ad = await pageAll(sb.from("ad_daily").select("platform,account_id,campaign_id,camp_no,spend,pulled_at").eq("client_id", cid).eq("date", D).eq("level", "ad").order("ad_id"));
+    const ad = await pageAll(sb.from("ad_daily").select("platform,account_id,campaign_id,camp_no,creative_id,spend,pulled_at").eq("client_id", cid).eq("date", D).eq("level", "ad").order("ad_id"));
     const cur: Record<string, any> = {}, acctAt: Record<string, number> = {};
     for (const r of ad) {
       if (!r.campaign_id) continue;
@@ -138,6 +138,17 @@ Deno.serve(async (req: Request) => {
       o.spend += Number(r.spend || 0); if (!o.code && r.camp_no) o.code = r.camp_no; if (t > o.at) o.at = t;
       if (!acctAt[a] || t > acctAt[a]) acctAt[a] = t;
     }
+    // Dec 7 2026 (طلبه): every campaign alert names the client, the platform and the project (+ creator) — from the campaign's videos in public.media
+    const codeInfo: Record<string, { pl: Set<string>; cids: Set<string> }> = {};
+    for (const r of ad) if (r.camp_no) { const ci = codeInfo[r.camp_no] || (codeInfo[r.camp_no] = { pl: new Set(), cids: new Set() }); ci.pl.add(r.platform); if (r.creative_id) ci.cids.add(String(r.creative_id)); }
+    const projOf: Record<string, { project: string; adv: string }> = {};
+    { const ids = [...new Set(Object.values(codeInfo).flatMap((x) => [...x.cids]))].slice(0, 800);
+      if (ids.length) { const { data: mm } = await sb.from("media").select("creative_id,project,advertiser").in("creative_id", ids); for (const m of mm || []) projOf[m.creative_id] = { project: m.project || "", adv: m.advertiser || "" }; } }
+    const plOf = (cd: string) => [...(codeInfo[cd]?.pl || [])].map((x) => PL[x] || x).join(" + ") || "";
+    const projLine = (cd: string) => { const ps = new Set<string>(), as = new Set<string>(); for (const id of codeInfo[cd]?.cids || []) { const m = projOf[id]; if (m?.project) ps.add(m.project); if (m?.adv) as.add(m.adv); }
+      return [[...ps].join(" + "), as.size ? [...as].slice(0, 2).join(" و ") + (as.size > 2 ? " +" + (as.size - 2) : "") : ""].filter(Boolean).join(" — "); };
+    const head = (cd: string, pl?: string) => [cname, pl ? (PL[pl] || pl) : plOf(cd), cd].filter(Boolean).join(" · ");
+    const pre = (cd: string) => { const l = projLine(cd); return l ? l + "\n" : ""; };
     ev.spend = Math.round(Object.values(cur).reduce((t: number, o: any) => t + o.spend, 0));
     ev.campaigns = Object.keys(cur).length;
     ev.spendAt = Object.keys(acctAt).length ? new Date(Math.max(...Object.values(acctAt))).toISOString() : null;
@@ -215,8 +226,8 @@ Deno.serve(async (req: Request) => {
           if (!bases.length || !bases.every((x) => rate > (1 + pct / 100) * x)) continue;
           const wm = CP.spike.windowMin;
           addP({ rule: "spike", client: cid, campaign: o.code || o.key.split("|")[1], platform: o.pl, obj: cid + "|" + o.key, level: Math.round(rate), better: "low", cooldownMin: CP.spike.cooldownMin,
-            title: `صرف مفاجئ · ${o.code || "حملة"} (${PL[o.pl] || o.pl})`,
-            body: `صرف ${fmt(rate)} ر.س في آخر ${wm} دقيقة — ` + [yRate != null ? `امبارح نفس الوقت ${fmt(yRate)}` : "", pace != null ? `متوسط النهارده ${fmt(pace)} لكل ${wm} دقيقة` : ""].filter(Boolean).join(" · ") + ` · إجمالي النهارده ${fmt(s1)} ر.س`, url });
+            title: "صرف مفاجئ · " + head(o.code || "حملة", o.pl),
+            body: (o.code ? pre(o.code) : "") + `صرف ${fmt(rate)} ر.س في آخر ${wm} دقيقة — ` + [yRate != null ? `امبارح نفس الوقت ${fmt(yRate)}` : "", pace != null ? `متوسط النهارده ${fmt(pace)} لكل ${wm} دقيقة` : ""].filter(Boolean).join(" · ") + ` · إجمالي النهارده ${fmt(s1)} ر.س`, url });
         }
         ev["spike" + lbl] = checked ? `checked ${checked} campaigns` : "no 15-min history yet (needs two pulls ~" + CP.spike.windowMin + " min apart)";
       }
@@ -241,10 +252,10 @@ Deno.serve(async (req: Request) => {
             if (dS >= (Number(CP.norev.minSar) || 200) && dRev <= 0)
               addP({ rule: "norev", client: cid, obj: cid + "|total", level: Math.round(dS), better: "low", cooldownMin: CP.norev.cooldownMin,
                 title: "صرف من غير تبرعات · " + cname,
-                body: `صرف ${fmt(dS)} ر.س في آخر ${wm} دقيقة (لحد ${hhmm(kzAt)}) ومفيش ولا تبرع جديد في خزامى` + (CP.norev.campaigns && camps.length ? "\n" + camps.slice(0, 3).map((x) => `${x.cd}: ${fmt(x.dS)} ر.س`).join(" · ") : ""), url });
+                body: `صرف ${fmt(dS)} ر.س في آخر ${wm} دقيقة (لحد ${hhmm(kzAt)}) ومفيش ولا تبرع جديد في خزامى` + (CP.norev.campaigns && camps.length ? "\n" + camps.slice(0, 3).map((x) => `${x.cd} (${plOf(x.cd)}): ${fmt(x.dS)} ر.س`).join(" · ") : ""), url });
             else if (CP.norev.campaigns) for (const x of camps.slice(0, 3))
               addP({ rule: "norev", client: cid, campaign: x.cd, obj: cid + "|" + x.cd, level: Math.round(x.dS), better: "low", cooldownMin: CP.norev.cooldownMin,
-                title: "صرف من غير تبرعات · " + x.cd, body: `الحملة صرفت ${fmt(x.dS)} ر.س في آخر ${wm} دقيقة (لحد ${hhmm(kzAt)}) ومفيش تبرع جديد ليها في خزامى`, url });
+                title: "صرف من غير تبرعات · " + head(x.cd), body: pre(x.cd) + `الحملة صرفت ${fmt(x.dS)} ر.س في آخر ${wm} دقيقة (لحد ${hhmm(kzAt)}) ومفيش تبرع جديد ليها في خزامى`, url });
           }
         }
       }
@@ -269,7 +280,7 @@ Deno.serve(async (req: Request) => {
             if (s < thr) continue; n++;
             const r = kzCode[cd] || 0, ro = r / s;
             if (ro < alarm) add({ rule: "roas", client: cid, campaign: cd, obj: cid + "|" + cd, level: Math.round(ro * 100) / 100, better: "high",
-              title: "إنذار ROAS · " + cd, body: `ROAS ${ro.toFixed(2)}x (الإنذار تحت ${alarm}) — صرف ${fmt(s)} وإيراد ${fmt(r)} ر.س لحد ${asOf}`, url });
+              title: "إنذار ROAS · " + head(cd), body: pre(cd) + `ROAS ${ro.toFixed(2)}x (الإنذار تحت ${alarm}) — صرف ${fmt(s)} وإيراد ${fmt(r)} ر.س لحد ${asOf}`, url });
           }
           if (C.roas.total && sp.total >= minSpend) {
             const ro = kzTotal / sp.total;
@@ -310,7 +321,7 @@ Deno.serve(async (req: Request) => {
         const { data: fresh } = await sb.from("media").select("creative_id,product,advertiser,kind,client,created_at").gt("created_at", wm.v).order("created_at", { ascending: true }).limit(50);
         out.media = (fresh?.length || 0) + " new since " + wm.v;
         if (fresh && fresh.length) {
-          const lines = fresh.slice(0, 3).map((m: any) => [m.product, m.advertiser, m.kind].filter(Boolean).join(" · ") || m.creative_id);
+          const lines = fresh.slice(0, 3).map((m: any) => [m.client, m.product, m.advertiser, m.kind].filter(Boolean).join(" · ") || m.creative_id);
           add({ rule: "media", obj: "media|" + fresh[fresh.length - 1].creative_id, level: fresh.length, better: "none", title: "ميديا جديدة على Airtable: " + fresh.length,
             body: lines.join("\n") + (fresh.length > 3 ? `\n+${fresh.length - 3} كمان` : ""), url: SITE + "?p=library", _wm: fresh[fresh.length - 1].created_at });
         }
