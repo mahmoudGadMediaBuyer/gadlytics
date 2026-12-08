@@ -252,3 +252,5 @@ Mac sizes (final, Nov 10): `html.ma-desk .ma{max-width:none;margin:0}`; `.ma-spl
 **Smart+ in media management (Dec 7 2026):** `v_media_smart` marks every video of an `ID:a~b~c` ad on its platform/campaigns; numbers shown as shared, never added to per-video totals. Column «المشروع» added.
 
 **TikTok Manual campaign (Dec 8 2026):** launch page writes `Sales destination: Website — Smart+ campaign | Manual campaign` for TikTok (Smart Ad vs Single/Bulk). Build route in tamkeen-launch SKILL.md.
+
+**دفتر البريفات (Dec 8 2026):** launch-page brief notebook, docs `data/users/<uid>/lcnote_<id>`, «عبّي التمبلت» = briefToForm.
