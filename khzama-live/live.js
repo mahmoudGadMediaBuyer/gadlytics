@@ -75,7 +75,22 @@ async function readTikTokPage(acc, day) {
   // Scroll the table's own scroller (inside its shadow root) until the row count stops growing; works for 500+ ad groups.
   // estimatedCount stays at «first chunk + 1» after more rows load, so a list longer than it counts only once this loop has
   // verified it complete (window.__gadTtOk) — a later call can never accept a list that stopped half way.
-  const needLoad = (q) => q && !q.loading && typeof q.estimatedCount === 'number' && (q.estimatedCount > q.dataSource.length || (q.dataSource.length > q.estimatedCount && window.__gadTtOk !== location.search + '|' + q.dataSource.length));
+  // 1.9.7 (Dec 10 2026): TikTok now lists EVERY creative of the account (ملبي: «Total of 888»), only 20 load at a time and the first
+  // row is a «You have N draft ads» line → every read was «partial» since Dec 7/9 and GADLYTICS kept the 11:00 number.
+  // The table footer holds the account total spend for the day; when the loaded ads already add up to it, the rest have no
+  // spend and the read is complete without scrolling 888 rows.
+  const n0 = (s) => Number(String(s ?? '').replace(/,/g, '')) || 0;
+  const foot = (() => { const t = document.body.innerText.replace(/\s+/g, ' '), i = t.search(/Total of [\d,]+ /); if (i < 0) return null;
+    const m = /([\d,]+\.\d+) ([A-Z]{3})/.exec(t.slice(i, i + 300)); return m ? { v: n0(m[1]), cur: m[2] } : null; })();
+  const covered = (q) => { if (!q || q.loading || !foot) return false;
+    const ads = q.dataSource.filter((x) => x && x.ad_id && x.campaign_id);
+    if (ads.some((x) => x.stat_cost === undefined)) return false;
+    const s = ads.reduce((a, x) => a + n0(x.stat_cost), 0);
+    return Math.abs(s - foot.v) <= 0.05 + foot.v * 0.001; };
+  const totN = (() => { const lf = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && /^Total of \d/.test(e.textContent.trim()));
+    return lf ? n0((/^Total of ([\d,]+)/.exec(lf.textContent.trim()) || [])[1]) : 0; })();
+  const needLoad = (q) => q && !q.loading && !covered(q) && ((typeof q.estimatedCount === 'number' && (q.estimatedCount > q.dataSource.length || (q.dataSource.length > q.estimatedCount && window.__gadTtOk !== location.search + '|' + q.dataSource.length)))
+    || (totN && q.dataSource.filter((x) => x && x.ad_id).length < totN));
   if (needLoad(p)) {
     const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
     const findP = () => { let f = root[Object.keys(root).find((x) => x.startsWith('__reactFiber'))];
@@ -90,13 +105,14 @@ async function readTikTokPage(acc, day) {
       const q = findP(); if (!q) return { state: 'not-ready', path: 'table' };
       p = q;
       if (p.loading) { same = 0; continue; }
+      if (covered(p)) break;
       if (p.dataSource.length !== last) { last = p.dataSource.length; same = 0; continue; }
       if (++same >= 5) break;
     }
     // finished only when the page's «Total of N» is reached, or (hidden tab, no footer) the last chunk came back short of 20
     const lf = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && /^Total of \d/.test(e.textContent.trim()));
     const tot = lf ? Number((/^Total of ([\d,]+)/.exec(lf.textContent.trim()) || [])[1].replace(/,/g, '')) : 0;
-    if (tot ? p.dataSource.length < tot : p.dataSource.length % 20 === 0) return { state: 'partial', path: p.dataSource.length + (tot ? ' من ' + tot : '') + ' صف' };
+    if (!covered(p) && (tot ? p.dataSource.length < tot : p.dataSource.length % 20 === 0)) return { state: 'partial', path: p.dataSource.length + (tot ? ' من ' + tot : '') + ' صف' };
     window.__gadTtOk = location.search + '|' + p.dataSource.length;
   }
   if (needLoad(p)) return { state: 'partial', path: 'list' };
@@ -108,10 +124,10 @@ async function readTikTokPage(acc, day) {
     return { state: 'not-ready' };
   }
   if (all.some((x) => x.stat_cost === undefined)) return { state: 'not-ready', path: 'stats' };            // stats still loading
-  if (typeof p.estimatedCount === 'number' && p.estimatedCount > p.dataSource.length) return { state: 'partial', path: p.dataSource.length + ' من ' + p.estimatedCount + ' صف' };   // (est stays at chunk+1 after a full load)
+  if (!covered(p) && typeof p.estimatedCount === 'number' && p.estimatedCount > p.dataSource.length) return { state: 'partial', path: p.dataSource.length + ' من ' + p.estimatedCount + ' صف' };   // (est stays at chunk+1 after a full load)
   const leaf = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && /^Total of \d/.test(e.textContent.trim()));
   const tn = leaf ? n((/^Total of ([\d,]+)/.exec(leaf.textContent.trim()) || [])[1]) : 0;
-  if (tn && p.dataSource.length < tn) return { state: 'partial', path: p.dataSource.length + ' من ' + tn + ' صف' };
+  if (!covered(p) && tn && p.dataSource.length < tn) return { state: 'partial', path: p.dataSource.length + ' من ' + tn + ' صف' };
   const rows = byAg(all.filter((x) => n(x.stat_cost) > 0 || n(x.show_cnt) > 0).map((x) => ({
     adgroup_id: String(x.ad_id), adgroup_name: x.ad_name ?? null, ad_name: x.creative_name ?? null,
     campaign_id: String(x.campaign_id), campaign_name: x.campaign_name ?? null,
@@ -120,7 +136,7 @@ async function readTikTokPage(acc, day) {
   let box = leaf; for (let i = 0; i < 15 && box && !/Spend\s+[\d,.]+\s+[A-Z]{3}/.test(box.innerText); i++) box = box.parentElement;
   const sm = box && /Spend ([\d,.]+) ([A-Z]{3})/.exec(box.innerText.replace(/\s+/g, ' '));
   if (sm && Math.abs(n(sm[1]) - total.spend) > 0.05 + n(sm[1]) * 0.001) return { state: 'partial', path: total.spend.toFixed(2) + ' من ' + n(sm[1]).toFixed(2) };
-  const cur = sm ? sm[2] : ((all.find((x) => x.currency) || {}).currency || 'SAR');
+  const cur = sm ? sm[2] : foot ? foot.cur : ((all.find((x) => x.currency) || {}).currency || 'SAR');
   return { state: 'ok', currency: cur, total, rows, count: all.length, hidden: document.visibilityState === 'hidden', struct: ttStruct(all) };
 }
 
