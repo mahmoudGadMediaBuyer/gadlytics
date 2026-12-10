@@ -256,15 +256,17 @@ async function readAsaPage(want) {
 
 // ───────── the tab + the loop ─────────
 // 1.7.0 (Nov 29 2026): one pinned tab PER SOURCE so the three sources are read at the same time (was one tab, one after the other)
+let liveTabQ = Promise.resolve();
 async function liveTab(key) {
   const { liveTabs } = await get('liveTabs'), m = { ...(liveTabs || {}) };
   if (m[key] != null) {
     try { const t = await chrome.tabs.get(m[key]); if (t.pinned) return t; } catch { /* closed */ }
   }
   const t = await chrome.tabs.create({ url: 'about:blank', pinned: true, active: false });
+  await pinAdd(t.id);                                                               // 1.9.4: the id can no longer be lost
   try { await chrome.tabs.update(t.id, { autoDiscardable: false }); } catch { /* */ }
-  const now = (await get('liveTabs')).liveTabs || {};
-  await set({ liveTabs: { ...now, [key]: t.id } });
+  liveTabQ = liveTabQ.catch(() => {}).then(async () => { const now = (await get('liveTabs')).liveTabs || {}; await set({ liveTabs: { ...now, [key]: t.id } }); });
+  await liveTabQ;
   return t;
 }
 async function liveOpen(url, key) {
@@ -387,6 +389,7 @@ async function liveRun(reason, reqAt) {
       await set({ liveTabs: {}, liveTabId: null }); } catch { /* */ }
     await chrome.storage.session.set({ liveRunning: 0 });
     await set({ liveBusy: 0 });
+    await pinSweep().catch(() => {});
     await badge();
     const { liveAgain } = await chrome.storage.session.get('liveAgain');
     if (liveAgain) { await chrome.storage.session.set({ liveAgain: 0 }); liveRun('site', liveAgain > 1 ? liveAgain : 0); }

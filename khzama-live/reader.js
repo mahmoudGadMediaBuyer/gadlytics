@@ -23,3 +23,50 @@ function readKhzama() {
     rows: rows.filter((r) => r.numberOfDonations > 0 || r.totalDonationAmount > 0).map((r) => [r.id, r.title, r.numberOfDonations, r.totalDonationAmount]),
   };
 }
+
+// 1.9.5 (Dec 9 2026): Khzama became a SaaS dashboard — /admin/marketing/links. Its table pages by 20–50 and sorts the visible
+// page only, so the reader uses the page's own CHART view grouped by link («تجميع حسب: الرابط»): the page itself loads EVERY
+// link (2,679+) with the amount (default) or donation count (chartY=donations) inside the chosen period (donationsFrom/To).
+// Read from the chart component's React props — no network, no cookies, no storage, no headers.
+function readKhzamaChart() {
+  if (document.querySelector('input[type=password]') || /login|signin|auth/i.test(location.pathname)) return { state: 'login' };
+  const q = new URLSearchParams(location.search), txt = document.body.innerText;
+  if (/جار التحميل/.test(txt)) return { state: 'loading' };
+  const m = /يشمل كل السجلات المطابقة \(([\d,٬]+)\)/.exec(txt);
+  if (!m) return { state: 'not-ready' };
+  const total = Number(m[1].replace(/[,٬]/g, ''));
+  let data = null;
+  for (const el of document.querySelectorAll('.recharts-wrapper')) {
+    const k = Object.keys(el).find((x) => x.startsWith('__reactFiber'));
+    let f = k && el[k];
+    for (let i = 0; i < 30 && f && !data; i++, f = f.return) { const p = f.memoizedProps; if (p && Array.isArray(p.data) && p.data.length && 'label' in p.data[0] && 'value' in p.data[0]) data = p.data; }
+    if (data) break;
+  }
+  if (!data) return { state: 'not-ready' };
+  const sel = [...document.querySelectorAll('button[role=combobox]')].map((e) => e.textContent.trim());
+  return {
+    state: 'ok', from: q.get('donationsFrom'), to: q.get('donationsTo'), x: q.get('chartX'), y: q.get('chartY') || 'amount',
+    shown: sel, total, count: data.length, uniq: new Set(data.map((r) => r.label)).size,
+    rows: data.filter((r) => Number(r.value) > 0).map((r) => [String(r.label), Number(r.value)]),
+  };
+}
+
+// 1.9.6: the links TABLE (search ?q=<title>) → [[id, title]] of the rows it shows — used only to learn the real Khzama
+// link id of a title the chart reported (the chart carries titles only). React props, no network.
+function readKhzamaIds() {
+  if (document.querySelector('input[type=password]') || /login|signin|auth/i.test(location.pathname)) return { state: 'login' };
+  const q = new URLSearchParams(location.search).get('q') || '';
+  if (/لا يطابق بحثك أي رابط/.test(document.body.innerText)) return { state: 'ok', q, rows: [] };
+  const tr = document.querySelector('table tbody tr');
+  if (!tr) return { state: 'not-ready' };
+  const k = Object.keys(tr).find((x) => x.startsWith('__reactFiber'));
+  let f = k && tr[k];
+  for (let i = 0; i < 60 && f; i++, f = f.return) {
+    const p = f.memoizedProps || {};
+    if (Array.isArray(p.data) && p.data.length && p.data[0] && p.data[0].id !== undefined && 'title' in p.data[0]) {
+      if (p.isLoading || p.isFetching) return { state: 'loading' };
+      return { state: 'ok', q, rows: p.data.map((r) => [String(r.id), r.title]) };
+    }
+  }
+  return { state: 'not-ready' };
+}

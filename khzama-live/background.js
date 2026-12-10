@@ -1,4 +1,4 @@
-// GADLYTICS · خزامى لحظي — every 2 minutes: load today's Khzama links (pages 1..3, full reload each), read the rows the page
+// GADLYTICS · خزامى لحظي — every 2 minutes: load today's Khzama links (1.9.5: the SaaS dashboard's chart view by link, amounts + donations), read the rows the page
 // already rendered (reader.js, world MAIN), and POST them to gad-api /khzama/push as a complete snapshot of the day.
 // Never touches Khzama cookies, storage, tokens or headers. This loop never types anything into Khzama.
 // links.js is the second job: it registers the affiliate links of campaign builds, one tab of its own per campaign.
@@ -9,7 +9,8 @@ importScripts('reader.js', 'links.js', 'launchtool.js', 'live.js');
 
 const API = 'https://ibpwudzjwjraqhfdmzet.supabase.co/functions/v1/gad-api';
 const CONFIG_JS = 'https://mahmoudgadmediabuyer.github.io/gadlytics/config.js';
-const KZ = 'https://admin.molabi.sa/affiliateLinks';
+const KZ = 'https://admin.molabi.sa/affiliateLinks';                     // old page — links.js (campaign links) still uses it
+const KZ2 = 'https://admin.molabi.sa/admin/marketing/links';              // 1.9.5: the SaaS dashboard (Dec 9 2026)
 const ALARM = 'kz-tick';
 const MIN = 60e3;
 
@@ -20,6 +21,10 @@ const addDays = (d, n) => new Date(Date.parse(d + 'T00:00:00Z') + n * 864e5).toI
 // 1.8.4: «T00:00» = Riyadh midnight → midnight, same as Khzama's own screen. A bare date (fromDate=D) is read by Khzama as
 // UTC midnight = 03:00 Riyadh, so donations from 00:00 to 03:00 used to land in the day before.
 const pageUrl = (d, n) => `${KZ}?fromDate=${d}T00:00&toDate=${addDays(d, 1)}T00:00&size=1000&page=${n}`;
+// 1.9.5: chart view grouped by link; y = 'amount' (the page's default) or 'donations'. Riyadh midnight → midnight, like before.
+const chartUrl = (d, y) => `${KZ2}?donationsFrom=${d}T00%3A00&donationsTo=${addDays(d, 1)}T00%3A00&view=chart&chartX=link` + (y === 'donations' ? '&chartY=donations' : '');
+// stable id from the title (the chart carries no link id): 't' + two FNV-1a hashes → matches the server's [0-9A-Za-z:_-]{1,40}
+function titleId(t) { let a = 0x811c9dc5, b = 0x01000193 ^ t.length; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = Math.imul(a ^ c, 0x01000193) >>> 0; b = Math.imul(b ^ c, 0x5bd1e995) >>> 0; } return 't:' + a.toString(16).padStart(8, '0') + b.toString(16).padStart(8, '0'); }
 const get = (k) => chrome.storage.local.get(k);
 const set = (o) => chrome.storage.local.set(o);
 class LoginNeeded extends Error {}
@@ -61,9 +66,41 @@ async function kzTab() {
     } catch { /* closed */ }
   }
   const t = await chrome.tabs.create({ url: 'about:blank', pinned: true, active: false });
+  await pinAdd(t.id);
   await chrome.tabs.update(t.id, { autoDiscardable: false });
   await set({ tabId: t.id });
   return t;
+}
+
+// ───────── 1.9.4 (Dec 8 2026, his request: «اقفلها بعد ما تخلص عالطول»): every PINNED reader tab (Khzama + live sources) is
+// written into ONE list, pinOwned, through a queue — the live sources open their tabs at the same instant and used to overwrite
+// each other's id in liveTabs, so some tabs were never closed. pinSweep closes every listed tab once no reader run is going;
+// it runs at the end of each run, on every alarm tick and at startup (a run killed with the service worker leaves no orphan).
+let pinQ = Promise.resolve();
+function pinEdit(fn) {
+  const r = pinQ.then(async () => { const { pinOwned } = await get('pinOwned'); const st = new Set(pinOwned || []); fn(st); await set({ pinOwned: [...st] }); });
+  pinQ = r.catch(() => {});
+  return r;
+}
+const pinAdd = (id) => pinEdit((st) => st.add(id));
+async function pinSweep() {
+  const ses = await chrome.storage.session.get(['running', 'liveRunning']);
+  const busy = (x) => x && Date.now() - x < 6 * MIN;
+  if (busy(ses.running) || busy(ses.liveRunning)) return;
+  const { pinOwned } = await get('pinOwned');
+  for (const id of pinOwned || []) { try { await chrome.tabs.remove(id); } catch { /* closed already */ } }
+  await pinEdit((st) => st.clear());
+  await set({ tabId: null, liveTabs: {}, liveTabId: null });
+}
+// once, on update to 1.9.4: tabs leaked by older versions are not in pinOwned. Ours are the only PINNED tabs with
+// autoDiscardable=false on a reader page (Khzama, TikTok Ads, Apple Ads, Salla reports, ديمان backend) or blank.
+async function pinLegacySweep() {
+  const ses = await chrome.storage.session.get(['running', 'liveRunning']);
+  if (ses.running || ses.liveRunning) return;
+  const ours = /^(about:blank|https:\/\/(admin\.molabi\.sa|ads\.tiktok\.com|app-ads\.apple\.com|s\.salla\.sa|dashboard\.dimaan\.sa)\/)/;
+  for (const t of await chrome.tabs.query({ pinned: true })) {
+    if (t.autoDiscardable === false && ours.test(t.url || t.pendingUrl || 'about:blank')) { try { await chrome.tabs.remove(t.id); } catch { /* */ } }
+  }
 }
 
 function loaded(tabId) {
@@ -157,41 +194,66 @@ async function tabNavigate(own, h, url) {
   const e = new Error('فتح الصفحة فشل ' + TAB_TRIES + ' مرات: ' + String(last && last.message || last).slice(0, 120)); e.final = true; throw e;
 }
 
-// one page: full reload, then poll the reader until the table shows the right day + page (≤ 40 s)
-async function readPage(tabId, d, n) {
-  const url = pageUrl(d, n), wait = loaded(tabId);
+// one chart load (amounts or donations): full reload, then poll until the chart holds EVERY link for that day (≤ 60 s)
+async function readChart(tabId, d, y) {
+  const url = chartUrl(d, y), wait = loaded(tabId);
   const t = await chrome.tabs.get(tabId);
   if (t.url === url) await chrome.tabs.reload(tabId); else await chrome.tabs.update(tabId, { url });
   await wait;
   let last = 'not-ready';
-  for (let i = 0; i < 20; i++) {
+  for (let i = 0; i < 30; i++) {
     await sleep(2000);
     let r;
-    try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func: readKhzama }); } catch (e) { last = String(e.message || e); continue; }
+    try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func: readKhzamaChart }); } catch (e) { last = String(e.message || e); continue; }
     if (!r) continue;
     if (r.state === 'login') throw new LoginNeeded('login');
     last = r.state;
-    if (r.state === 'ok' && r.from === d + 'T00:00' && r.urlPage === n && r.page === n && r.dates[0] === d && r.dates[1] === addDays(d, 1) && r.midnight) return r;
-    if (r.state === 'ok') last = `الصفحة ${n} بتعرض ${r.dates.join('→') || '؟'} صفحة ${r.page}`;
+    if (r.state !== 'ok') continue;
+    const wantShown = y === 'donations' ? 'التبرعات' : 'المبالغ';
+    if (r.from !== d + 'T00:00' || r.to !== addDays(d, 1) + 'T00:00' || r.x !== 'link' || !r.shown.includes('الرابط') || !r.shown.includes(wantShown)) { last = 'الصفحة مش على اليوم/العرض المطلوب'; continue; }
+    if (r.count !== r.total) { last = `${r.count} من ${r.total}`; continue; }               // still filling in
+    if (!(r.total > 0) || r.uniq !== r.count) throw new Error('عدد الروابط غريب: ' + r.total + ' (' + r.uniq + ' عنوان مختلف)');
+    return r;
   }
-  throw new Error(`صفحة ${n} محمّلتش (${last})`);
+  throw new Error(`صفحة خزامى (${y === 'donations' ? 'التبرعات' : 'المبالغ'}) محمّلتش (${last})`);
 }
 
-// a whole day → [{link_id, title, donations, amount}] — only if every page validated
-async function readDay(d) {
-  const tab = await kzTab(), rows = [], sums = new Set();
-  let pages = 1, total = 0;
-  for (let n = 1; n <= pages; n++) {
-    const r = await readPage(tab.id, d, n);
-    if (n === 1) { total = r.total; pages = Math.ceil(total / 1000); if (!(total > 0) || pages > 10 || r.size !== 1000) throw new Error('عدد الروابط غريب: ' + total); }
-    if (r.total !== total) throw new Error('عدد الروابط اتغير في نص السحبة');
-    const want = n < pages ? 1000 : total - 1000 * (pages - 1);
-    if (r.count !== want) throw new Error(`صفحة ${n}: ${r.count} صف بدل ${want}`);
-    if (sums.has(r.idSum)) throw new Error(`صفحة ${n} مكررة`);
-    sums.add(r.idSum);
-    r.rows.forEach(([id, title, donations, amount]) => rows.push({ link_id: String(id), title: title ?? null, donations: Number(donations) || 0, amount: Number(amount) || 0 }));
+// 1.9.6: real Khzama link ids (2758, 2896…) — the same ids as before the SaaS move. Cached per title in storage (kzIds);
+// a title not seen yet is looked up once through the table's search (?q=<title>), ≤ 6 lookups per run.
+async function realIds(tabId, titles) {
+  const { kzIds } = await get('kzIds'); const map = kzIds || {}; let n = 0, changed = false;
+  for (const t of titles) {
+    if (map[t] || n >= 6) continue; n++;
+    const url = KZ2 + '?q=' + encodeURIComponent(t), wait = loaded(tabId);
+    await chrome.tabs.update(tabId, { url }); await wait;
+    for (let i = 0; i < 12; i++) {
+      await sleep(1500);
+      let r; try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func: readKhzamaIds }); } catch { continue; }
+      if (r && r.state === 'login') throw new LoginNeeded('login');
+      if (!r || r.state !== 'ok' || r.q !== t) continue;
+      const hit = r.rows.find(([, title]) => title === t);
+      if (hit) { map[t] = hit[0]; changed = true; }
+      break;
+    }
   }
-  return { rows, pages, total };
+  if (changed) await set({ kzIds: map });
+  return map;
+}
+
+// a whole day → [{link_id, title, donations, amount}] — two chart reads (amounts + donation counts) that must agree
+async function readDay(d) {
+  const tab = await kzTab();
+  const am = await readChart(tab.id, d, 'amount'), dn = await readChart(tab.id, d, 'donations');
+  if (am.total !== dn.total) throw new Error('عدد الروابط اتغير في نص السحبة');
+  const A = new Map(am.rows), D = new Map(dn.rows), rows = [];
+  for (const title of new Set([...A.keys(), ...D.keys()])) {
+    const donations = D.get(title) || 0, amount = A.get(title) || 0;
+    if (!Number.isInteger(donations)) throw new Error('عدد تبرعات مش رقم صحيح: ' + title.slice(0, 40));
+    rows.push({ link_id: null, title, donations, amount });
+  }
+  const ids = await realIds(tab.id, rows.map((r) => r.title));
+  for (const r of rows) r.link_id = ids[r.title] || titleId(r.title);   // fallback only if the search failed
+  return { rows, pages: 2, total: am.total };
 }
 
 // ───────── the loop ─────────
@@ -241,6 +303,7 @@ async function tick(manual = false) {
     try { const { tabId } = await get('tabId'); if (tabId != null) { try { await chrome.tabs.remove(tabId); } catch { /* closed */ } await set({ tabId: null }); } } catch { /* */ }
     await chrome.storage.session.set({ running: 0 });
     await set({ busy: 0 });
+    await pinSweep().catch(() => {});
     await badge();
   }
 }
@@ -258,9 +321,9 @@ async function ensureAlarm() {
   if (!(await chrome.alarms.get(ALARM))) chrome.alarms.create(ALARM, { periodInMinutes: 2, delayInMinutes: 0.2 });
 }
 
-chrome.runtime.onInstalled.addListener(() => { ensureAlarm(); liveAlarm(); });
-chrome.runtime.onStartup.addListener(() => { ensureAlarm(); liveAlarm(); });
-chrome.alarms.onAlarm.addListener((a) => { if (a.name === ALARM) tick(); if (a.name === LIVE_ALARM) liveTick(false); });
+chrome.runtime.onInstalled.addListener(() => { ensureAlarm(); liveAlarm(); pinLegacySweep().catch(() => {}); pinSweep().catch(() => {}); });
+chrome.runtime.onStartup.addListener(() => { ensureAlarm(); liveAlarm(); chrome.storage.session.set({ running: 0, liveRunning: 0 }).then(() => pinSweep()).catch(() => {}); });
+chrome.alarms.onAlarm.addListener((a) => { pinSweep().catch(() => {}); if (a.name === ALARM) tick(); if (a.name === LIVE_ALARM) liveTick(false); });
 chrome.runtime.onMessage.addListener((m, _s, reply) => {
   if (m?.cmd === 'run') { tick(true).then(() => reply({ ok: true })); return true; }
   if (m?.cmd === 'badge') { badge().then(() => reply({ ok: true })); return true; }
