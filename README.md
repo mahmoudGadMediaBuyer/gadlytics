@@ -2275,3 +2275,17 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 - **دفتر البريفات (Dec 8 2026):** a card on the launch page under the platform buttons. On the left, saved brief texts grouped TikTok / Meta / Snapchat, each named by its first line. On the right, an editor written like Notes that auto-saves 0.7 s after typing.
   - Buttons: «عبّي التمبلت» (briefToForm, same as «الصق بريف جاهز»; it keeps the form's Creative IDs when the brief has none), «+ بريف جديد», «نسخة», «من الفورم» (buildBrief(F) into the editor), and «احذف» (two clicks).
   - Storage: `docs data/users/<auth uid>/lcnote_<id>`, private per user, like «قوالبي». Open/closed state is kept in `gad.lc.nbOpen`.
+
+## 47. Khzama SaaS + extension 1.9.4 → 1.9.6 (Dec 8–10 2026)
+- **1.9.4 — reader tabs close right after each read.** `pinOwned` + `pinSweep()` run after every Khzama/live run, on start-up and on every alarm. `pinLegacySweep()` removes old pinned reader tabs once.
+- **1.9.5 — Khzama moved to a SaaS dashboard** (`admin.molabi.sa/admin/marketing/links`, Dec 9 15:03 UTC; the old `/affiliateLinks` now asks for a login).
+  - The table pages 20–50 rows at a time and sorts only the visible page.
+  - So the reader opens the page's own **chart view grouped by link**: `?donationsFrom=DT00:00&donationsTo=D+1T00:00&view=chart&chartX=link`, plus `&chartY=donations`. That view holds every link (2,679) with that day's amount and donation count.
+  - `readKhzamaChart()` reads the recharts `data` prop, twice: amounts, then counts. Both reads must cover every link.
+  - Checked against the page footer «المجموع»: Dec 8 = 6 donations / 870, Dec 9 = 8 / 1,380, Dec 10 at 11:00 = 4 / 1,260.
+- **1.9.6 — real link ids.** The chart carries titles only. Each new title is looked up once through the table search `?q=<title>` (`readKhzamaIds`), and the title → id pair is cached in `kzIds`. ids stay the same as before the move (2758, 2896…).
+- **Behaviour changes:**
+  - Non-ad links («سلة متروكة», «data123-1», «حملة واتساب») are gone from the new list.
+  - Visits are lifetime totals, not per period.
+  - The add-link form rejects «~» in the code (details in the skill).
+  - Campaign link creation (`links.js`) still targets the old page.

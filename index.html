@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261208112641">
+<meta name="gad-build" content="20261208115324">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261208112641", last=0;
+(function(){ var B="20261208115324", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -16367,6 +16367,8 @@ function check(f){
   if(cpa.length){ I(ltr("CPA")+": "+ltr("Target CPA")+" لكل "+ltr("Ad Set")+" = الرقم اللي في اسمه ("+ltr(cpa.map(x=>x.replace(/\D/g,"")).join(" / "))+")، وأي رقم تاني في "+ltr("Bid Strategy")+" بيتجاهل");
     if(cpa.length!==cu.length) W("بعض أسامي "+ltr("Custom")+" فيها "+ltr("CPA")+" وبعضها لأ");
     if(bid&&!/target|cost/.test(bid)) W(ltr("Custom CPA")+" لكن "+ltr("Bid Strategy")+" مش "+ltr("Target cost")); }
+  /* Dec 8 2026 (طلبه): «السعودية» = Ad set جنرال من غير Custom */
+  if(cu.some(x=>/^(السعودية|السعوديه|saudi\s*arabia|saudi|ksa|sa|general|جنرال)$/i.test(x.trim()))) I("«السعودية» = "+ltr("Ad set")+" جنرال (من غير "+ltr("Custom")+" في أداة الإطلاق)، واسمه على المنصة: المشروع-المشهور-"+(/value/i.test(v.goal||"")?ltr("Conversion Value"):ltr("Conversion")));
   const cities=cu.filter(x=>CITY_RE.test(x));
   if(cities.length) I("أسامي "+ltr("Custom")+" مدن — "+ltr(cities.join(", "))+": كل "+ltr("Ad Set")+" هيتحدد بمدينته، "+ltr("current city"));
   if(p==="TikTok") I(ltr("TikTok")+": "+ltr("Sales destination = Website")+" — "+(f.kind==="Smart"?ltr("Smart+ campaign")+" (إعلان واحد فيه كل الفيديوهات)":ltr("Manual campaign")+" (إعلان لكل فيديو، "+ltr("Launch kind = "+f.kind)+")"));
