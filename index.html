@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261208115324">
+<meta name="gad-build" content="20261210112818">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261208115324", last=0;
+(function(){ var B="20261210112818", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -17093,6 +17093,8 @@ function sgTrack(kind,val,goal,exp,label,sub){
   return '<div class="sg-t sg-'+kind+'"><div class="sg-th"><span class="sg-lbl">'+esc(label)+'</span><span class="sg-v"><b>'+sgMoneyH(val)+'</b><small> / '+sgMoneyH(goal)+'</small><em class="sg-n">'+pct.toFixed(1)+'%</em></span>'+chip+'</div>'+
     '<div class="sg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct.toFixed(1)+'"><i style="inline-size:'+Math.min(100,pct).toFixed(2)+'%"></i>'+(exp>0?'<s style="inset-inline-start:'+ep.toFixed(2)+'%" title="'+esc(L("المفروض لحد دلوقتي: ","Plan by now: ")+sgMoney(exp))+'"></s>':"")+"</div>"+
     (sub?'<div class="sg-sub">'+sub+"</div>":"")+"</div>"; }
+function sgPct(p){ /* Dec 10 (طلبه): النسبة بالظبط — مايتقرّبش لـ 0.0% لما الرقم صغير */
+  p=+p||0; if(p<=0) return "0"; const d=p>=10?2:p>=1?2:Math.min(6,Math.max(2,1-Math.floor(Math.log10(p))+1)); return p.toFixed(d); }
 function sgHTML(){ if(!sgVisible()) return "";
   if(SG.rows==null){ setTimeout(()=>sgLoad(),0); }
   /* Dec 5 2026 (طلبه): شريط أحمر بسيط — جبت كام وباقي كام بس. اللمس / الماوس بيبيّن الرقم بالظبط */
@@ -17101,9 +17103,9 @@ function sgHTML(){ if(!sgVisible()) return "";
   const anim=SG.rows!=null&&!SG.anim; if(anim) SG.anim=1;   /* الشريط بيكبر مرة واحدة بس (أول ما الأرقام توصل)، مش مع كل render */
   return '<div class="sg'+(anim?" sg-anim":"")+'" data-a="sgTip" title="'+esc(L("جبت ","Raised ")+exact(got)+" · "+L("باقي ","Left ")+exact(left))+'">'+
     '<div class="sg-row"><span class="sg-k">'+esc(L("هدف الموسم","Season goal"))+(S.ws&&S.ws!==c.client?' '+esc(L("ملبي","Molabi")):"")+' <b>'+sgMoneyH(c.goal)+'</b></span>'+
-    '<span class="sg-got">'+esc(L("جبت ","Raised "))+'<b>'+sgMoneyH(got)+'</b></span>'+
-    '<span class="sg-left">'+esc(L("باقي ","Left "))+'<b>'+sgMoneyH(left)+'</b></span>'+
-    '<span class="sg-pct"><bdi class="sg-n" dir="ltr">'+pct.toFixed(1)+'%</bdi></span></div>'+
+    '<span class="sg-got">'+esc(L("جبت ","Raised "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(got),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b></span>'+
+    '<span class="sg-left">'+esc(L("باقي ","Left "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(left),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b></span>'+
+    '<span class="sg-pct"><bdi class="sg-n" dir="ltr">'+sgPct(pct)+'%</bdi></span></div>'+
     '<div class="sg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct.toFixed(1)+'"><i style="--w:'+Math.max(pct,0.6).toFixed(2)+'%"></i></div>'+
     '<div class="sg-tip">'+esc(L("جبت ","Raised "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(got),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b> · '+esc(L("باقي ","Left "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(left),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b>'+(s.before?' · '+esc(L("الموسم يبدأ 1 رجب (","Season starts 1 Rajab ("))+sgGreg(c.start)+")":"")+"</div></div>"; }
 function sgMount(){ const html=sgHTML(); document.querySelectorAll("#view .sg-host").forEach(n=>n.remove());

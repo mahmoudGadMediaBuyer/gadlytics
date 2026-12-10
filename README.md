@@ -2289,3 +2289,11 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
   - Visits are lifetime totals, not per period.
   - The add-link form rejects «~» in the code (details in the skill).
   - Campaign link creation (`links.js`) still targets the old page.
+
+### 1.9.7 (Dec 10 2026) — TikTok live reading fixed
+TikTok's ad list now shows every creative in the account (ملبي: «Total of 888»). It loads 20 rows at a time, and its first row is «You have N draft ads». Because of that, every live read ended as «partial» from Dec 7 (ديمان) and Dec 9 (ملبي), and GADLYTICS kept showing an old spend figure.
+
+`readTikTokPage` now checks the day's total spend in the table footer (the first «X SAR» after «Total of N»). If the loaded ads already add up to that total, the read counts as complete. Otherwise it keeps scrolling until they do. The struct upsert only adds or updates rows (it never deletes), so reading part of the list is safe.
+
+### Dec 10 2026 — شريط هدف الموسم بالرقم بالظبط
+«جبت» و«باقي» بقوا بالريال بالظبط (مش «2 ألف»)، والنسبة مابتتقرّبش لـ 0.0% لما تكون صغيرة (`sgPct`: 0.0123%، 12.35%). الهدف نفسه لسه «17 مليون».
