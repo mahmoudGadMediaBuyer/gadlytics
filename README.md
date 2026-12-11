@@ -2290,6 +2290,26 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
   - The add-link form rejects «~» in the code (details in the skill).
   - Campaign link creation (`links.js`) still targets the old page.
 
+### خطة الساعات + سجل التغييرات بالمصدر (Dec 12 2026)
+- «أفضل الأوقات والمنصات» gets **⏱ خطة الساعات** (`hourPlanHtml`), season-only (`srAgg()` = config/season). It reads the last 30 days of snapshots through `hourBuckets`. Each hour is rated against the 30-day average ROAS: 🟢 peak (≥1.2×) means scale, 🔴 dead (≤0.7×) means cut, 🟠 normal, ⬜ low spend (<1.5% of spend or <3 days). The view has a 24-hour strip and a table of peak/dead blocks (spend/day, revenue/day, ROAS, cost per order). Two exact-number tips: raise budgets an hour before the peak, and move half the dead-hours daily spend to the peak or switch those hours off with day-parting. It needs ≥5 days of snapshots and flags medium confidence under 14 days. Outside season it shows one line saying it turns on with وضع الموسم.
+- «أفضل يوم في الأسبوع» now needs each weekday ≥2 times (was 1).
+- «سجل التغييرات» filter: الكل · من جادليتكس (src campperf) · من المنصة (auto, src struct/Meta log) · يدوي. Each auto card is tagged with its source platform and shows campaign code + new ← old · time.
+
+### Change log from camp_struct (Dec 11 2026)
+«سجل التغييرات» was empty for TikTok (no activity-log source) and «الميزانية اليومية» showed «—» (camp_budget_daily last filled 2026-10-27, Meta only). Now a trigger `camp_struct_log_trg` (fn `public.camp_struct_log`) runs on every insert/update of `camp_struct` — written by camp-refresh (Meta/Snap) and the extension's TikTok reader — and compares the row with `camp_struct_last` (last-seen budget / bid / status per object). Any difference becomes a `changes/auto_cs_*` doc (`src:"struct"`, `by:"تلقائي · اتلقط من <platform>"`, campaign = camp code, types budget / bid / pause / resume), so edits made in the ad platforms themselves, by Claude, or by anyone else are logged. Edits already logged by camp-apply (same object + type + new value within 30 min) are not duplicated. The same trigger upserts today's `camp_budget_daily` row per campaign (budget = campaign budget, else sum of active ad set budgets via `camp_budget_total()`; budget_start = value before the first edit of the day; edits counted). First sighting of an object is only recorded, never logged. Old change docs with campaign=null were back-filled from camp_struct. Limits: only changes seen at a refresh are caught (time = when seen); history before Dec 11 23:30 is not recoverable.
+
+### 1.9.11 (Dec 11 2026) — no false «محتاج تسجيل دخول»
+A reader now throws «login» only if the login page persists for 8 checks (~8 s) in a row; one flash of a login/passport URL or password field while TikTok loads no longer flags the source (the flag then skipped timer runs for 15 min). Checked live: TikTok Ads campaign + creative pages load signed in, no password input, campaign footer «Total of 351 campaigns - 1,752.30 SAR». Note: if the popup still shows «(scroller)» errors, Chrome is running ≤1.9.9 code — reload the extension (chrome://extensions → ↻).
+
+### 1.9.10 (Dec 11 2026) — TikTok read fixed (total from the campaign list)
+TikTok creative list lost its spend footer («Total of 889 creatives - -») and its shadow-root scroller → every TikTok read was «partial (scroller)» since Dec 10 16:57. Now `readTikTokTotal` reads the day spend from the CAMPAIGN list footer («Total of 351 campaigns - 1,000.58 SAR», `TT_CAMP_URL`), then `readTikTokPage(acc, day, expect)` must add up to it (≥ total, ≤ +3%); more rows load via the table prop `onHitBottom()` (15 chunks max). Tested Dec 11 on ملبي: total 1,000.58 = 03190 493.96 + 03154 506.62 in the first chunk.
+
+### 1.9.9 (Dec 11 2026) — reader tabs reopened when they vanish
+reader tabs vanished mid-read («No tab with id») so TikTok (both clients), Salla and Apple Ads never updated from the refresh button (TikTok ملبي last ok Dec 10 16:57, ديمان Dec 7); only the backend (no tab) worked. `openRead()` in live.js reopens a vanished tab and retries the read up to 3 times. Note: `sys/pullreq` / `sys/campreq` stay «pending» forever because the Claude scheduled tasks that served them are disabled — the site still says «Claude بيسحبه خلال دقايق». Backup `gadlytics-design/bak-20261211-livetabs/`.
+
+### 1.9.8 (Dec 11 2026) — Khzama read from the table, 1,000 per page
+the chart view now holds only 100 records (2,690 links) → Khzama is read from the links TABLE `?donationsFrom=DT00:00&donationsTo=D+1T00:00&pageSize=1000` (`readKhzamaTable`): rows carry `id`, `title`, `numberOfDonations`, `totalDonationAmount` for the period, so no id lookup. Complete only when the rows add up to the footer «المجموع» (all matching links); otherwise it clicks «صفحة N» (page is component state, not in the URL). Chart path stays as fallback. Checked Dec 10 (10/2,225 incl. YAS) and Dec 11 (10/4,320) on page 1. Backup `gadlytics-design/bak-20261211-kztable/`.
+
 ### 1.9.7 (Dec 10 2026) — TikTok live reading fixed
 TikTok's ad list now shows every creative in the account (ملبي: «Total of 888»). It loads 20 rows at a time, and its first row is «You have N draft ads». Because of that, every live read ended as «partial» from Dec 7 (ديمان) and Dec 9 (ملبي), and GADLYTICS kept showing an old spend figure.
 

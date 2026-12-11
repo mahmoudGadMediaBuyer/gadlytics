@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261210112818">
+<meta name="gad-build" content="20261211211500">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261210112818", last=0;
+(function(){ var B="20261211211500", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -3236,18 +3236,20 @@ const XV=new Proxy({},{get:(t,k)=>({win:{label:L("ناجحة","Winning"),color:"
 /* ══════════════════ شاشة سجل التغييرات ══════════════════ */
 function renderChanges(){
   const all=(S.changes||[]).slice().sort((a,b)=> a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0)), src=S.chSrc||"all";
-  const list=all.filter(c=>src==="all"||(src==="auto"?!!c.auto:!c.auto)), nA=all.filter(c=>c.auto).length;
+  const org=c=>!c.auto?"manual":(c.src==="campperf"||/أداء الحملات/.test(c.by||""))?"gad":"plat";   /* Dec 11: GADLYTICS vs platform vs manual */
+  const list=all.filter(c=>src==="all"||org(c)===src||(src==="auto"&&c.auto)), cnt=k=>all.filter(c=>org(c)===k).length;
   let h='<div style="display:flex;gap:9px;flex-wrap:wrap;margin-bottom:16px;align-items:center">'+
     '<button class="btn btn-p" data-a="chAdd">+ سجّل تغيير</button>'+
-    '<span class="seg">'+[["all",L("الكل","All"),all.length],["manual",L("يدوي","Manual"),all.length-nA],["auto",L("تلقائي من Meta","Auto (Meta)"),nA]].map(x=>'<button class="'+(src===x[0]?"on":"")+'" data-a="chSrc" data-s="'+x[0]+'">'+esc(x[1])+" "+x[2]+"</button>").join("")+"</span>"+
-    '<span class="hint" style="align-self:center">'+esc(L("التلقائي بيتسحب من سجل نشاط Meta مع السحب اليومي: الميزانية والإيقاف والتشغيل والحملات والإعلانات الجديدة — وتعديلات اليوم الواحد بتتجمع في سطر.","Auto entries come from Meta's activity log with the daily pull: budget, pause/resume, new campaigns and ads — one line per object per day."))+"</span></div>";
+    '<span class="seg">'+[["all",L("الكل","All"),all.length],["gad",L("من جادليتكس","From GADLYTICS"),cnt("gad")],["plat",L("من المنصة","From the platform"),cnt("plat")],["manual",L("يدوي","Manual"),cnt("manual")]].map(x=>'<button class="'+(src===x[0]?"on":"")+'" data-a="chSrc" data-s="'+x[0]+'">'+esc(x[1])+" "+x[2]+"</button>").join("")+"</span>"+
+    '<span class="hint" style="align-self:center">'+esc(L("«من جادليتكس» = اللي اتعدّل من أداء الحملات. «من المنصة» = أي تغيير في الميزانية أو التارجت أو الحالة اتعمل على TikTok أو Snap أو Meta نفسها، وبيتلقط مع كل تحديث للأرقام.","«From GADLYTICS» = edits made in Campaign performance. «From the platform» = budget/bid/status changes made on TikTok, Snap or Meta directly, caught at every refresh."))+"</span></div>";
   if(!list.length) return h+emptyBox(
     "سجّل كل تغيير مهم بتعمله — ميزانية، كرييتف، استهداف، لاندنج.<br>"+
     L("النظام هيقيس بنفسه إيه اللي حصل بعده ويقولك نفع ولا لأ.","The system measures what happened after and tells you whether it worked."),
     '<button class="btn btn-p" data-a="chAdd">سجّل أول تغيير</button>');
   h+='<div class="grid">'+list.map(ch=>{
     const im=changeImpact(ch), V=VERDICT[im.verdict||im.state]||VERDICT.insufficient;
-    let body='<div class="act-b">'+esc(ch.note||"")+"</div>";
+    let body='<div class="act-b">'+esc((ch.campaign?ch.campaign+" · ":"")+(ch.note||""))+"</div>";
+    if(ch.edits&&ch.edits.some(e=>e&&e.old!=null&&e.new!=null)) body+='<div class="hint" style="margin-top:6px">'+ch.edits.filter(e=>e&&e.old!=null&&e.new!=null).map(e=>'<b class="num">'+esc(String(e.new))+"</b> ← "+esc(String(e.old))+(e.t?" · "+esc(e.t):"")).join("<br>")+"</div>";
     if(im.state==="unloaded")
       body+='<div class="hint" style="margin-top:9px">التغيير ده قبل الفترة المحمّلة — وسّع الفترة من الشريط فوق عشان أقيس أثره.</div>';
     else if(im.verdict&&im.verdict!=="early"&&im.verdict!=="insufficient"){
@@ -3269,7 +3271,7 @@ function renderChanges(){
       "</b> تغيير تاني في نفس النطاق خلال نافذة القياس — النتيجة مش منسوبة للتغيير ده لوحده.</div>";
     return '<div class="act"><div class="act-bar" style="background:'+V.color+'"></div><div class="act-in">'+
       '<div class="act-top"><span class="act-pri" style="color:'+V.color+'">'+esc(V.label)+"</span>"+
-      '<span class="act-t">'+esc(chTypeName(ch.type))+(ch.field?" — "+esc(ch.field):"")+"</span>"+(ch.auto?'<span class="ch-auto">⚙ '+esc(L("تلقائي · Meta","Auto · Meta"))+"</span>":"")+
+      '<span class="act-t">'+esc(chTypeName(ch.type))+(ch.field?" — "+esc(ch.field):"")+"</span>"+(ch.auto?'<span class="ch-auto">⚙ '+esc(org(ch)==="gad"?L("من جادليتكس","From GADLYTICS"):L("من ","From ")+(((platById(ch.platformId)||{}).name)||ch.platformId||"Meta"))+"</span>":"")+
       '<span class="act-w">'+esc(scopeLabel(ch))+"</span>"+
       '<span class="act-w" style="margin-inline-start:auto">'+esc(fdateFull(ch.date))+
         (ch.by?" · "+esc(ch.by):"")+"</span>"+
@@ -4249,7 +4251,7 @@ function peaksFor(from,to,ov){
         const wd=Array.from({length:7},()=>[]);
         days.forEach(d=>{ wd[parseISO(d.date).getDay()].push(d.vals); });
         const list=wd.map((v,i)=>({i:i,n:v.length,vals:v.length?bucketVals(v):null}))
-                     .filter(x=>x.n>=1&&x.vals);
+                     .filter(x=>x.n>=2&&x.vals);
         out.weekday={n:days.length,list:list,
           best:list.filter(x=>x.vals.roas!=null).sort((a,b)=>b.vals.roas-a.vals.roas)[0],
           busiest:list.slice().sort((a,b)=>(b.vals.revenue||0)-(a.vals.revenue||0))[0]};
@@ -4350,6 +4352,57 @@ function dayAnalysisCard(){
 }
 CHG.insDay=v=>{ S.insDay=v||null; refresh(); };
 CHG.insHourM=v=>{ S.cfg.settings.insHourM=v; saveCfg(); render(); };
+/* Dec 12 2026 — «خطة الساعات» (موسم بس): آخر 30 يوم من اللقطات → ساعات الذروة (زوّد) والساعات النايمة (قلّل) بأرقام */
+function hourPlanHtml(ov){
+  const C=CURR[S.cfg.settings.currency]||"", hl=h=>fhour(h);
+  if(!srAgg()) return '<div class="pk-h"><div class="card-t" style="font-size:13px">'+esc(L("⏱ خطة الساعات","⏱ Hour plan"))+'</div><div class="hint" style="margin-top:6px">'+
+    esc(L("بتتفعّل مع «وضع الموسم»: لما اللقطات تبقى كل ربع ساعة طول اليوم، هتطلعلك هنا ساعات الذروة اللي تزوّد فيها والساعات النايمة اللي تقلّل فيها، على آخر 30 يوم.",
+      "Turns on with season mode: with a snapshot every 15 minutes it shows the peak hours to scale and the dead hours to cut, over the last 30 days."))+"</div></div>";
+  const to=addDays(todayISO(),-1), from=addDays(to,-29);
+  const hb=hourBuckets(from,to,ov), ok=hb.filter(x=>x.days>0&&x.vals);
+  const nd=Math.max(0,...ok.map(x=>x.days));
+  const TS=sum(ok.map(x=>x.vals.spend||0)), TR=sum(ok.map(x=>x.vals.revenue||0)), TO=sum(ok.map(x=>x.vals.orders||0));
+  const head='<div class="pk-h"><div class="card-t" style="font-size:13px">'+esc(L("⏱ خطة الساعات — آخر 30 يوم","⏱ Hour plan — last 30 days"))+"</div>";
+  if(nd<5||!(TS>0)) return head+'<div class="hint" style="margin-top:6px">'+esc(L("لسه بتتجمع: محتاج 5 أيام لقطات على الأقل (موجود "+nd+").","Still collecting: needs at least 5 days of snapshots (have "+nd+")."))+"</div></div>";
+  const avg=TR/TS, cpaAvg=TO>0?TS/TO:null;
+  const cls=x=>{ if(!x||!x.vals) return "na"; const sp=x.vals.spend||0, r=x.vals.revenue||0;
+    if(sp<TS*0.015||x.days<3) return "low"; const ro=r/sp;
+    return ro>=avg*1.2?"peak":ro<=avg*0.7?"dead":"mid"; };
+  const H=Array.from({length:24},(_,h)=>{ const x=ok.find(y=>y.h===h); return {h:h,x:x,c:cls(x)}; });
+  const COL={peak:"var(--green,#3ECF8E)",dead:"var(--red,#F2647A)",mid:"var(--amber)",low:"var(--line)",na:"var(--line)"};
+  /* تجميع الساعات المتتالية بنفس التصنيف */
+  const blocks=[]; H.forEach(o=>{ const b=blocks[blocks.length-1]; if(b&&b.c===o.c) b.hs.push(o); else blocks.push({c:o.c,hs:[o]}); });
+  const agg=b=>{ const sp=sum(b.hs.map(o=>o.x&&o.x.vals.spend||0)), r=sum(b.hs.map(o=>o.x&&o.x.vals.revenue||0)), od=sum(b.hs.map(o=>o.x&&o.x.vals.orders||0));
+    return {sp:sp,r:r,od:od,roas:sp>0?r/sp:null,cpa:od>0?sp/od:null,from:b.hs[0].h,to:(b.hs[b.hs.length-1].h+1)%24}; };
+  const pk=blocks.filter(b=>b.c==="peak").map(b=>Object.assign(agg(b),{b:b})).sort((a,b)=>b.r-a.r);
+  const dd=blocks.filter(b=>b.c==="dead").map(b=>Object.assign(agg(b),{b:b})).sort((a,b)=>b.sp-a.sp);
+  const mO=metricByKey("orders"), oL=mO?mLabel(mO):"orders";
+  const row=(a,tag,color)=>'<tr><td><b style="color:'+color+'">'+esc(tag)+'</b></td><td class="num">'+esc(hl(a.from)+" – "+hl(a.to))+'</td><td class="n num">'+esc(fcompact(a.sp/nd,0))+'</td><td class="n num">'+
+    esc(fcompact(a.r/nd,0))+'</td><td class="n num">'+(a.roas!=null?fnum(a.roas,2)+"×":"—")+'</td><td class="n num">'+(a.cpa!=null?esc(fcompact(a.cpa,0)):"—")+"</td></tr>";
+  let h=head+'<div class="hint" style="margin-top:4px">'+esc(L("المتوسط: ROAS ","Average: ROAS "))+fnum(avg,2)+"×"+(cpaAvg?" · "+esc(L("تكلفة ","cost per "))+esc(oL)+" "+fcompact(cpaAvg,0)+" "+esc(C):"")+
+    " · "+nd+esc(L(" يوم لقطات"," days of snapshots"))+"</div>";
+  /* شريط الـ 24 ساعة */
+  h+='<div style="display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:10px;direction:ltr">'+H.map(o=>{
+    const ro=o.x&&o.x.vals.spend>0?(o.x.vals.revenue||0)/o.x.vals.spend:null;
+    return '<div title="'+esc(hl(o.h)+(ro!=null?" · ROAS "+fnum(ro,2)+"×":""))+'" style="height:26px;border-radius:4px;background:'+COL[o.c]+';opacity:'+(o.c==="low"||o.c==="na"?0.35:0.9)+'"></div>'; }).join("")+
+    '</div><div style="display:grid;grid-template-columns:repeat(24,1fr);gap:2px;direction:ltr;font-size:max(var(--fs-min,11.5px),10px);color:var(--ink-3);text-align:center">'+
+    H.map(o=>"<span>"+(o.h%3===0?o.h:"")+"</span>").join("")+"</div>"+
+    '<div class="hint" style="margin-top:4px">🟢 '+esc(L("ذروة: زوّد","Peak: scale"))+" · 🟠 "+esc(L("عادي","Normal"))+" · 🔴 "+esc(L("نايم: قلّل","Dead: cut"))+" · ⬜ "+esc(L("صرف قليل","Low spend"))+"</div>";
+  if(pk.length||dd.length){
+    h+='<div class="tw" style="margin-top:10px"><table><thead><tr><th></th><th>'+esc(L("الوقت","Time"))+'</th><th class="n">'+esc(L("صرف/يوم","Spend/day"))+'</th><th class="n">'+
+      esc(L("إيراد/يوم","Revenue/day"))+'</th><th class="n">ROAS</th><th class="n">'+esc(L("تكلفة ","Cost per "))+esc(oL)+"</th></tr></thead><tbody>"+
+      pk.map(a=>row(a,L("ذروة","Peak"),COL.peak)).join("")+dd.map(a=>row(a,L("نايم","Dead"),COL.dead)).join("")+"</tbody></table></div>";
+    /* الاقتراح بالأرقام: نص صرف الساعات النايمة يتنقل لساعات الذروة */
+    const deadDay=sum(dd.map(a=>a.sp))/nd, mv=Math.round(deadDay*0.5/10)*10, best=pk[0];
+    const tips=[];
+    if(best) tips.push(L("زوّد في الذروة ","Scale in the peak ")+hl(best.from)+"–"+hl(best.to)+L(": ارفع الميزانية قبلها بساعة وارجّعها بعدها — كل ريال هناك بيرجع ",": raise budgets an hour before, bring them back after — each riyal there returns ")+fnum(best.roas,2)+"×.");
+    if(dd.length&&mv>0) tips.push(L("قلّل في الساعات النايمة ","Cut in the dead hours ")+dd.map(a=>hl(a.from)+"–"+hl(a.to)).join(L(" و"," and "))+L(": بتصرف فيها ",": they spend ")+fcompact(deadDay,0)+" "+C+L(" في اليوم بـ ROAS "," a day at ROAS ")+fnum(sum(dd.map(a=>a.r))/Math.max(1,sum(dd.map(a=>a.sp))),2)+"× ← "+
+      L("انقل ","move ")+fcompact(mv,0)+" "+C+L(" منها للذروة، أو اقفلها بالجدولة (Day Parting) في سناب وتيك توك."," of it to the peak, or switch them off with day-parting on Snap and TikTok."));
+    if(tips.length) h+='<div class="act-rec" style="--x:1;margin-top:10px">'+tips.map(esc).join("<br>")+"</div>";
+  } else h+='<div class="hint" style="margin-top:8px">'+esc(L("الساعات قريبة من بعض — مفيش ذروة أو وقت نايم واضح لسه.","Hours are close — no clear peak or dead time yet."))+"</div>";
+  if(nd<14) h+='<div class="hint" style="margin-top:6px;color:var(--amber)">⚠ '+esc(L("ثقة متوسطة: أقل من 14 يوم لقطات.","Medium confidence: under 14 days of snapshots."))+"</div>";
+  return h+"</div>";
+}
 function secPeaks(sec,ctx){
   const ov=secScope(sec), p=peaksFor(ctx.from,ctx.to,ov);
   const C=CURR[S.cfg.settings.currency]||"", mR=metricByKey("roas"), mV=metricByKey("revenue");
@@ -4402,6 +4455,7 @@ function secPeaks(sec,ctx){
       '<div class="hint" style="margin-top:8px">'+esc(L("محسوبة من الفرق بين كل لقطتين، ولو بينهم كذا ساعة بتتوزع عليهم بالتساوي. عشان تبقى دقيقة سجّل لقطة كل ساعة.",
         "Computed from the difference between consecutive snapshots; a gap spanning several hours is spread evenly across them. Log a snapshot every hour for precision."))+"</div></div>";
   }
+  hours+=hourPlanHtml(ov);
   const many=!S.ws&&S.cfg.clients.length>1, fc=(sec.filter&&sec.filter.clients)||[];
   const ctl='<select class="sel" style="padding:4px 8px;font-size:max(var(--fs-min,11.5px),11.5px)" data-c="pkBy" data-id="'+esc(sec.id)+'">'+
       rawMetrics().filter(m=>["spend","impressions","clicks"].indexOf(m.key)<0).map(m=>'<option value="'+m.key+'"'+(by.key===m.key?" selected":"")+">"+
