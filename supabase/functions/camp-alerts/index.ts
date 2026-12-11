@@ -5,7 +5,9 @@
 // (cumulative spend per campaign at every ad-account pull + Khzama cumulative revenue at every Khzama pull) → evaluate the rules →
 // push through the `push` function (applies each device's settings: rule off, delivery hours, quiet hours, silent) → every alert is
 // logged in public.alerts_sent («سجل التنبيهات»). Server-to-server calls use the service-role key, which never leaves Supabase.
-// Rules (keys = prefs.rules on each device): roas · spike · norev · media · meta (meta is off unless switched on in config/alerts).
+// Rules (keys = prefs.rules on each device): roas · spike · norev · media · meta · bigdon · autopilot (meta is off unless switched on in config/alerts).
+// Dec 12 2026: bigdon = a 3000+ SAR donation (trigger kz_big_donation → public.big_donations); norev/roas bodies carry a 🔎 cause line
+// (all platforms stopped together = site/payment problem, vs one campaign only · last edit on that campaign within 3 h).
 // Thresholds: each device's own numbers from the notifications screen (push_subs.prefs spikePct/spikeMin/norevWin/norevMin) win;
 // ROAS uses the client's roasAlarm (config/app); everything else: docs 'config/alerts' {defaults:{rule:{…}}, clients:{id:{rule:{…}}}} over DEF.
 // Revenue = Khzama only (khzama_link_daily); platform purchases are never used. Rules that need revenue only run when Khzama is fresh.
@@ -73,10 +75,13 @@ Deno.serve(async (req: Request) => {
     await sb.from("sys_kv").upsert({ k: "alerts_last", v: String(now), updated_at: new Date().toISOString() }, { onConflict: "k" });
   }
 
-  const [{ data: app }, { data: ac }] = await Promise.all([
+  const [{ data: app }, { data: ac }, { data: sea }] = await Promise.all([
     sb.from("docs").select("data").eq("path", "config/app").maybeSingle(),
     sb.from("docs").select("data").eq("path", "config/alerts").maybeSingle(),
+    sb.from("docs").select("data").eq("path", "config/season").maybeSingle(),
   ]);
+  // «وضع الموسم» — same rule as season-tick: active = !off && (on || today >= auto_start)
+  const ss: any = sea?.data || {}, seasonOn = !ss.off && (!!ss.on || D >= (/^\d{4}-\d{2}-\d{2}$/.test(String(ss.auto_start || "")) ? String(ss.auto_start) : "2027-01-09"));
   const clients: any[] = (app?.data?.clients || []).filter((c: any) => c && c.id);
   const G = cfgFor(ac?.data, null);
 
@@ -159,6 +164,38 @@ Deno.serve(async (req: Request) => {
       const kz = await pageAll(sb.from("khzama_link_daily").select("camp_no,platform,donations,amount,pulled_at").eq("client_id", cid).eq("date", D).order("link_id"));
       for (const r of kz) { const t = ms(r.pulled_at || ""); if (t > kzAt) kzAt = t; if (!OWN_KZ.includes(String(r.platform))) continue; /* freshness from every row, totals from own links only */ kzTotal += Number(r.amount || 0); kzDon += Number(r.donations || 0); if (r.camp_no) kzCode[r.camp_no] = (kzCode[r.camp_no] || 0) + Number(r.amount || 0); }
       ev.khzamaAt = kzAt ? new Date(kzAt).toISOString() : null; ev.revenue = Math.round(kzTotal); ev.donations = kzDon;
+    }
+
+    // Dec 12 2026 — «محقق الهبوط»: سبب في سطر — آخر تعديل على الحملة خلال 3 ساعات (سجل التغييرات: من المنصة / جادليتكس)
+    const edits: any[] = [];
+    { const { data: ch } = await sb.from("docs").select("data,updated_at").eq("coll", "changes").gte("updated_at", new Date(now - 3 * 3600e3).toISOString()).limit(300);
+      for (const x of ch || []) if (x.data?.clientId === cid && x.data?.campaign) edits.push(x.data); }
+    const fldAr = (t: string) => t === "bid" ? "التارجت" : t === "pause" ? "إيقاف" : t === "resume" ? "تشغيل" : "الميزانية";
+    const editLine = (cd: string) => { const e = edits.filter((x) => x.campaign === cd).sort((a, b) => (b.ts || 0) - (a.ts || 0))[0]; if (!e) return "";
+      const eds = e.edits || [], ed = eds[eds.length - 1] || {}, src = e.src === "campperf" ? "من جادليتكس" : "من المنصة";
+      return `🔎 اتعدّلت ${ed.t || ""}: ${fldAr(e.type)}${ed.old != null && ed.new != null ? " " + ed.old + " ← " + ed.new : ""} (${src}) — ممكن يكون ده السبب`; };
+    // ── متبرع كبير (3000+): من trigger kz_big_donation على khzama_link_daily
+    if (want("bigdon") && hasKz) {
+      const { data: bd } = await sb.from("big_donations").select("*").eq("client_id", cid).is("sent_at", null).gte("at", new Date(now - 12 * 3600e3).toISOString()).order("at").limit(20);
+      for (const d of bd || []) {
+        const cd = d.camp_no || "", sp = Object.values(cur).filter((o: any) => o.code === cd).reduce((t: number, o: any) => t + o.spend, 0), rv = kzCode[cd] || 0, big = Number(d.est || d.amount);
+        const roasLine = cd && sp > 0 ? `\nROAS ${cd} النهارده ${(rv / sp).toFixed(2)}x — من غيره ${(Math.max(0, rv - big) / sp).toFixed(2)}x (ما تبنيش قرار على متبرع مش هيتكرر)` : "";
+        add({ rule: "bigdon", client: cid, campaign: cd || null, platform: d.platform, obj: cid + "|bd" + d.id, level: Math.round(big), better: "none",
+          title: `💎 متبرع كبير ${fmt(big)} ر.س · ` + (cd ? head(cd, d.platform) : cname),
+          body: (cd ? pre(cd) : "") + (d.n > 1 ? `${d.n} تبرعات بـ ${fmt(Number(d.amount))} ر.س في لحظة واحدة (فيهم واحد كبير تقريبًا ${fmt(big)})` : `تبرع واحد بـ ${fmt(big)} ر.س`) +
+            (d.custom ? ` · ${d.custom}` : "") + (d.creative_id ? ` · فيديو ${String(d.creative_id).slice(-3)}` : "") + roasLine, url, _bd: d.id });
+      }
+    }
+
+    // ── الطيار الآلي (Dec 12 2026, في الموسم بس): autopilot_scan يكتب اقتراحات ميزانية → نوتيفيكيشن يفتح شيت [موافق][لأ][رقم تاني].
+    //    مفيش تطبيق من هنا: التطبيق من الصفحة بعد الموافقة (campchg + camp-apply).
+    if (want("autopilot") && seasonOn && hasKz) {
+      if (!dry) { const { error: se } = await sb.rpc("autopilot_scan", { p_client: cid }); if (se) note("autopilot: " + se.message); }
+      const { data: ap } = await sb.from("autopilot_props").select("*").eq("client_id", cid).eq("status", "pending").is("sent_at", null).order("created_at").limit(10);
+      for (const p of ap || []) add({ rule: "autopilot", client: cid, campaign: p.camp_no, platform: p.platform, obj: cid + "|ap" + p.id, level: Number(p.new), better: "none",
+        title: "🤖 الطيار الآلي · " + head(p.camp_no || "", p.platform),
+        body: (p.camp_no ? pre(p.camp_no) : "") + `${p.kind === "over" ? "نزّل" : "زوّد"} الميزانية ${fmt(Number(p.old))} ← ${fmt(Number(p.new))}\n${p.why}\nافتح ووافق أو ارفض`,
+        url: SITE + "?p=campperf&ws=" + cid + "&ap=" + p.id, _ap: p.id });
     }
 
     // snapshots: write this run's, then read the history the windows need
@@ -245,6 +282,7 @@ Deno.serve(async (req: Request) => {
             let r0At = dayStart; for (const r of hR) if (r.key === "_total" && ms(r.at) <= kzAt - W) r0At = Math.max(r0At, ms(r.at));
             const r0: Record<string, number> = { _total: 0 }; for (const r of hR) if (ms(r.at) === r0At) r0[r.key] = Number(r.rev || 0);
             const dRev = kzTotal - (r0._total || 0), dS = sp1.total - sp0.total;
+            const lastRevAt = () => { let t = dayStart, prev = -1; for (const r of hR) if (r.key === "_total") { const v = Number(r.rev || 0); if (v > prev) { if (prev >= 0) t = ms(r.at); prev = v; } } return t; };
             const camps = Object.keys(sp1.byCode).map((cd) => ({ cd, dS: sp1.byCode[cd] - (sp0.byCode[cd] || 0), dR: (kzCode[cd] || 0) - (r0[cd] || 0) }))
               .filter((x) => x.dS >= (Number(CP.norev.campMinSar) || 200) && x.dR <= 0).sort((a, b) => b.dS - a.dS);
             ev["norev" + lbl] = `window ${hhmm(kzAt - W)}–${hhmm(kzAt)}: spend ${fmt(dS)} · new revenue ${fmt(dRev)} (since ${hhmm(r0At)})`;
@@ -252,10 +290,12 @@ Deno.serve(async (req: Request) => {
             if (dS >= (Number(CP.norev.minSar) || 200) && dRev <= 0)
               addP({ rule: "norev", client: cid, obj: cid + "|total", level: Math.round(dS), better: "low", cooldownMin: CP.norev.cooldownMin,
                 title: "صرف من غير تبرعات · " + cname,
-                body: `صرف ${fmt(dS)} ر.س في آخر ${wm} دقيقة (لحد ${hhmm(kzAt)}) ومفيش ولا تبرع جديد في خزامى` + (CP.norev.campaigns && camps.length ? "\n" + camps.slice(0, 3).map((x) => `${x.cd} (${plOf(x.cd)}): ${fmt(x.dS)} ر.س`).join(" · ") : ""), url });
+                body: `صرف ${fmt(dS)} ر.س في آخر ${wm} دقيقة (لحد ${hhmm(kzAt)}) ومفيش ولا تبرع جديد في خزامى` + (CP.norev.campaigns && camps.length ? "\n" + camps.slice(0, 3).map((x) => `${x.cd} (${plOf(x.cd)}): ${fmt(x.dS)} ر.س`).join(" · ") : "") +
+                  `\n🔎 التبرعات وقفت على كل المنصات مع بعض — غالبًا المشكلة في الموقع أو صفحة الدفع، مش في الإعلانات. آخر تبرع اتسجل ${hhmm(lastRevAt())}` + (camps.map((x) => editLine(x.cd)).filter(Boolean)[0] ? "\n" + camps.map((x) => editLine(x.cd)).filter(Boolean)[0] : ""), url });
             else if (CP.norev.campaigns) for (const x of camps.slice(0, 3))
               addP({ rule: "norev", client: cid, campaign: x.cd, obj: cid + "|" + x.cd, level: Math.round(x.dS), better: "low", cooldownMin: CP.norev.cooldownMin,
-                title: "صرف من غير تبرعات · " + head(x.cd), body: pre(x.cd) + `الحملة صرفت ${fmt(x.dS)} ر.س في آخر ${wm} دقيقة (لحد ${hhmm(kzAt)}) ومفيش تبرع جديد ليها في خزامى`, url });
+                title: "صرف من غير تبرعات · " + head(x.cd), body: pre(x.cd) + `الحملة صرفت ${fmt(x.dS)} ر.س في آخر ${wm} دقيقة (لحد ${hhmm(kzAt)}) ومفيش تبرع جديد ليها في خزامى` +
+                (dRev > 0 ? `\n🔎 باقي الحملات جابت ${fmt(dRev)} ر.س في نفس الوقت — الموقع شغال، المشكلة في الحملة دي (الفيديو أو الجمهور أو اللينك)` : "") + (editLine(x.cd) ? "\n" + editLine(x.cd) : ""), url });
           }
         }
       }
@@ -280,7 +320,7 @@ Deno.serve(async (req: Request) => {
             if (s < thr) continue; n++;
             const r = kzCode[cd] || 0, ro = r / s;
             if (ro < alarm) add({ rule: "roas", client: cid, campaign: cd, obj: cid + "|" + cd, level: Math.round(ro * 100) / 100, better: "high",
-              title: "إنذار ROAS · " + head(cd), body: pre(cd) + `ROAS ${ro.toFixed(2)}x (الإنذار تحت ${alarm}) — صرف ${fmt(s)} وإيراد ${fmt(r)} ر.س لحد ${asOf}`, url });
+              title: "إنذار ROAS · " + head(cd), body: pre(cd) + `ROAS ${ro.toFixed(2)}x (الإنذار تحت ${alarm}) — صرف ${fmt(s)} وإيراد ${fmt(r)} ر.س لحد ${asOf}` + (editLine(cd) ? "\n" + editLine(cd) : ""), url });
           }
           if (C.roas.total && sp.total >= minSpend) {
             const ro = kzTotal / sp.total;
@@ -351,6 +391,8 @@ Deno.serve(async (req: Request) => {
     const r = await callFn("push", { action: "send", to: a.to || "all", kind: a.rule, rule: a.rule, client: a.client || null, campaign: a.campaign || null, platform: a.platform || null,
       obj: a.obj, level: a.level, title: a.title, body: a.body, url: a.url, tag: (a.rule + "-" + (a.campaign || a.obj)).slice(0, 32) });
     out.sent.push({ rule: a.rule, obj: a.obj, ok: !!r?.ok, held: r?.held || 0 });
+    if (a._ap && r && (r.ok || r.held)) await sb.from("autopilot_props").update({ sent_at: new Date().toISOString() }).eq("id", a._ap);
+    if (a._bd && r && (r.ok || r.held)) await sb.from("big_donations").update({ sent_at: new Date().toISOString() }).eq("id", a._bd);
     if (a._wm && r && (r.ok || r.held)) await sb.from("sys_kv").upsert({ k: "media_wm", v: a._wm, updated_at: new Date().toISOString() }, { onConflict: "k" });
   }
 
