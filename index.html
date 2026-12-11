@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261211211741">
+<meta name="gad-build" content="20261211234834">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261211211741", last=0;
+(function(){ var B="20261211234834", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -225,7 +225,7 @@ a{color:var(--cyan)}
 .cp{max-width:1440px;font-size:16px}.cp .cp-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}.cp .hint{font-size:14px}
 .cp-rf{display:flex;flex-direction:column;align-items:flex-end;gap:4px}.cp-bar{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin:0 0 10px}.cp-bar .flab{font-size:14.5px}.cp-bar .sel,.cp-bar .chip{font-size:15px;min-height:36px}.cp-rf .btn{font-size:15px;padding:9px 18px}
 .cp-note{margin:0 0 10px;color:var(--amber)}
-.cp-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:8px 0 6px}.cp-tiles.cp-t8{grid-template-columns:repeat(4,minmax(0,1fr))}.cp-tiles.cp-t10{grid-template-columns:repeat(5,minmax(0,1fr))}.cp-tiles.cp-t12{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:1100px){.cp-tiles.cp-t12{grid-template-columns:repeat(4,minmax(0,1fr))}}.cpx{margin:8px 0 10px}.cpx-h{font-size:12.5px;color:var(--ink-3);margin:8px 0 6px;letter-spacing:normal}.cpx-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cpx-c{background:var(--ground-1);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}.cpx-c small{display:block;color:var(--ink-3);font-size:max(var(--fs-min,11.5px),11.5px);letter-spacing:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpx-c b{font-size:15px;font-variant-numeric:tabular-nums}.cpx-c b small{display:inline;font-size:11px;color:var(--ink-3)}@media (max-width:760px){.cpx-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:900px){.cp-tiles.cp-t10{grid-template-columns:repeat(2,minmax(0,1fr))}}.cp-src{display:block;margin-top:4px;color:var(--ink-3);font-size:max(var(--fs-min,11.5px),11.5px);letter-spacing:normal}.cp-tile{background:var(--ground-1);border:1px solid var(--line);border-radius:var(--r-s);padding:16px 18px}
+.cp-tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:8px 0 6px}.cp-tiles.cp-t8{grid-template-columns:repeat(4,minmax(0,1fr))}.cp-tiles.cp-t10{grid-template-columns:repeat(5,minmax(0,1fr))}.cp-tiles.cp-t12{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:1100px){.cp-tiles.cp-t12{grid-template-columns:repeat(4,minmax(0,1fr))}}.cpx{margin:8px 0 10px}.apl-bar{margin:6px 0 12px;border:1px solid var(--c-rev,#A3A0FF);border-radius:14px;padding:6px 12px 10px;background:var(--ground-1)}.apl-it{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-top:1px solid var(--line)}.apl-it:first-of-type{border-top:0}.apl-it.on{background:rgba(163,160,255,.08);margin:0 -12px;padding:10px 12px}.apl-t{min-width:0;line-height:1.5}.apl-t small{display:block;color:var(--ink-3);letter-spacing:normal}.apl-n{margin-top:2px}.apl-b{display:flex;gap:6px;flex-shrink:0}@media (max-width:760px){.apl-it{flex-direction:column;align-items:stretch}.apl-b .btn{flex:1}}.pr-g{grid-template-columns:repeat(6,minmax(0,1fr))}@media (max-width:1100px){.pr-g{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:560px){.pr-g{grid-template-columns:repeat(2,minmax(0,1fr))}}.pr-nx{border-color:var(--c-rev,#A3A0FF)}.pr-t td.pr-on{color:var(--c-rev,#A3A0FF);font-weight:700}.pr-sub{display:block;color:var(--ink-3);font-size:max(var(--fs-min,11.5px),11.5px);letter-spacing:normal;white-space:nowrap}.pr-t td,.pr-t th{white-space:nowrap}.w7-g{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:18px}@media (max-width:1100px){.w7-g{grid-template-columns:minmax(0,1fr)}}.cpx-h{font-size:12.5px;color:var(--ink-3);margin:8px 0 6px;letter-spacing:normal}.cpx-g{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.cpx-c{background:var(--ground-1);border:1px solid var(--line);border-radius:10px;padding:8px 10px;min-width:0}.cpx-c small{display:block;color:var(--ink-3);font-size:max(var(--fs-min,11.5px),11.5px);letter-spacing:normal;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cpx-c b{font-size:15px;font-variant-numeric:tabular-nums}.cpx-c b small{display:inline;font-size:11px;color:var(--ink-3)}@media (max-width:760px){.cpx-g{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:900px){.cp-tiles.cp-t10{grid-template-columns:repeat(2,minmax(0,1fr))}}.cp-src{display:block;margin-top:4px;color:var(--ink-3);font-size:max(var(--fs-min,11.5px),11.5px);letter-spacing:normal}.cp-tile{background:var(--ground-1);border:1px solid var(--line);border-radius:var(--r-s);padding:16px 18px}
 .cp-tile small{display:block;color:var(--ink-3);font-size:15px;margin-bottom:4px}.cp-tile b{font-family:var(--f-num);font-size:32px;line-height:1.2}.cp-tile b small{display:inline;font-size:14px;font-weight:400}.cp-tile .cp-ar{font-size:13.5px}
 .cp-ph{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;margin:26px 0 8px}.cp-ph .hint{font-size:14px;font-weight:400}
 /* Nov 30 2026 — تاج المشروع + تجميع الحملات حسب المشروع */
@@ -1983,7 +1983,7 @@ function defaultConfig(){
 
 /* ── الوضع البسيط: نفس السيستم بشاشات وأقسام أقل — التبديل بيرجّع كل حاجة زي ما هي ── */
 const SIMPLE = () => ((S.cfg.settings&&S.cfg.settings.mode)||"simple")!=="pro";
-const SIMPLE_VIEWS={launch:1,cppanel:1,push:1,campperf:1,snapboard:1,explorer:1,analyze:1,overview:1,live:1,entry:1,tasks:1,admin:1,me:1,chat:1,team:1,pending:1,plans:1,creatives:1,library:1,approvals:1,perf:1,reports:1,portal:1};
+const SIMPLE_VIEWS={prayer:1,launch:1,cppanel:1,push:1,campperf:1,snapboard:1,explorer:1,analyze:1,overview:1,live:1,entry:1,tasks:1,admin:1,me:1,chat:1,team:1,pending:1,plans:1,creatives:1,library:1,approvals:1,perf:1,reports:1,portal:1};
 const SIMPLE_SEC_ID={s_kpi:1,s_health:1,s_trend:1,s_bspend:1,s_broas:1,s_sheet:1,s_lkpi:1,s_lcurve:1,s_lcmp:1};
 const SIMPLE_SEC_TYPE={brief:1,eod:1};
 let _defIds=null;   // أقسام السيستم الافتراضية — أي قسم تاني إنت اللي ضايفه فبيفضل ظاهر
@@ -3454,6 +3454,7 @@ function modal(title,body,foot){ window.__shAt=Date.now();
     "</div></div>"; }
 function closeModal(){ $("#modalHost").innerHTML=""; }
 const ICON={
+  prayer:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
   bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.9 1.9 0 0 0 3.4 0"/>',
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   brief_c:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
@@ -3519,7 +3520,7 @@ const CMPS=[["prev","الفترة السابقة","Previous period"],["prevmonth
 function renderFBar(){
   const host=$("#fbar");
   if(isWelcome()){ host.innerHTML=""; return; }
-  if(["launch","cppanel","push","campperf","entry","admin","actions","roster","creatives","changes","experiments","brief","me","chat","team","pending","tasks","plans","approvals","perf","reports","portal","library","site"].indexOf(S.view)>=0||isPending()||isClient()){ host.innerHTML=""; return; }
+  if(["launch","cppanel","push","campperf","entry","admin","actions","roster","creatives","changes","experiments","brief","me","chat","team","pending","tasks","plans","approvals","perf","reports","portal","library","site","prayer"].indexOf(S.view)>=0||isPending()||isClient()){ host.innerHTML=""; return; }
   if(S.view==="live"){
     host.innerHTML='<div class="fbar"><div class="fgrp"><span class="flab">'+esc(L("اليوم","Day"))+'</span>'+
       '<input class="inp" type="date" data-c="liveDate" value="'+S.liveDate+'" max="'+todayISO()+'"></div>'+
@@ -3607,6 +3608,10 @@ const SEC_TYPES=[
   ["hourmap","الأداء: يوم × ساعة","خريطة حرارة بالساعة مع أفضل وأسوأ وقت","Day × hour"],
   ["changelog","سجل التغييرات","آخر تغييراتك وأثر كل واحد","Change log"],
   ["peaks","أفضل الأوقات والمنصات","أقوى منصة ويوم وساعة وفترة، بالأرقام","Best times"],
+  ["prayer","مواقيت الصلاة","مواقيت النهارده لـ الرياض وجدة والدمام والمدينة ومكة وأبها + نصيب كل مدينة","Prayer & iftar times"],
+  ["hijri","نفس اليوم الهجري السنة اللي فاتت","المقارنة بالهجري + الموسم فوق بعض + توقّع","Same Hijri day last year"],
+  ["watch7","آخر 7 أيام: هبوط ومتبرعين كبار","كل هبوط وسببه + كل تبرع 3000+","Drops & big donors (7 days)"],
+  ["capacity","سقف الحملات","العائد من آخر زيادة لكل حملة وتنقل الفلوس فين","Campaign ceilings"],
   ["roundentry","إدخال جولة لحظية","كل المنصات في ضربة واحدة بنفس التوقيت — للتقارير كل نص ساعة أو ساعة","Quick round entry"],
   ["daysheet","جدول اليوم","صف لكل وقت وعمود لكل منصة — زي شيت المتابعة، والمبيعات على مستوى الحساب","Day sheet"],
   ["brief","الملخص اليومي","حالة النهاردة في دقيقة: الأرقام، أكبر مكسب ومشكلة، اللي محتاج تدخلك","Daily brief"],
@@ -3700,6 +3705,9 @@ function newIntelSections(){
     {id:"s_pace",  screen:"overview", type:"pacing", title:esc(L("الميزانية","Budget"))+" والتوقع", size:"third"},
     {id:"s_wc",    screen:"overview", type:"whatchanged", title:L("إيه اللي اتغير؟","What changed?"), size:"full"},
     {id:"s_fun",   screen:"overview", type:"funnel", title:"القمع والتشخيص", size:"third"},
+    {id:"s_hj",    screen:"overview", type:"hijri", title:L("نفس اليوم الهجري السنة اللي فاتت","Same Hijri day last year"), size:"full"},
+    {id:"s_w7",    screen:"overview", type:"watch7", title:L("آخر 7 أيام — الهبوط وسببه والمتبرعين الكبار","Last 7 days — drops, causes and big donors"), size:"full"},
+    {id:"s_cap",   screen:"overview", type:"capacity", title:L("سقف الحملات — العائد من آخر زيادة","Campaign ceilings — return on the last riyal"), size:"full"},
     {id:"s_peaks", screen:"overview", type:"peaks", title:L("أفضل الأوقات والمنصات","Best times and platforms"), size:"full"},
     {id:"s_hmap",  screen:"overview", type:"hourmap", title:L("الأداء: يوم × ساعة","Performance: day × hour"),
      metrics:["revenue"], size:"full"},
@@ -3774,7 +3782,7 @@ function secScopeLabel(sec){
 
 const SEC_FN={action:secAction,health:secHealth,whatchanged:secWhatChanged,funnel:secFunnel,
   decisions:secDecisions,pacing:secPacing,dailyreport:secDailyReport,livereport:secLiveReport,
-  tracking:secTracking,hourmap:secHourMap,changelog:secChangeLog,peaks:secPeaks,
+  tracking:secTracking,hourmap:secHourMap,changelog:secChangeLog,peaks:secPeaks,capacity:secCapacity,watch7:secWatch7,hijri:secHijri,prayer:secPrayer,
   roundentry:secRoundEntry,brief:secBrief,eod:secEod,daysheet:secDaySheet,
   liveruler:secLiveRuler,livecompare:secLiveCompare,livekpi:secLiveKpi,livecurve:secLiveCurve,livesnaps:secLiveSnaps,liveproj:secLiveProj,livehours:secLiveHours,reportentry:secReportEntry,sheet:secSheet,aiblock:secAiBlock,tasks:secTasks,dailytotals:secDailyTotals};
 function renderSection(sec,ctx){
@@ -6778,7 +6786,13 @@ function normalizeCfg(c){
       o.sections.splice(at<0?o.sections.length:at+1,0,...nw);
     }
   }
-  o.sectionsV=10;
+  if(o.sectionsV<11){   // Dec 12 2026: سقف الحملات قبل «أفضل الأوقات»
+    for(const ty of ["hijri","watch7"]) if(!o.sections.some(x=>x.screen==="overview"&&x.type===ty)){ const nw=newIntelSections().find(x=>x.type===ty);
+      const at=o.sections.findIndex(x=>x.screen==="overview"&&x.type==="peaks"); o.sections.splice(at<0?o.sections.length:at,0,nw); }
+    if(!o.sections.some(x=>x.screen==="overview"&&x.type==="capacity")){ const nw=newIntelSections().find(x=>x.type==="capacity");
+      const at=o.sections.findIndex(x=>x.screen==="overview"&&x.type==="peaks"); o.sections.splice(at<0?o.sections.length:at,0,nw); }
+  }
+  o.sectionsV=11;
   o.intel=Object.assign({},c.intel||{});
   const ms=Array.isArray(c.metrics)&&c.metrics.length?c.metrics.slice():[];
   DEF_METRICS.forEach(d=>{ if(!ms.find(m=>m.key===d.key)) ms.push(Object.assign({},d)); });
@@ -13520,6 +13534,7 @@ function renderViewRaw(){
       case "roster":   return renderRoster();
       case "tasks":    return renderTasks();
       case "changes":  return renderChangeLog();
+      case "prayer":   return renderPrayerPage();
       case "experiments": return renderExperiments();
       case "compare":  return renderCompare();
       case "analyze":  return renderAnalyze();
@@ -13580,6 +13595,7 @@ function headerFor(){
       L("كل اللي عليك: مهامك ومواعيدها وحالتها","Everything on your plate: tasks, deadlines and status")],
     roster:[L("إدارة الحملات","Campaign roster"),
       L("مين هيكمل بكرة ومين هيتقفل","What continues tomorrow and what closes")],
+    prayer:[L("مواقيت الصلاة","Prayer times"),L("مواقيت النهارده للرياض وجدة والدمام والمدينة ومكة وأبها","Today's times for 6 main cities")],
     changes:[L("سجل التغييرات","Change log"),
       L("كل تدخل عملته، وإيه اللي حصل بعده","Every change you made, and what happened after")],
     experiments:[L("التجارب","Experiments"),
@@ -13611,7 +13627,7 @@ function headerFor(){
     (sectionScreen()&&!isMember()? (S.edit
         ? '<button class="btn btn-p" data-a="editOff">'+esc(L("خلصت التعديل","Done editing"))+"</button>"
         : '<button class="btn" data-a="editOn">'+esc(L("✎ عدّل الصفحة","✎ Edit page"))+"</button>") : "")+
-    (isClient()||["launch","entry","admin","chat","team","plans","approvals","perf","reports","portal","creatives","library","tasks"].indexOf(S.view)>=0 ? ""
+    (isClient()||["launch","entry","admin","chat","team","plans","approvals","perf","reports","portal","creatives","library","tasks","prayer"].indexOf(S.view)>=0 ? ""
       : syncBtn()+' <button class="btn" data-a="snapNew">'+esc(L("+ لقطة يدوي","+ Manual snapshot"))+"</button>"+
         (S.view==="live"||S.view==="overview"?' <button class="btn" data-a="repNew">'+esc(L("+ تقرير اليوم","+ Daily report"))+"</button>":"")+
         (SIMPLE()?"":' <button class="btn" data-a="go" data-v="entry">'+esc(L("إدخال البيانات","Data entry"))+"</button>"))+"</div></div>"+(S.view==="admin"?"":syncPanel())+fbarSlot();
@@ -13639,7 +13655,7 @@ function navHTML(){
   const G=[
     [L("الإدارة والتحليل","Manage & analyze"),[["overview",it("overview",L("نظرة عامة","Overview"))],["campperf",it("campperf",L("أداء الحملات","Campaign performance"),"roster")],
       ["roster",it("roster",L("إدارة الحملات","Campaign roster"))],["launch",it("launch",L("إطلاق الحملات","Launch campaigns"))],["creatives",I.media],["library",I.cr],["explorer",it("explorer",L("المحلل","Analyzer"),"insights")],["site",it("site",L("الموقع والقمع","Site & funnel"),"cart")]]],
-    [L("المتابعة","Monitor"),[["actions",it("actions",L("مركز الإجراءات","Action Center"))],["live",it("live",L("اليوم المباشر","Live Today"))],["reports",I.rep],["entry",I.entry]]],
+    [L("المتابعة","Monitor"),[["actions",it("actions",L("مركز الإجراءات","Action Center"))],["live",it("live",L("اليوم المباشر","Live Today"))],["prayer",it("prayer",L("مواقيت الصلاة","Prayer times"))],["reports",I.rep],["entry",I.entry]]],
     [L("أدوات إضافية","More tools"),[["plans",I.plans],["approvals",I.ap],["experiments",it("experiments",L("التجارب","Experiments"))],["changes",it("changes",L("سجل التغييرات","Change log"))]]]];
   const simple=SIMPLE(), member=isMember();
   const ok=v=> !(simple||member) || SIMPLE_VIEWS[v] || v==="site";
@@ -14574,6 +14590,7 @@ function cpPrevRange(a,b){ const n=Math.round((parseISO(b)-parseISO(a))/864e5)+1
   return CP.cmp==="week"? [addDays(a,-7),addDays(b,-7)] : [addDays(a,-n),addDays(a,-1)]; }
 async function cpLoad(force){ const [a,b]=cpRange(), [c,d]=cpPrevRange(a,b), cid=cpCid(), k=cid+"|"+a+"|"+b+"|"+c+"|"+d;
   if(CP.busy){ if(force) CP.again=true; return; }   // Nov 17 2026: a forced load during a running one re-runs right after it (never silently skipped)
+  capLoad(cid,!!force); satLoad(cid,!!force);
   if(!force&&CP.key===k) return; CP.busy=true; CP.err="";
   try{ const sb=SUPA_DB.client;
     if(force){ EX.cache={}; }
@@ -15567,8 +15584,196 @@ function maRow(o){ const v=o.v, ro=cpRoas(v), pv=o.pv;
   return '<div class="ma-row'+(o.k||bs?" ma-tap":"")+(bOn?" ma-bon":"")+(o.theme?" ma-pth ma-pth-"+o.theme:"")+'"'+tap+(o.q?' data-q="'+esc(String(o.q).toLowerCase())+'"':"")+'><div class="ma-r1">'+(bs?'<i class="ma-bsel'+(bOn?" on":"")+'">'+(bOn?"✓":"")+"</i>":"")+(o.dot!=null?maStateDot(o.dot):"")+(o.pl?'<i class="ma-pl" style="background:'+((platById(o.pl)||{}).color||"#888")+'"></i>':"")+
     '<b class="ma-nm" title="'+esc(o.title||o.name)+'">'+esc(o.name)+"</b>"+(o.tag?'<span class="ma-tag">'+esc(o.tag)+"</span>":"")+'<span class="ma-sp"></span>'+(bs?"":(o.sw||""))+(o.k&&!bs?'<i class="ma-chv">'+maIco.chev+"</i>":"")+"</div>"+
     '<div class="ma-r2 ma-r4">'+mt+"</div>"+(o.verdict||o.theme?'<div class="ma-vrow">'+(o.verdict||"")+(o.theme?'<span class="ma-plchip ma-plchip-'+o.theme+'">'+esc((platById(o.theme)||{}).name||o.theme)+"</span>":"")+"</div>":"")+(o.chips&&!bs?'<div class="ma-r3">'+o.chips+"</div>":"")+(o.sub?'<div class="ma-sub">'+esc(o.sub)+"</div>":"")+"</div>"; }
+/* ══ Dec 12 2026 — سقف كل حملة (العائد من آخر زيادة) + حملات مش بتصرف ميزانيتها ══
+   rpc camp_capacity(client, 30 يوم, حد ROAS): الإيراد = a·صرف^b من الأيام اللي فاتت → العائد الحدّي والسقف (الصرف اللي آخر ريال فيه بيرجع الحد). */
+const CAPX={};
+async function capLoad(cid,force){ if(!cid||!window.SUPA_DB||!SUPA_DB.client) return null; const o=CAPX[cid]||(CAPX[cid]={rows:null,at:0,busy:false});
+  if(o.busy||(!force&&o.rows&&Date.now()-o.at<300000)) return o.rows; o.busy=true;
+  try{ const th=cpTh(cid), r=await SUPA_DB.client.rpc("camp_capacity",{p_client:cid,p_days:30,p_target:(th&&th.alarm)||2}); if(!r.error){ o.rows=r.data||[]; o.at=Date.now(); render(); } }catch(e){}
+  o.busy=false; return o.rows; }
+const capRow=(cid,pl,code)=>{ const o=CAPX[cid]; return o&&o.rows? o.rows.find(r=>r.platform===pl&&r.camp_no===code) : null; };
+const r10=v=>Math.max(10,Math.round(v/10)*10);
+function capInfo(r,cid){ if(!r) return null; const th=cpTh(cid), T=(th&&th.alarm)||2, n=x=>x==null?null:+x;
+  const bud=n(r.budget), cur=n(r.cur_spend), ceil=n(r.ceiling), mg=n(r.marginal_now), conf=r.conf, lvl=Math.max(cur||0,0);
+  const out={T:T,bud:bud,cur:cur,ceil:ceil,mg:mg,conf:conf,n:+r.n||0};
+  if(conf==="none"||conf==="low"||mg==null){ out.k="na"; out.lab=conf==="low"?L("الصرف ثابت تقريبًا — مش قادر أحدد السقف","Spend barely varied — ceiling unknown"):L("أيام قليلة — لسه مفيش سقف","Too few days — no ceiling yet"); }
+  else if(ceil==null){ out.k=mg>=T?"room":"over"; }
+  else if(lvl>ceil*1.05){ out.k="over"; } else if(lvl<ceil*0.85&&mg>=T){ out.k="room"; } else out.k="near";
+  if(out.k==="room"){ const nb=ceil? Math.min(ceil, (bud||lvl)*1.25) : (bud||lvl)*1.2; out.lab=L("لسه ليها مساحة","Still has room"); if(bud&&r10(nb)>bud) out.sug={from:bud,to:r10(nb)}; }
+  if(out.k==="over"){ out.lab=ceil?L("عدّت سقفها","Past its ceiling"):L("آخر ريال بيرجع أقل من الحد","Last riyal returns below target"); const nb=Math.max(ceil||0,(bud||lvl)*0.7); if(bud&&r10(nb)<bud) out.sug={from:bud,to:r10(nb),step:ceil&&nb>ceil}; }
+  if(out.k==="near") out.lab=L("قريبة من سقفها","Near its ceiling");
+  /* مش بتصرف ميزانيتها */
+  const f=n(r.day_frac), ps=n(r.proj_spend), ts=n(r.today_spend), bid=n(r.bid);
+  if(/^active/i.test(r.status||"")&&bud>0&&f>=0.4&&ts!=null&&ps<bud*0.6){ out.under={ts:ts,ps:ps,bud:bud,pct:ps/bud};
+    if(bid) out.under.bid={from:bid,to:Math.round(bid*1.15)}; }
+  return out; }
+const CAPC={room:"var(--good)",over:"var(--bad)",near:"var(--amber)",na:"var(--ink-3)"};
+function capChip(cid,c){ const i=capInfo(capRow(cid,c.pl,c.code),cid); if(!i) return ""; let h="";
+  if(i.k!=="na") h+='<span class="ma-bc is-ro" style="border-color:'+CAPC[i.k]+';color:'+CAPC[i.k]+'"><small>'+esc(L("السقف","Ceiling"))+"</small>"+esc(i.lab)+(i.sug?" · "+fnum(i.sug.from,0)+" ← "+fnum(i.sug.to,0):"")+"</span>";
+  if(i.under) h+='<span class="ma-bc is-ro" style="border-color:var(--amber);color:var(--amber)"><small>⚠</small>'+esc(L("مش بتصرف: متوقع ","Underspending: ~"))+fnum(i.under.ps,0)+" / "+fnum(i.under.bud,0)+"</span>";
+  return h; }
+function capDetailHTML(cid,c){ const r=capRow(cid,c.pl,c.code), i=capInfo(r,cid), C=CURR[S.cfg.settings.currency]||""; if(!i) return "";
+  const cell=(lb,val)=>'<div class="cpx-c"><small>'+esc(lb)+"</small><b>"+val+"</b></div>";
+  let h='<div class="cpx"><div class="cpx-h">'+esc(L("سقف الحملة — آخر 30 يوم","Campaign ceiling — last 30 days"))+' <span style="color:'+CAPC[i.k]+'">● '+esc(i.lab||"")+"</span></div>";
+  if(i.k!=="na"){ h+='<div class="cpx-g">'+cell(L("ROAS المتوسط","Average ROAS"),r.avg_roas!=null?(+r.avg_roas).toFixed(2)+"x":"—")+cell(L("العائد من آخر زيادة","Return on the last riyal"),'<span style="color:'+(i.mg>=i.T?"var(--good)":"var(--bad)")+'">'+i.mg.toFixed(2)+"x</span>")+
+      cell(L("الصرف اليومي الأخير","Recent daily spend"),fnum(i.cur||0,0)+" <small>"+esc(C)+"</small>")+cell(L("السقف (آخر ريال = ","Ceiling (last riyal = ")+i.T.toFixed(1)+"x)",i.ceil!=null?fnum(i.ceil,0)+" <small>"+esc(C)+"</small>":esc(L("لسه ما وصلش","Not reached yet")))+
+      cell(L("الثقة","Confidence"),esc(i.conf==="high"?L("عالية","High"):L("متوسطة","Medium"))+" · "+i.n+L(" يوم"," days"))+"</div>";
+    h+='<div class="act-rec" style="--x:1;margin-top:8px">'+esc(i.k==="room"? L("كل ريال زيادة لسه بيرجع ","Each extra riyal still returns ")+i.mg.toFixed(2)+"x"+(i.sug?L(" — زوّد الميزانية "," — raise the budget ")+fnum(i.sug.from,0)+" ← "+fnum(i.sug.to,0):"")+"."
+      : i.k==="over"? L("آخر ريال بيرجع ","The last riyal returns ")+i.mg.toFixed(2)+"x"+L(" بس، أقل من حدك "," only, below your limit ")+i.T.toFixed(1)+"x"+(i.sug?L(" — نزّل الميزانية "," — lower the budget ")+fnum(i.sug.from,0)+" ← "+fnum(i.sug.to,0)+(i.sug.step?L(" (خطوة أولى؛ السقف حوالي "," (first step; ceiling ~")+fnum(i.ceil,0)+")":"")+L(" ووجّه الفرق لحملة لسه ليها مساحة"," and move the rest to a campaign with room"):"")+"."
+      : L("الحملة قريبة من سقفها — زوّد بحذر ولاحظ العائد.","Close to its ceiling — scale carefully and watch the return."))+"</div>"; }
+  else h+='<div class="hint">'+esc(i.lab)+"</div>";
+  if(i.under) h+='<div class="act-rec" style="--x:1;margin-top:8px;border-color:var(--amber)">⚠ '+esc(L("مش بتصرف ميزانيتها: صرفت ","Underspending: spent ")+fnum(i.under.ts,0)+L(" لحد دلوقتي، والمتوقع آخر اليوم "," so far, ~")+fnum(i.under.ps,0)+L(" من "," of ")+fnum(i.under.bud,0)+" ("+fnum(i.under.pct*100,0)+"%). "+
+    (i.under.bid? L("ارفع التارجت ","Raise the target ")+fnum(i.under.bid.from,0)+" ← "+fnum(i.under.bid.to,0)+L(" عشان المنصة تكسب مزادات أكتر."," so the platform wins more auctions.") : L("التارجت مش هو المشكلة هنا — وسّع الجمهور أو ضيف فيديو جديد.","No bid to raise — widen the audience or add a new video.")))+"</div>";
+  return h+'<div class="hint" style="margin-top:6px">'+esc(L("محسوب من الصرف والإيراد (خزامى) لكل يوم: الإيراد = a × الصرف^b. السقف = الصرف اللي آخر ريال فيه بيرجع حدك.","From daily spend and revenue (Khzama): revenue = a × spend^b. Ceiling = the spend where the last riyal returns your limit."))+"</div></div>"; }
+/* ══ Dec 12 2026 — «آخر 7 أيام»: محقق الهبوط (تنبيهات norev/roas بسببها) + المتبرعين الكبار 3000+ (big_donations) ══ */
+const W7X={};
+async function w7Load(cid){ if(!cid||!window.SUPA_DB||!SUPA_DB.client) return; const o=W7X[cid]||(W7X[cid]={at:0,busy:false});
+  if(o.busy||Date.now()-o.at<300000) return; o.busy=true;
+  try{ const since=new Date(Date.now()-7*864e5).toISOString();
+    const [a,b]=await Promise.all([
+      SUPA_DB.client.from("alerts_sent").select("rule,campaign,platform,title,body,sent_at,status").eq("client_id",cid).in("rule",["norev","roas"]).gte("sent_at",since).order("sent_at",{ascending:false}).limit(200),
+      SUPA_DB.client.from("big_donations").select("*").eq("client_id",cid).gte("at",since).order("at",{ascending:false}).limit(100)]);
+    o.drops=a.error?[]:(a.data||[]); o.big=b.error?[]:(b.data||[]); o.at=Date.now(); render(); }catch(e){}
+  o.busy=false; }
+function secWatch7(sec,ctx){ const cid=S.ws||((S.cfg.clients||[])[0]||{}).id; w7Load(cid); const o=W7X[cid]; const C=CURR[S.cfg.settings.currency]||"";
+  if(!o||!o.drops) return card(sec.title,"",'<div class="hint">'+esc(L("بيحمّل…","Loading…"))+"</div>");
+  const tm=t=>{ const d=new Date(new Date(t).getTime()+3*36e5); return d.toISOString().slice(5,10).replace("-","/")+" "+d.toISOString().slice(11,16); };
+  // تنبيه واحد لكل حملة في اليوم (آخر واحد) علشان الكارت ما يطولش
+  const seen=new Set(), drops=o.drops.filter(x=>{ const k=(x.campaign||"total")+"|"+String(x.sent_at).slice(0,10)+"|"+x.rule; if(seen.has(k)) return false; seen.add(k); return true; }).slice(0,12);
+  const why=b=>{ const l=String(b||"").split("\n").filter(x=>x.indexOf("🔎")===0); return l.length?l.map(x=>esc(x.slice(2).trim())).join("<br>"):'<span class="hint">'+esc(L("مفيش سبب واضح (لا تعديل ولا وقفة عامة)","No clear cause (no edit, not site-wide)"))+"</span>"; };
+  const dH=drops.length?'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>'+esc(L("الوقت","Time"))+"</th><th>"+esc(L("التنبيه","Alert"))+"</th><th>"+esc(L("السبب المحتمل","Likely cause"))+"</th></tr></thead><tbody>"+
+    drops.map(x=>"<tr><td class=\"num\">"+tm(x.sent_at)+"</td><td>"+esc(String(x.title||"").replace(/ · ملبي/,""))+"</td><td>"+why(x.body)+"</td></tr>").join("")+"</tbody></table></div>"
+    :'<div class="hint">'+esc(L("مفيش هبوط اتنبّهت عليه آخر 7 أيام.","No drop alerts in the last 7 days."))+"</div>";
+  const big=o.big||[], tot=big.reduce((t,x)=>t+Number(x.est||x.amount||0),0);
+  const bH=big.length?'<div class="tbl-wrap"><table class="tbl"><thead><tr><th>'+esc(L("الوقت","Time"))+"</th><th>"+esc(L("الحملة","Campaign"))+'</th><th class="n">'+esc(L("المبلغ","Amount"))+"</th></tr></thead><tbody>"+
+    big.map(x=>"<tr><td class=\"num\">"+tm(x.at)+"</td><td>"+esc((x.camp_no||L("بدون حملة","No campaign"))+(x.platform?" · "+((platById(x.platform)||{}).name||x.platform):"")+(x.custom?" · "+x.custom:""))+'</td><td class="n num"><b>'+fnum(Number(x.est||x.amount),0)+"</b></td></tr>").join("")+"</tbody></table></div>"+
+    '<div class="hint" style="margin-top:6px">'+esc(L("الإجمالي ","Total "))+fnum(tot,0)+" "+esc(C)+esc(L(" — شيله من الحساب قبل ما تزوّد ميزانية حملة بسببه، المتبرع الكبير ما بيتكررش.",
+      " — leave it out before scaling a campaign on it; a big donor rarely repeats."))+"</div>"
+    :'<div class="hint">'+esc(L("مفيش تبرع 3,000+ آخر 7 أيام (بيتسجّل من 12 ديسمبر).","No 3,000+ donation in the last 7 days (tracked from Dec 12)."))+"</div>";
+  return card(sec.title,"",'<div class="w7-g"><div><div class="cpx-h">🔎 '+esc(L("محقق الهبوط","Drop detective"))+"</div>"+dH+'</div><div><div class="cpx-h">💎 '+esc(L("المتبرعين الكبار (3,000+)","Big donors (3,000+)"))+"</div>"+bH+"</div></div>"); }
+/* ══ Dec 12 2026 — نفس اليوم الهجري السنة اللي فاتت (rpc day_totals: صرف المنصات + خزامى لينكاتنا) + الموسم فوق بعض + توقّع ══ */
+const HJX={};
+const HJF=(()=>{ try{ return new Intl.DateTimeFormat("en-u-ca-islamic-umalqura",{day:"numeric",month:"numeric",year:"numeric",timeZone:"UTC"}); }catch(e){ return null; } })();
+const HJM=["محرم","صفر","ربيع الأول","ربيع الآخر","جمادى الأولى","جمادى الآخرة","رجب","شعبان","رمضان","شوال","ذو القعدة","ذو الحجة"];
+function hjOf(iso){ if(!HJF) return null; const p={}; HJF.formatToParts(new Date(iso+"T12:00:00Z")).forEach(x=>p[x.type]=x.value); return {d:+p.day,m:+p.month,y:parseInt(p.year,10)}; }
+function hjLY(iso){ const h=hjOf(iso); if(!h) return null; for(const k of [354,355,353,356]){ const g=addDays(iso,-k), q=hjOf(g); if(q&&q.d===h.d&&q.m===h.m&&q.y===h.y-1) return g; } return addDays(iso,-354); }
+async function hjLoad(cid){ if(!cid||!window.SUPA_DB||!SUPA_DB.client) return; const o=HJX[cid]||(HJX[cid]={at:0,busy:false});
+  if(o.busy||Date.now()-o.at<1800000) return; o.busy=true;
+  try{ const r=await SUPA_DB.client.rpc("day_totals",{p_client:cid,p_from:"2026-01-01",p_to:todayISO()}); if(!r.error){ o.by={}; (r.data||[]).forEach(x=>o.by[x.date]={sp:+x.spend||0,rv:+x.revenue||0,dn:+x.donations||0}); o.at=Date.now(); render(); } }catch(e){}
+  o.busy=false; }
+function secHijri(sec,ctx){ const cid=S.ws||((S.cfg.clients||[])[0]||{}).id; hjLoad(cid); const o=HJX[cid], C=CURR[S.cfg.settings.currency]||"";
+  if(!HJF) return card(sec.title,"",'<div class="hint">'+esc(L("المتصفح ده ما بيدعمش التقويم الهجري.","This browser has no Hijri calendar."))+"</div>");
+  if(!o||!o.by) return card(sec.title,"",'<div class="hint">'+esc(L("بيحمّل…","Loading…"))+"</div>");
+  const T=todayISO(), h=hjOf(T), ly=hjLY(T), by=o.by, first=Object.keys(by).sort()[0]||"2026-01-01";
+  const g=(d)=>by[d]||{sp:0,rv:0,dn:0}, sumR=(a,b,f)=>{ let t=0; for(let d=a; d<=b; d=addDays(d,1)) t+=g(d)[f]; return t; };
+  const hTxt=x=>x?x.d+" "+HJM[x.m-1]+" "+x.y:"";
+  const ro=(r,s)=>s>0?(r/s).toFixed(2)+"x":"—";
+  let h1="";
+  if(ly<first){ const from=(function(){ for(let d=T; d<"2027-02-01"; d=addDays(d,1)) if(hjLY(d)>=first) return d; return null; })();
+    h1='<div class="hint">'+esc(L("السنة اللي فاتت متسجّلة من "+hTxt(hjOf(first))+" ("+first+")، فالمقارنة يوم بيوم بتبدأ "+(from?from+" ("+hTxt(hjOf(from))+")":"قريب")+". الموسم كله (شعبان ورمضان) متسجّل.",
+      "Last year starts "+first+"; day-by-day comparison starts "+(from||"soon")+". The whole season is recorded."))+"</div>"; }
+  else { const a=g(ly), t=g(T), n7a=addDays(ly,1), n7b=addDays(ly,7), p7a=addDays(ly,-7), p7b=addDays(ly,-1), t7a=addDays(T,-7);
+    const lyN=sumR(n7a,n7b,"rv"), lyNs=sumR(n7a,n7b,"sp"), lyP=sumR(p7a,p7b,"rv"), tyP=sumR(t7a,addDays(T,-1),"rv"), k=lyP>0?tyP/lyP:null;
+    const cell=(lb,v,sub)=>'<div class="cpx-c"><small>'+esc(lb)+"</small><b>"+v+"</b>"+(sub?'<small>'+esc(sub)+"</small>":"")+"</div>";
+    h1='<div class="cpx-g">'+cell(L("النهارده لحد دلوقتي","Today so far"),fnum(t.rv,0),L("صرف ","Spend ")+fnum(t.sp,0)+" · ROAS "+ro(t.rv,t.sp))+
+      cell(L("نفس اليوم السنة اللي فاتت","Same day last year"),fnum(a.rv,0),ly+" · ROAS "+ro(a.rv,a.sp))+
+      cell(L("الـ 7 أيام الجايين السنة اللي فاتت","Next 7 days last year"),fnum(lyN,0),L("صرف ","Spend ")+fnum(lyNs,0)+" · ROAS "+ro(lyN,lyNs))+
+      cell(L("آخر 7 أيام مقابل السنة اللي فاتت","Last 7 days vs last year"),k!=null?(k>=1?"▲":"▼")+Math.round(Math.abs(k-1)*100)+"%":"—",fnum(tyP,0)+" ← "+fnum(lyP,0))+
+      cell(L("توقّع الـ 7 أيام الجايين","Next 7 days forecast"),k!=null?fnum(lyN*k,0):"—",L("= السنة اللي فاتت × الفرق الحالي","= last year × current gap"))+"</div>"; }
+  // الموسم فوق بعض: من 1 شعبان لآخر شوال، بيوم الهجري
+  const startOf=(y)=>{ for(let d=y===1447?"2026-01-10":"2026-12-28"; ; d=addDays(d,1)){ const q=hjOf(d); if(q&&q.m===8&&q.d===1) return d; } };
+  const sLY=startOf(1447), sTY=startOf(1448), N=89, ptsLY=[], ptsTY=[];
+  for(let i=0;i<N;i++){ const dl=addDays(sLY,i), dt=addDays(sTY,i); ptsLY.push(g(dl).rv); ptsTY.push(dt<=T?g(dt).rv:null); }
+  const mx=Math.max(1,...ptsLY,...ptsTY.filter(x=>x!=null)), W=720, H=170, X=i=>8+i*(W-16)/(N-1), Y=v=>H-18-(v/mx)*(H-30);
+  const path=a=>a.map((v,i)=>v==null?null:(X(i).toFixed(1)+","+Y(v).toFixed(1))).filter(Boolean).join(" ");
+  const mk=[[0,"1 شعبان"],[29,"1 رمضان"],[59,"1 شوال"]].map(([i,t])=>'<line x1="'+X(i)+'" x2="'+X(i)+'" y1="6" y2="'+(H-18)+'" stroke="var(--line)" stroke-dasharray="3 3"/><text x="'+(X(i)+4)+'" y="'+(H-4)+'" font-size="11" fill="var(--ink-3)">'+t+"</text>").join("");
+  const lyRam=sumR(addDays(sLY,29),addDays(sLY,58),"rv"), lyShb=sumR(sLY,addDays(sLY,28),"rv");
+  const ch='<svg viewBox="0 0 '+W+" "+H+'" style="width:100%;height:auto;display:block;margin-top:10px">'+mk+
+    '<polyline fill="none" stroke="var(--ink-3)" stroke-width="1.6" points="'+path(ptsLY)+'"/>'+
+    (ptsTY.some(x=>x!=null)?'<polyline fill="none" stroke="var(--c-rev,#A3A0FF)" stroke-width="2.4" points="'+path(ptsTY)+'"/>':"")+"</svg>"+
+    '<div class="hint">'+esc(L("رمادي = موسم 1447 (إيراد خزامى كل يوم) · بنفسجي = 1448 لحد النهارده. شعبان اللي فات: "+fnum(lyShb,0)+" "+C+" · رمضان اللي فات: "+fnum(lyRam,0)+" "+C+". أعلى يوم: "+fnum(Math.max(...ptsLY),0)+" "+C+".",
+      "Grey = season 1447 · purple = 1448 so far."))+"</div>";
+  return card(sec.title,'<span class="hint">'+esc(hTxt(h))+"</span>",h1+ch); }
+/* ══ Dec 12 2026 — مواقيت الصلاة والإفطار (في الموسم بس). حساب على الجهاز بطريقة أم القرى: الفجر 18.5° · العشاء = المغرب + 90 د (120 في رمضان).
+   حصة كل مدينة = تبرعات رمضان 1447 من Mixpanel ($city، 18 فبراير–19 مارس 2026، سحبة واحدة Dec 12). ══ */
+const PR_CITIES=[
+  {n:"الرياض",en:"Riyadh",lat:24.7136,lng:46.6753,sh:58.9},{n:"جدة",en:"Jeddah",lat:21.4858,lng:39.1925,sh:21.4},
+  {n:"الدمام والخبر",en:"Dammam",lat:26.4207,lng:50.0888,sh:8.9},{n:"المدينة",en:"Madinah",lat:24.5247,lng:39.5692,sh:4.4},
+  {n:"مكة",en:"Makkah",lat:21.3891,lng:39.8579,sh:0.6},{n:"أبها",en:"Abha",lat:18.2164,lng:42.5053,sh:0.5}];
+function prTimes(iso,lat,lng,ramadan){ const R=Math.PI/180, d0=Date.UTC(+iso.slice(0,4),+iso.slice(5,7)-1,+iso.slice(8,10)), n=(d0-Date.UTC(2000,0,1,12))/864e5+0.5;
+  const g=(357.529+0.98560028*n)*R, q=280.459+0.98564736*n, Lm=(q+1.915*Math.sin(g)+0.020*Math.sin(2*g))*R, e=(23.439-0.00000036*n)*R;
+  const dec=Math.asin(Math.sin(e)*Math.sin(Lm)), ra=Math.atan2(Math.cos(e)*Math.sin(Lm),Math.cos(Lm))/R/15;
+  let eqt=q/15-((ra%24)+24)%24; eqt=((eqt+12)%24+24)%24-12;
+  const noon=12+3-lng/15-eqt, ph=lat*R;
+  const ha=a=>Math.acos((Math.sin(a*R)-Math.sin(ph)*Math.sin(dec))/(Math.cos(ph)*Math.cos(dec)))/R/15;
+  const asrA=Math.atan(1/(1+Math.tan(Math.abs(ph-dec))))/R;
+  const mg=noon+ha(-0.833);
+  return {fajr:noon-ha(-18.5),sunrise:noon-ha(-0.833),dhuhr:noon,asr:noon+ha(asrA),maghrib:mg,isha:mg+(ramadan?2:1.5)}; }
+const prHM=h=>{ const m=Math.round(h*60), hh=Math.floor(m/60)%24, mm=m%60; return (hh%12||12)+":"+String(mm).padStart(2,"0")+(hh<12?" ص":" م"); };
+function renderPrayerPage(){ return secPrayer({id:"pg_prayer",type:"prayer",title:L("مواقيت الصلاة — المدن الكبيرة","Prayer times — main cities")},{}); }
+function secPrayer(sec,ctx){   // Dec 12 2026 (طلبه): كل يوم، مش في الموسم بس — جدول المدن الست بكل الصلوات
+  const T=todayISO(), hj=typeof hjOf==="function"?hjOf(T):null, ram=!!(hj&&hj.m===9);
+  const nowH=(function(){ const d=new Date(Date.now()+3*36e5); return d.getUTCHours()+d.getUTCMinutes()/60; })();
+  const cols=[["fajr",ram?"الفجر (آخر السحور)":"الفجر"],["sunrise","الشروق"],["dhuhr","الظهر"],["asr","العصر"],["maghrib",ram?"المغرب (الإفطار)":"المغرب"],["isha",ram?"العشاء (التراويح)":"العشاء"]];
+  const rt=prTimes(T,PR_CITIES[0].lat,PR_CITIES[0].lng,ram);
+  const rows=PR_CITIES.map(c=>{ const t=prTimes(T,c.lat,c.lng,ram), nx=cols.find(k=>k[0]!=="sunrise"&&t[k[0]]>nowH), dm=Math.round((t.maghrib-rt.maghrib)*60);
+    return "<tr><td><b>"+esc(c.n)+'</b><small class="pr-sub">'+(dm===0?esc(L("مرجع المواعيد","reference")):esc(dm>0?L("المغرب بعد الرياض بـ "+dm+" د","+"+dm+" min"):L("المغرب قبل الرياض بـ "+(-dm)+" د",dm+" min")))+"</small></td>"+
+      cols.map(k=>'<td class="num'+(nx&&nx[0]===k[0]?" pr-on":"")+'">'+prHM(t[k[0]])+"</td>").join("")+'<td class="n num">'+c.sh+"%</td></tr>"; }).join("");
+  const rnx=cols.find(k=>k[0]!=="sunrise"&&rt[k[0]]>nowH);
+  let best="";
+  try{ const to=addDays(T,-1), hb=hourBuckets(addDays(to,-13),to,secScope(sec)).filter(x=>x.vals&&x.days>=3); const tr=sum(hb.map(x=>x.vals.revenue||0));
+    if(tr>0){ const top=hb.slice().sort((a,b)=>(b.vals.revenue||0)-(a.vals.revenue||0)).slice(0,3);
+      best='<div class="hint" style="margin-top:6px">'+esc(L("أعلى 3 ساعات تبرعات آخر 14 يوم: ","Top 3 donation hours (14 days): "))+top.map(x=>{ const off=Math.round((x.h+0.5-rt.maghrib)*60);
+        return "<b>"+fhour(x.h)+"</b> ("+Math.round((x.vals.revenue||0)/tr*100)+"% · "+(off<0?L("قبل المغرب بـ ","before maghrib ")+(-off):L("بعد المغرب بـ ","after maghrib ")+off)+L(" د"," min")+")"; }).join(" · ")+"</div>"; } }catch(e){}
+  return card(sec.title,'<span class="hint">'+esc((hj?hj.d+" "+HJM[hj.m-1]+" "+hj.y+" · ":"")+T)+"</span>",
+    '<div class="tbl-wrap"><table class="tbl pr-t"><thead><tr><th>'+esc(L("المدينة","City"))+"</th>"+cols.map(k=>"<th>"+esc(k[1])+"</th>").join("")+'<th class="n">'+esc(L("نصيبها من التبرعات","Share of donations"))+"</th></tr></thead><tbody>"+rows+"</tbody></table></div>"+
+    (rnx?'<div class="hint" style="margin-top:8px">'+esc(L("الصلاة الجاية في الرياض: "+rnx[1]+" بعد "+Math.round((rt[rnx[0]]-nowH)*60)+" دقيقة (الملوّنة في الجدول = الجاية في كل مدينة).","Next in Riyadh: "+rnx[1]))+"</div>":"")+best+
+    '<div class="hint" style="margin-top:6px">'+esc(L("محسوبة بطريقة أم القرى (ممكن تفرق دقيقة أو اتنين عن التقويم)"+(ram?"، والعشاء في رمضان = المغرب + ساعتين":"")+". النصيب = تبرعات رمضان اللي فات حسب المدينة (Mixpanel، تقريبي).",
+      "Umm al-Qura method; share = last Ramadan donations by city (Mixpanel, approximate)."))+"</div>"); }
+function secCapacity(sec,ctx){ const cid=S.ws||((S.cfg.clients||[])[0]||{}).id, rows=capLoad(cid)&&CAPX[cid]&&CAPX[cid].rows; satLoad(cid); const C=CURR[S.cfg.settings.currency]||"";
+  if(!rows) return card(esc(secTitle(sec)),"",'<div class="hint">'+esc(L("بيحسب…","Computing…"))+"</div>");
+  const list=rows.filter(r=>/^active/i.test(r.status||"")).map(r=>({r:r,i:capInfo(r,cid)})).filter(x=>x.i);
+  if(!list.length) return card(esc(secTitle(sec)),"",'<div class="hint">'+esc(L("مفيش حملات شغالة.","No active campaigns."))+"</div>");
+  const ord={over:0,room:1,near:2,na:3}; list.sort((a,b)=>ord[a.i.k]-ord[b.i.k]||(+b.r.cur_spend||0)-(+a.r.cur_spend||0));
+  let h='<div class="tw"><table><thead><tr><th>'+esc(L("الحملة","Campaign"))+'</th><th class="n">'+esc(L("الميزانية","Budget"))+'</th><th class="n">'+esc(L("صرف يومي","Daily spend"))+'</th><th class="n">ROAS</th><th class="n">'+esc(L("آخر ريال","Last riyal"))+'</th><th class="n">'+esc(L("السقف","Ceiling"))+"</th><th>"+esc(L("الجمهور","Audience"))+"</th><th>"+esc(L("القرار","Decision"))+"</th></tr></thead><tbody>"+
+    list.map(x=>{ const r=x.r,i=x.i; return '<tr><td><i class="ma-pl" style="background:'+((platById(r.platform)||{}).color||"#888")+'"></i> <b>'+esc(r.camp_no)+'</b></td><td class="n num">'+(i.bud!=null?fnum(i.bud,0):"—")+'</td><td class="n num">'+(i.cur!=null?fnum(i.cur,0):"—")+'</td><td class="n num">'+(r.avg_roas!=null?(+r.avg_roas).toFixed(2)+"x":"—")+'</td><td class="n num">'+(i.mg!=null?'<b style="color:'+(i.mg>=i.T?"var(--good)":"var(--bad)")+'">'+i.mg.toFixed(2)+"x</b>":"—")+'</td><td class="n num">'+(i.ceil!=null?fnum(i.ceil,0):i.k==="room"?"↑":"—")+
+      '</td><td>'+(function(){ const si=satInfo(cid,r.platform,r.camp_no); return si?'<span style="color:'+si.col+'" title="'+esc(si.sig.join(" · "))+'">● '+esc(si.lab)+"</span>":"—"; })()+'</td><td><span style="color:'+CAPC[i.k]+'">● '+esc(i.lab||"")+"</span>"+(i.sug?' <b class="num">'+fnum(i.sug.from,0)+" ← "+fnum(i.sug.to,0)+"</b>":"")+(i.under?'<br><small style="color:var(--amber)">⚠ '+esc(L("مش بتصرف: ","Underspending: "))+fnum(i.under.ps,0)+" / "+fnum(i.under.bud,0)+(i.under.bid?" · "+esc(L("تارجت ","target "))+fnum(i.under.bid.from,0)+" ← "+fnum(i.under.bid.to,0):"")+"</small>":"")+"</td></tr>"; }).join("")+"</tbody></table></div>";
+  const over=list.filter(x=>x.i.k==="over"&&x.i.sug), room=list.filter(x=>x.i.k==="room");
+  if(over.length&&room.length){ const freed=sum(over.map(x=>x.i.sug.from-x.i.sug.to)), to=room[0];
+    h+='<div class="act-rec" style="--x:1;margin-top:10px">'+esc(L("انقل ","Move ")+fnum(freed,0)+" "+C+L(" من "," from ")+over.map(x=>x.r.camp_no).join(" و")+" ← "+to.r.camp_no+L(" (آخر ريال فيها بيرجع "," (its last riyal returns ")+to.i.mg.toFixed(2)+"x)")+"</div>"; }
+  return card(esc(secTitle(sec)),"",h+'<div class="hint" style="margin-top:8px">'+esc(L("آخر ريال = الـ ROAS بتاع الفلوس الزيادة بس، مش المتوسط. الحد = حد الإنذار بتاع العميل. محسوب من آخر 30 يوم.","Last riyal = ROAS of the extra money only, not the average. Limit = the client's alarm ROAS. Last 30 days."))+"</div>"); }
+/* ══ Dec 12 2026 — تشبّع الجمهور لكل حملة (rpc camp_saturation): آخر 7 أيام مقابل الـ 7 اللي قبلهم ══ */
+const SATX={};
+async function satLoad(cid,force){ if(!cid||!window.SUPA_DB||!SUPA_DB.client) return; const o=SATX[cid]||(SATX[cid]={rows:null,at:0,busy:false});
+  if(o.busy||(!force&&o.rows&&Date.now()-o.at<900000)) return; o.busy=true;
+  try{ const r=await SUPA_DB.client.rpc("camp_saturation",{p_client:cid}); if(!r.error){ o.rows=r.data||[]; o.at=Date.now(); render(); } }catch(e){}
+  o.busy=false; }
+function satInfo(cid,pl,code){ const o=SATX[cid], r=o&&o.rows&&o.rows.find(x=>x.platform===pl&&x.camp_no===code); if(!r) return null;
+  const n=x=>x==null?null:+x, ch=(a,b)=>a!=null&&b!=null&&b>0?(a-b)/b:null;
+  const dCtr=ch(n(r.ctr7),n(r.ctr_p)), dCpm=ch(n(r.cpm7),n(r.cpm_p)), dRo=ch(n(r.roas7),n(r.roas_p)), fq=n(r.freq7), sig=[];
+  if(dCtr!=null&&dCtr<=-0.2) sig.push(L("الـ CTR نزل ","CTR down ")+Math.round(-dCtr*100)+"%");
+  if(dCpm!=null&&dCpm>=0.25) sig.push(L("الـ CPM طلع ","CPM up ")+Math.round(dCpm*100)+"%");
+  if(dRo!=null&&dRo<=-0.2&&n(r.roas_p)>0.5) sig.push("ROAS "+L("نزل ","down ")+Math.round(-dRo*100)+"%");
+  if(fq!=null&&fq>=2.5) sig.push(L("الفريكونسي اليومي ","Daily frequency ")+fq.toFixed(1));
+  const early=(+r.days7||0)<4||(r.ctr_p==null&&r.cpm_p==null);
+  const k=early?"new":sig.length>=3||(sig.length>=2&&dCtr!=null&&dCtr<=-0.2)?"burn":sig.length?"sat":"ok";
+  return {k:k,sig:sig,r:r,dCtr:dCtr,dCpm:dCpm,dRo:dRo,fq:fq,
+    lab:{burn:L("الجمهور اتحرق","Audience burned"),sat:L("بيتشبّع","Saturating"),ok:L("الجمهور سليم","Audience healthy"),new:L("بدري على الحكم","Too early")}[k],
+    col:{burn:"var(--bad)",sat:"var(--amber)",ok:"var(--good)",new:"var(--ink-3)"}[k],
+    fix:k==="burn"?L("ما تزوّدش ميزانية — ضيف فيديو جديد أو وسّع الجمهور (نفس الناس شافوا الإعلان كتير).","Don't add budget — add a new video or widen the audience (the same people saw it too often).")
+       :k==="sat"?L("جهّز فيديو جديد للحملة دي، ولو زوّدت ميزانية زوّد بحذر.","Prepare a new video for this campaign; scale carefully."):""}; }
+function satChip(cid,c){ const i=satInfo(cid,c.pl,c.code); if(!i||i.k==="ok"||i.k==="new") return "";
+  return '<span class="ma-bc is-ro" style="border-color:'+i.col+';color:'+i.col+'"><small>'+esc(L("الجمهور","Audience"))+"</small>"+esc(i.lab)+"</span>"; }
+function satDetailHTML(cid,c){ const i=satInfo(cid,c.pl,c.code); if(!i) return ""; const r=i.r, pc=v=>v==null?"":' <small style="color:'+(v>0?"var(--good)":"var(--bad)")+'">'+(v>0?"▲":"▼")+Math.round(Math.abs(v)*100)+"%</small>";
+  const pcB=v=>v==null?"":' <small style="color:'+(v<0?"var(--good)":"var(--bad)")+'">'+(v>0?"▲":"▼")+Math.round(Math.abs(v)*100)+"%</small>";
+  const cell=(lb,val)=>'<div class="cpx-c"><small>'+esc(lb)+"</small><b>"+val+"</b></div>";
+  return '<div class="cpx"><div class="cpx-h">'+esc(L("تشبّع الجمهور — آخر 7 أيام مقابل اللي قبلها","Audience saturation — last 7 days vs the 7 before"))+' <span style="color:'+i.col+'">● '+esc(i.lab)+"</span></div>"+
+    '<div class="cpx-g">'+cell("CTR",(r.ctr7!=null?(+r.ctr7).toFixed(2)+"%":"—")+pc(i.dCtr))+cell("CPM",(r.cpm7!=null?fnum(+r.cpm7,1):"—")+pcB(i.dCpm))+cell("ROAS",(r.roas7!=null?(+r.roas7).toFixed(2)+"x":"—")+pc(i.dRo))+
+    cell(L("الفريكونسي اليومي","Daily frequency"),i.fq!=null?i.fq.toFixed(2):"—")+"</div>"+
+    (i.sig.length?'<div class="hint" style="margin-top:6px">'+esc(i.sig.join(" · "))+"</div>":"")+(i.fix?'<div class="act-rec" style="--x:1;margin-top:8px;border-color:'+i.col+'">'+esc(i.fix)+"</div>":"")+"</div>"; }
 /* chips الصف: الحملة (CBO = ميزانية، ABO = على الـ Ad sets) — الـ Ad set (ABO = ميزانية + المزايدة) */
-function maCampChips(c){ const st=c.st, mode=st&&st.budget_mode||""; if(!st) return "";
+function maCampChips(c){ return maCampChips0(c)+capChip(cpCid(),c)+satChip(cpCid(),c); }
+function maCampChips0(c){ const st=c.st, mode=st&&st.budget_mode||""; if(!st) return "";
   if(mode==="ABO") return '<span class="ma-bc is-ro"><small>ABO</small>'+esc(L("الميزانية على المجموعات","Budget on the ad sets"))+"</span>"+(c.pl==="snap"?srChip("cset",c.id):"");
   return maChipEd(c.pl,"campaign",c.id,"budget",st.daily_budget,"",c.code)+(c.pl==="snap"?srChip("campaign",c.id)||srChip("cset",c.id):""); }
 function maSetChips(c,s){ const sst=s.st, mode=c.st&&c.st.budget_mode||""; if(!sst) return ""; let h="";
@@ -15610,6 +15815,7 @@ function maCampDetail(m,c,pad){ const pl=c.pl, st=c.st, mode=st&&st.budget_mode|
   const bud= !st? "" : mode==="ABO"? '<div class="ma-ed is-ro"><span class="ma-edl">'+esc(L("الميزانية (مجموع المجموعات)","Budget (sum of ad sets)"))+'</span><span class="ma-edv">'+maN(fnum(m.campBudget(c)||0,0))+" <small>"+esc(C)+"</small></span></div>" : maEdit(pl,"campaign",c.id,"budget",st.daily_budget,"",c.code);
   h+=maMetrics(c.v,pv,false,"")+(bud?'<div class="ma-eds">'+bud+"</div>":"");   // الحملة دايماً بأرقامها كاملة (ديمان: من AppsFlyer + سلة)
   if(conv||convClient(m.cid)) h+=cpConvCampHTML(m,c);
+  h+=capDetailHTML(m.cid,c)+satDetailHTML(m.cid,c);
   const pk=pl+"|"+c.id, pOpen=CP.paceIn&&CP.paceIn.k===pk;
   h+='<div class="ma-xrow"><button class="ma-xbtn'+(pOpen?" on":"")+'" data-a="cpPaceIn" data-k="'+esc(pk)+'" data-code="'+esc(c.code)+'">'+cpIco.chart+"<span>"+esc(L("سرعة الصرف والتقييم الكامل","Pacing & full stats"))+"</span><i>"+(pOpen?"▴":"▾")+"</i></button>"+
     '<button class="ma-xbtn'+(CP.logCamp&&CP.logCamp.k===pk?" on":"")+'" data-a="cpLog" data-k="'+esc(pk)+'" data-code="'+esc(c.code)+'">'+cpIco.clock+"<span>"+esc(L("سجل التعديلات","Change log"))+"</span><i>"+(CP.logCamp&&CP.logCamp.k===pk?"▴":"▾")+"</i></button></div>";
@@ -15719,6 +15925,40 @@ function maSortCamps(camps){ const k=CP.msort||"s", big=1e15, a=camps.slice();
   else if(k==="name") a.sort((x,y)=>String(x.code).localeCompare(String(y.code)));
   else a.sort((x,y)=>y.v.s-x.v.s);
   return a; }
+/* ══ Dec 12 2026 — «الطيار الآلي» (في الموسم بس). السيرفر (camp-alerts → autopilot_scan) بيكتب اقتراحات في autopilot_props ويبعت نوتيفيكيشن
+   بيفتح ?p=campperf&ap=<id>. هنا الشيت: [موافق] [لأ] [رقم تاني]. الموافقة بتمشي في نفس مسار التعديل (cpDo → campchg + camp-apply):
+   سناب وميتا فورًا، تيك توك في الطابور. مفيش حاجة بتتطبّق من غير موافقة. ══ */
+const APLX={rows:null,at:0,busy:false,focus:null};
+try{ const q=new URLSearchParams(location.search).get("ap"); if(q) APLX.focus=String(q); }catch(e){}
+async function aplLoad(force){ if(!window.SUPA_DB||!SUPA_DB.client||APLX.busy) return; if(!force&&APLX.rows&&Date.now()-APLX.at<60000) return; APLX.busy=true;
+  try{ const r=await SUPA_DB.client.from("autopilot_props").select("*").eq("status","pending").order("created_at",{ascending:false}).limit(30);
+    if(!r.error){ APLX.rows=r.data||[]; APLX.at=Date.now(); render(); } }catch(e){}
+  APLX.busy=false; }
+function aplBar(cid){ if(!srAgg()) return ""; aplLoad(); const rows=(APLX.rows||[]).filter(x=>x.client_id===cid); if(!rows.length) return "";
+  if(APLX.focus){ const i=rows.findIndex(x=>String(x.id)===APLX.focus); if(i>0) rows.unshift(rows.splice(i,1)[0]); }
+  return '<div class="apl-bar"><div class="cpx-h">🤖 '+esc(L("الطيار الآلي — مستني موافقتك","Autopilot — waiting for you"))+" ("+rows.length+")</div>"+rows.map(p=>{
+    const up=+p.new>+p.old, nm=(platById(p.platform)||{}).name||p.platform, on=APLX.focus===String(p.id);
+    return '<div class="apl-it'+(on?" on":"")+'"><div class="apl-t"><b>'+esc(p.camp_no||"")+"</b> · "+esc(nm)+(p.level==="adset"?" · "+esc(p.obj_name||""):"")+
+      '<div class="apl-n">'+esc(up?L("زوّد الميزانية ","Raise budget "):L("نزّل الميزانية ","Lower budget "))+'<b class="num">'+fnum(+p.old,0)+" ← "+fnum(+p.new,0)+"</b></div>"+
+      '<small>'+esc(p.why||"")+"</small></div>"+
+      '<div class="apl-b"><button class="btn btn-p" data-a="aplOk" data-id="'+p.id+'">'+esc(L("موافق","Approve"))+'</button><button class="btn" data-a="aplNum" data-id="'+p.id+'">'+esc(L("رقم تاني","Other number"))+
+      '</button><button class="btn" data-a="aplNo" data-id="'+p.id+'">'+esc(L("لأ","No"))+"</button></div></div>"; }).join("")+"</div>"; }
+async function aplDecide(id,val){ const p=(APLX.rows||[]).find(x=>String(x.id)===String(id)); if(!p) return;
+  const done=async(st,extra)=>{ try{ await SUPA_DB.client.from("autopilot_props").update(Object.assign({status:st,decided_at:new Date().toISOString(),decided_by:(ME&&ME.email)||""},extra||{})).eq("id",p.id); }catch(e){}
+    APLX.rows=APLX.rows.filter(x=>x!==p); if(APLX.focus===String(p.id)) APLX.focus=null; render(); };
+  if(val==null){ await done("rejected"); toast(L("اتلغى — مفيش تعديل","Dismissed — nothing changed")); return; }
+  // الرقم الحالي من الهيكل: لو اتغيّر من ساعة الاقتراح، ما نطبقش على رقم قديم
+  const row=(CP.struct||[]).find(x=>x.platform===p.platform&&String(x.id)===String(p.obj_id));
+  if(row&&row.daily_budget!=null&&+row.daily_budget!==+p.old){ await done("expired",{result:"budget changed to "+row.daily_budget}); toast(L("الميزانية اتغيرت من ساعة الاقتراح ("+fnum(+row.daily_budget,0)+") — الاقتراح اتلغى","Budget changed since — dismissed"),1); return; }
+  toast(L("بيطبّق…","Applying…"));
+  const r=await cpDo({pl:p.platform,lvl:p.level,id:p.obj_id,name:p.level==="campaign"?p.camp_no:p.obj_name,field:"budget",from:+p.old,to:+val});
+  await done(r.ok?(r.queued?"queued":"applied"):"failed",{applied:+val,result:r.ok?(r.queued?"queued":"ok"):String(r.error||"")});
+  toast(r.ok?(r.queued?L("اتسجّل — تيك توك بيتطبّق من الطابور","Queued (TikTok)"):L("اتطبّق: ","Applied: ")+fnum(+p.old,0)+" ← "+fnum(+val,0)):L("فشل: ","Failed: ")+(r.error||""),!r.ok); }
+ACT.aplOk=t=>{ const p=(APLX.rows||[]).find(x=>String(x.id)===t.dataset.id); if(p) aplDecide(p.id,+p.new); };
+ACT.aplNo=t=>aplDecide(t.dataset.id,null);
+ACT.aplNum=t=>{ const p=(APLX.rows||[]).find(x=>String(x.id)===t.dataset.id); if(!p) return;
+  const v=prompt(L("الميزانية الجديدة (الحالية "+fnum(+p.old,0)+"، المقترح "+fnum(+p.new,0)+"):","New budget:"),String(Math.round(+p.new)));
+  const n=Math.round(Number(String(v||"").replace(/[^\d.]/g,""))); if(v==null) return; if(!(n>0)){ toast(L("رقم مش صحيح","Invalid number"),1); return; } aplDecide(p.id,n); };
 function renderCampApp(){
   maPrefsInit();
   const m=cpModel(); CP._m=m; srTick(); const cid=m.cid, conv=convClient(cid), pad=maPad(), C=CURR[S.cfg.settings.currency]||""; cpFocusApply(m);
@@ -15729,7 +15969,7 @@ function renderCampApp(){
   const pill= cl.length>1&&!isClient()? '<label class="ma-pill"><select data-c="ws" aria-label="'+esc(L("العميل","Client"))+'">'+cl.map(c=>'<option value="'+c.id+'"'+(cid===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")+"</select>"+maIco.down+"</label>" : '<span class="ma-pill">'+esc((clientById(cid)||{}).name||"")+"</span>";
   if(!phoneDetail){
     h+='<div class="ma-nb ma-nb-main"><button class="ma-ib" data-a="maMenu" aria-label="'+esc(L("الشاشات","Screens"))+'">'+maIco.menu+'</button>'+
-      '<div class="ma-ttl"><b>'+esc(L("أداء الحملات","Campaigns"))+'</b><small>'+esc(maUpdTxt())+'</small></div>'+(maDesk()?cpViewSeg():"")+maRefBtn()+pill+"</div>";
+      '<div class="ma-ttl"><b>'+esc(L("أداء الحملات","Campaigns"))+'</b><small>'+esc(maUpdTxt())+'</small></div>'+(maDesk()?cpViewSeg():"")+maRefBtn()+pill+"</div>"+aplBar(cid);
     const per=CP.per;
     h+='<div class="ma-filters"><div class="ma-seg ma-dates">'+[["t","النهارده","Today"],["y","امبارح","Yest."],["d","يوم","Day"],["7","7 أيام","7 days"],["30","30 يوم","30 days"],["r","فترة","Range"]].map(x=>'<button class="'+(per===x[0]?"on":"")+'" data-a="maPer" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div>";
     if(per==="r"||per==="d") h+='<button class="ma-dchip" data-a="maDate"><span>'+(per==="d"?maDLabel(CP.day||m.a,CP.day||m.a):maDLabel(m.a,m.b))+"</span>"+maIco.down+"</button>";

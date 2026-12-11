@@ -2290,6 +2290,20 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
   - The add-link form rejects «~» in the code (details in the skill).
   - Campaign link creation (`links.js`) still targets the old page.
 
+### 8 أدوات جديدة — سقف الحملات، التشبّع، المحقق، المتبرعين الكبار، الهجري، المواقيت، الطيار الآلي (Dec 12 2026)
+| # | فين | إزاي |
+|---|---|---|
+| 1 سقف الحملة | «أداء الحملات» (chip + تفاصيل) و«نظرة عامة» (جدول + «انقل X من A ← B») | rpc `camp_capacity(client, 30, roasAlarm)`: الإيراد = a·الصرف^b على `v_camp_day` آخر 30 يوم؛ «آخر ريال» = b·a·cur^(b−1)؛ السقف = الصرف اللي آخر ريال فيه = حد الإنذار. الاقتراح متقفل ±30% في الخطوة (`capInfo`). |
+| 7 مش بتصرف ميزانيتها | نفس الـ chip/التفاصيل | من `camp_capacity` (today_spend · day_frac بتوقيت الرياض · proj_spend): شغالة + نص اليوم عدّى + المتوقع < 60% من الميزانية. |
+| 15 تشبّع الجمهور | chip «الجمهور» + كارت في تفاصيل الحملة + عمود في جدول السقف | rpc `camp_saturation(client)`: آخر 7 أيام مقابل الـ 7 اللي قبلهم (CTR، CPM، ROAS، الفريكونسي اليومي impressions/reach) → سليم / بيتشبّع / اتحرق + الحل. |
+| 25 محقق الهبوط | جوه نوتيفيكيشن norev/roas (سطر 🔎) + كارت «آخر 7 أيام» في نظرة عامة | camp-alerts v6: وقفة على كل المنصات = الموقع/الدفع؛ حملة واحدة والباقي شغال = الحملة؛ + آخر تعديل عليها خلال 3 ساعات من `changes/*`. |
+| 27 متبرع كبير 3,000+ | نوتيفيكيشن `bigdon` + نفس الكارت | trigger `kz_big_donation` على `khzama_link_daily` (النهارده بس): زيادة لينك بـ 3000+ بعد ما نشيل 150 لكل تبرع تاني → `big_donations` → push بالحملة/المنصة/الفيديو + ROAS بيه ومن غيره. |
+| 13 نفس اليوم الهجري | «نظرة عامة» | rpc `day_totals(client, from, to)` (صرف المنصات + خزامى لينكاتنا بس) + `Intl islamic-umalqura` على الجهاز. التاريخ متسجّل من 12 رجب 1447 (1 يناير)، فالمقارنة يوم بيوم من 21 ديسمبر 2026؛ الموسم 1447 كله فوق 1448 + توقّع 7 أيام = السنة اللي فاتت × فرق آخر 7 أيام. |
+| 23 مواقيت الصلاة | **شاشة لوحدها في القائمة الجانبية** تحت «المتابعة» (view `prayer` → `renderPrayerPage()`، أيقونة هلال) — **كل يوم** (اتشال قفل الموسم بطلبه، ومش في «نظرة عامة» افتراضيًا؛ لسه ممكن تتضاف كقسم): جدول الـ 6 مدن بالفجر/الشروق/الظهر/العصر/المغرب/العشاء، الصلاة الجاية ملوّنة، وفي رمضان العناوين بتبقى سحور/إفطار/تراويح | حساب على الجهاز بطريقة أم القرى (الفجر 18.5°، العشاء = المغرب + 90 د / 120 في رمضان). السعودية بمواعيد الرياض + 6 مدن. نصيب كل مدينة = تبرعات رمضان 1447 من Mixpanel `$city` (الرياض 58.9% · جدة 21.4% · الدمام والخبر 8.9% · المدينة 4.4% · مكة 0.6% · أبها 0.5%) — ثابت في `PR_CITIES`. |
+| 19 الطيار الآلي | نوتيفيكيشن `autopilot` → شريط فوق «أداء الحملات» [موافق][لأ][رقم تاني] — **في الموسم بس** | camp-alerts v6 (لو `config/season` شغال) يشغّل `autopilot_scan(client)` (service role بس): من `camp_capacity` + `camp_saturation` — «over» = عدّت السقف ×1.1 وآخر ريال تحت الحد → ×max(سقف, 0.7)؛ «room» = آخر ريال ≥ 1.15×الحد وبتصرف ≥ 80% ومش متشبّعة → ×1.25 لحد السقف. ميزانية الحملة (CBO) أو الـ Ad set الشغال الوحيد (ABO)، مدوّرة لـ 10. اقتراح واحد لكل حملة كل 3 ساعات، اللي ما اتردّش عليه في ساعتين = expired. **مفيش تطبيق من السيرفر**: الموافقة من الصفحة → `cpDo` (campchg + camp-apply؛ تيك توك في الطابور). لو الميزانية اتغيرت من ساعة الاقتراح الصفحة بتلغيه. الجدول `autopilot_props`. |
+
+ترقية الإعدادات `sectionsV 11`: بتزوّد «الهجري» و«آخر 7 أيام» و«سقف الحملات» قبل «أفضل الأوقات» في نظرة عامة لو مش موجودين.
+
 ### خطة الساعات + سجل التغييرات بالمصدر (Dec 12 2026)
 - «أفضل الأوقات والمنصات» gets **⏱ خطة الساعات** (`hourPlanHtml`), season-only (`srAgg()` = config/season). It reads the last 30 days of snapshots through `hourBuckets`. Each hour is rated against the 30-day average ROAS: 🟢 peak (≥1.2×) means scale, 🔴 dead (≤0.7×) means cut, 🟠 normal, ⬜ low spend (<1.5% of spend or <3 days). The view has a 24-hour strip and a table of peak/dead blocks (spend/day, revenue/day, ROAS, cost per order). Two exact-number tips: raise budgets an hour before the peak, and move half the dead-hours daily spend to the peak or switch those hours off with day-parting. It needs ≥5 days of snapshots and flags medium confidence under 14 days. Outside season it shows one line saying it turns on with وضع الموسم.
 - «أفضل يوم في الأسبوع» now needs each weekday ≥2 times (was 1).
@@ -2317,3 +2331,5 @@ TikTok's ad list now shows every creative in the account (ملبي: «Total of 8
 
 ### Dec 10 2026 — شريط هدف الموسم بالرقم بالظبط
 «جبت» و«باقي» بقوا بالريال بالظبط (مش «2 ألف»)، والنسبة مابتتقرّبش لـ 0.0% لما تكون صغيرة (`sgPct`: 0.0123%، 12.35%). الهدف نفسه لسه «17 مليون».
+
+> تنبيه أسماء (Dec 12): `apBar()` = شريط تطبيق الموبايل/الآيباد — شريط الطيار الآلي اسمه `aplBar(cid)` (وكل حاجته `apl*`). اسم مكرر لـ function بيكسر الأقدم من غير أي syntax error.
