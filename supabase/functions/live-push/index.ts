@@ -11,7 +11,7 @@
 // Nothing on any ad account is changed. Heartbeat + per-source state: docs sys/live_sync.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const VERSION = "1.4.1";
+const VERSION = "1.5.0";
 const env = (k: string) => Deno.env.get(k) || "";
 const SB_URL = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
 const sb = createClient(SB_URL, SRK, { auth: { persistSession: false } });
@@ -105,9 +105,28 @@ async function epTiktok(b: any) {
   const { data, error } = await sb.rpc("live_tiktok_merge", { p_client: cfg.client, p_account: acc, p_date: date, p_currency: cfg.currency, p_rows: out });
   if (error) throw new E(500, "db", "خطأ في الدمج: " + error.message);
   const struct = await ttStruct(cfg.client, acc, b?.struct);
+  if (date === T) await ttHourly(cfg.client, date, out);
   await rebuild(cfg.client, date);
   await mark("tiktok_" + cfg.client, { ok_at: Date.now(), state: "ok", detail: null, [date === T ? "today" : "yesterday"]: { date, spend: sum, rows: out.length, at: Date.now() } });
   return { client: cfg.client, date, page_spend: total, struct, ...(data as Record<string, unknown>) };
+}
+
+// 1.5.0 (Dec 12 2026, «أسرع وأدق للموسم»): TikTok's cumulative spend for TODAY per campaign → public.camp_hourly, one row per
+// 15-minute bucket (same shape camp-refresh writes for Meta + Snap), so «سرعة الصرف» and the spike alert cover TikTok too.
+async function ttHourly(client: string, day: string, out: any[]) {
+  const nowMs = Date.now(), ts = new Date(Math.floor(nowMs / 900e3) * 900e3).toISOString(), hour = new Date(nowMs + 3 * 3600e3).getUTCHours();
+  const agg: Record<string, any> = {};
+  for (const r of out) {
+    const cno = (String(r.campaign_name || r.ad_name || "").match(/[A-Z]{2,4}-\d{4,6}/) || [null])[0];
+    const k = String(r.campaign_id || cno || ""); if (!k) continue;
+    const a = agg[k] || (agg[k] = { client_id: client, platform: "tiktok", campaign_id: k, camp_no: cno, date: day, ts, hour, spend: 0, impressions: 0, clicks: 0, link_clicks: 0 });
+    a.spend += r.spend || 0; a.impressions += r.impressions || 0; a.clicks += r.clicks || 0; a.link_clicks += r.clicks || 0;
+    if (!a.camp_no && cno) a.camp_no = cno;
+  }
+  const list = Object.values(agg).map((a: any) => ({ ...a, spend: Math.round(a.spend * 100) / 100 }));
+  if (!list.length) return;
+  const { error } = await sb.from("camp_hourly").upsert(list, { onConflict: "client_id,platform,campaign_id,ts" });
+  if (error) console.log("camp_hourly tiktok", error.message);   // never blocks the spend write
 }
 
 // 1.4.0: campaign + ad group status / daily budget / bid as the Ads Manager rows show them → camp_struct (upsert, never delete)
