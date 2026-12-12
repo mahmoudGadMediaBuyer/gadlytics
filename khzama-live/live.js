@@ -25,6 +25,7 @@ const LIVE_SOURCES = [
 ];
 const ASA_URL = 'https://app-ads.apple.com/cm/app/19271690/report';
 const TT_URL = (acc, d) => `https://ads.tiktok.com/i18n/manage/creative?aadvid=${acc}&st=${d}&et=${d}`;
+const TT_CAMP_URL = (acc, d) => `https://ads.tiktok.com/i18n/manage/campaign?aadvid=${acc}&st=${d}&et=${d}`;
 const BK_URL = 'https://dashboard.dimaan.sa/admin/marketing/statistics';
 const SL_URL = 'https://s.salla.sa/reports';
 
@@ -37,7 +38,26 @@ async function liveApi(path, body) {
 }
 
 // ───────── page readers (chrome.scripting.executeScript, world MAIN) — they only read what is on screen ─────────
-async function readTikTokPage(acc, day) {
+// 1.9.10 (Dec 11 2026): the creative list's footer no longer shows the day's spend («Total of 889 creatives - -») and the table
+// lost its shadow-root scroller, so every TikTok read was «partial (scroller)» since Dec 10 16:57. The CAMPAIGN list still shows
+// the account's spend in its footer («Total of 351 campaigns - 1,000.58 SAR»): read that first, then the creative list must add up to it.
+async function readTikTokTotal(acc, day) {
+  if (/login|passport|signin/i.test(location.pathname) || document.querySelector('input[type=password]')) return { state: 'login' };
+  const q = new URLSearchParams(location.search);
+  if (!/\/manage\/campaign/.test(location.pathname)) return { state: 'wrong-page', path: location.pathname };
+  if (q.get('aadvid') !== acc || q.get('st') !== day || q.get('et') !== day) return { state: 'wrong-page', path: 'params' };
+  const root = document.querySelector('[data-testid=campaign-list-main-table]');
+  if (!root) return { state: 'not-ready' };
+  let f = root[Object.keys(root).find((x) => x.startsWith('__reactFiber'))], p = null;
+  for (let j = 0; j < 60 && f; j++, f = f.return) { const mp = f.memoizedProps; if (mp && Array.isArray(mp.dataSource) && Array.isArray(mp.columns)) { p = mp; break; } }
+  if (!p || p.loading) return { state: 'not-ready' };
+  const t = document.body.innerText.replace(/\s+/g, ' ');
+  const m = /Total of [\d,]+ campaigns?\s*(?:-\s*)?([\d,]+\.\d+) ([A-Z]{3})/.exec(t);
+  if (!m) { if (/Total of [\d,]+ campaigns?\s*-\s*-/.test(t)) return { state: 'ok', v: 0, cur: null }; return { state: 'not-ready', path: 'total' }; }
+  return { state: 'ok', v: Number(m[1].replace(/,/g, '')), cur: m[2] };
+}
+
+async function readTikTokPage(acc, day, expect) {
   // 1.9.0: campaign + ad group status / daily budget / bid from the same rows (opt_status "0" = on, "1" = off) → camp_struct
   const ttStruct = (list) => {
     const out = [], seen = new Set(), nb = (v) => { const x = Number(String(v ?? '').replace(/,/g, '')); return isFinite(x) && x > 0 ? x : null; };
@@ -81,11 +101,14 @@ async function readTikTokPage(acc, day) {
   // spend and the read is complete without scrolling 888 rows.
   const n0 = (s) => Number(String(s ?? '').replace(/,/g, '')) || 0;
   const foot = (() => { const t = document.body.innerText.replace(/\s+/g, ' '), i = t.search(/Total of [\d,]+ /); if (i < 0) return null;
-    const m = /([\d,]+\.\d+) ([A-Z]{3})/.exec(t.slice(i, i + 300)); return m ? { v: n0(m[1]), cur: m[2] } : null; })();
+    const m = /^Total of [\d,]+ \S+\s*(?:-\s*)?([\d,]+\.\d+) ([A-Z]{3})/.exec(t.slice(i, i + 300)); return m ? { v: n0(m[1]), cur: m[2] } : null; })()
+    || (expect && typeof expect.v === 'number' ? { v: expect.v, cur: expect.cur, ext: true } : null);                 // 1.9.10: total from the campaign list
   const covered = (q) => { if (!q || q.loading || !foot) return false;
     const ads = q.dataSource.filter((x) => x && x.ad_id && x.campaign_id);
     if (ads.some((x) => x.stat_cost === undefined)) return false;
     const s = ads.reduce((a, x) => a + n0(x.stat_cost), 0);
+    // the campaign total was read a few seconds earlier and spend only grows → from it, accept a sum at or a little above it
+    if (foot.ext) return s >= foot.v - 0.05 - foot.v * 0.001 && s <= foot.v * 1.03 + 1;
     return Math.abs(s - foot.v) <= 0.05 + foot.v * 0.001; };
   const totN = (() => { const lf = [...document.querySelectorAll('*')].find((e) => e.children.length === 0 && /^Total of \d/.test(e.textContent.trim()));
     return lf ? n0((/^Total of ([\d,]+)/.exec(lf.textContent.trim()) || [])[1]) : 0; })();
@@ -96,7 +119,16 @@ async function readTikTokPage(acc, day) {
     const findP = () => { let f = root[Object.keys(root).find((x) => x.startsWith('__reactFiber'))];
       for (let j = 0; j < 60 && f; j++, f = f.return) { const mp = f.memoizedProps; if (mp && Array.isArray(mp.dataSource) && Array.isArray(mp.columns)) return mp; } return null; };
     const w = root.shadowRoot && root.shadowRoot.querySelector('.table__wrapper');
-    if (!w) return { state: 'partial', path: 'scroller' };
+    if (!w) {                                                                         // 1.9.10: no scroller any more → ask the table for the next chunk itself
+      for (let i = 0; i < 15; i++) {
+        const q = findP(); if (!q) return { state: 'not-ready', path: 'table' };
+        p = q; if (covered(p)) break;
+        if (!p.loading && typeof p.onHitBottom === 'function') p.onHitBottom();
+        await sleep(1200);
+      }
+      p = findP() || p;
+      if (!covered(p)) return { state: 'partial', path: foot ? 'sum' : 'no-total' };
+    } else {
     let last = p.dataSource.length, same = 0;
     for (let i = 0; i < 200; i++) {
       // nudge up then back to the bottom — scrolling to the same bottom twice does not ask for the next chunk (tested Dec 3: 20 → 40 → 49)
@@ -114,6 +146,7 @@ async function readTikTokPage(acc, day) {
     const tot = lf ? Number((/^Total of ([\d,]+)/.exec(lf.textContent.trim()) || [])[1].replace(/,/g, '')) : 0;
     if (!covered(p) && (tot ? p.dataSource.length < tot : p.dataSource.length % 20 === 0)) return { state: 'partial', path: p.dataSource.length + (tot ? ' من ' + tot : '') + ' صف' };
     window.__gadTtOk = location.search + '|' + p.dataSource.length;
+    }
   }
   if (needLoad(p)) return { state: 'partial', path: 'list' };
   if (!p || p.loading) return { state: 'not-ready' };
@@ -278,7 +311,12 @@ async function liveTab(key) {
   if (m[key] != null) {
     try { const t = await chrome.tabs.get(m[key]); if (t.pinned) return t; } catch { /* closed */ }
   }
-  const t = await chrome.tabs.create({ url: 'about:blank', pinned: true, active: false });
+  let t = null, last = null;                                                        // 1.9.12: retry while a tab is being dragged
+  for (let k = 0; k < 6 && !t; k++) {
+    if (k) await new Promise((r) => setTimeout(r, 1000 * k));
+    try { t = await chrome.tabs.create({ url: 'about:blank', pinned: true, active: false }); } catch (e) { last = e; if (!/cannot be edited|dragging/i.test(String(e && e.message || e))) throw e; }
+  }
+  if (!t) throw last;
   await pinAdd(t.id);                                                               // 1.9.4: the id can no longer be lost
   try { await chrome.tabs.update(t.id, { autoDiscardable: false }); } catch { /* */ }
   liveTabQ = liveTabQ.catch(() => {}).then(async () => { const now = (await get('liveTabs')).liveTabs || {}; await set({ liveTabs: { ...now, [key]: t.id } }); });
@@ -286,6 +324,14 @@ async function liveTab(key) {
   return t;
 }
 async function liveOpen(url, key) {
+  if (await warmOn()) {                                                             // 1.9.12: the warm window — reload, never open/close
+    const t = await warmTab(key, url);
+    if (t.fresh) return t.id;
+    const wait = loaded(t.id);
+    if (t.url && t.url.startsWith(url)) await chrome.tabs.reload(t.id); else await chrome.tabs.update(t.id, { url });
+    await wait;
+    return t.id;
+  }
   const t = await liveTab(key), wait = loaded(t.id);
   // season mode (1.8.0): the tab stays on its page between runs — same page → reload (cached app, no blank start); else navigate
   if (t.url && t.url.startsWith(url)) await chrome.tabs.reload(t.id);
@@ -295,13 +341,14 @@ async function liveOpen(url, key) {
   return t.id;
 }
 async function liveRead(tabId, func, args, tries = 25) {
-  let last = 'not-ready';
+  let last = 'not-ready', loginHits = 0;                                              // 1.9.11: a login page must persist ~8 s before we believe it
   for (let i = 0; i < tries * 2; i++) {
     await sleep(1000);                                                                // 1.7.0: checks every second (was every 2)
     let r;
-    try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func, args: args || [] }); } catch (e) { last = String(e.message || e); continue; }
+    try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func, args: args || [] }); } catch (e) { last = String(e.message || e); if (/no tab with id/i.test(last)) break; continue; }   // 1.9.9: tab gone → stop waiting, the caller reopens
     if (!r) continue;
-    if (r.state === 'login') throw new LoginNeeded('login');
+    if (r.state === 'login') { if (++loginHits >= 8) throw new LoginNeeded('login'); last = 'login?'; continue; }
+    loginHits = 0;
     if (r.state === 'ok') return r;
     last = r.state + (r.path ? ' ' + r.path : '');
   }
@@ -309,13 +356,28 @@ async function liveRead(tabId, func, args, tries = 25) {
   throw new Error('الصفحة محمّلتش (' + last + ')');
 }
 
+// 1.9.9 (Dec 11 2026): the reader tabs were disappearing mid-read («No tab with id») and every Chrome source (TikTok both clients,
+// Salla, Apple Ads) failed for days while only the backend (no tab) kept working. Now a vanished tab is reopened and the read
+// retried, up to 3 times, instead of failing the whole source.
+async function openRead(url, key, func, args, tries) {
+  for (let a = 0; ; a++) {
+    const tabId = await liveOpen(url, key);
+    try { return { tabId, r: await liveRead(tabId, func, args, tries) }; }
+    catch (e) {
+      if (a >= 2 || !/no tab with id/i.test(String(e.message || e))) throw e;
+      const { liveTabs } = await get('liveTabs'), m = { ...(liveTabs || {}) }; delete m[key]; await set({ liveTabs: m }); await warmForget(key);
+      await sleep(1500);
+    }
+  }
+}
+
 async function liveSource(src, T, Y, days) {
   const days0 = days;
   if (src.kind === 'tiktok') {
     const out = [];
     for (const d of days || [T, Y]) {
-      const tabId = await liveOpen(TT_URL(src.acc, d), src.id);
-      const r = await liveRead(tabId, readTikTokPage, [src.acc, d]);
+      const { r: tt } = await openRead(TT_CAMP_URL(src.acc, d), src.id + ':camp', readTikTokTotal, [src.acc, d]);   // 1.9.10
+      const { r } = await openRead(TT_URL(src.acc, d), src.id, readTikTokPage, [src.acc, d, { v: tt.v, cur: tt.cur }]);
       const res = await liveApi('/tiktok', { account_id: src.acc, date: d, currency: r.currency, total: r.total, rows: r.rows, struct: r.struct || [] });
       if (res.status === 429) { out.push(d + ': بدري'); continue; }
       if (!res.ok) throw new Error((res.error_ar || 'HTTP ' + res.status) + ' (' + d + ')');
@@ -324,9 +386,9 @@ async function liveSource(src, T, Y, days) {
     return out;
   }
   if (src.kind === 'asa') {                                                         // 1.9.0: today, then yesterday, in the same tab
-    const tabId = await liveOpen(ASA_URL, src.id), out = [];
+    const out = [];
     for (const d of days || [T, Y]) {
-      const r = await liveRead(tabId, readAsaPage, [d === T ? 'Today' : 'Yesterday'], 30);
+      const { r } = await openRead(ASA_URL, src.id, readAsaPage, [d === T ? 'Today' : 'Yesterday'], 30);
       const res = await liveApi('/asa', { date: d, tz: r.tz, currency: r.currency, total: r.total, rows: r.rows });
       if (res.status === 429) { out.push(d + ': بدري'); continue; }
       if (!res.ok) throw new Error((res.error_ar || 'HTTP ' + res.status) + ' (' + d + ')');
@@ -335,15 +397,14 @@ async function liveSource(src, T, Y, days) {
     return out;
   }
   if (src.kind === 'salla') {                                                       // 1.9.2: reports page, today (+ yesterday) in one tab
-    const tabId = await liveOpen(SL_URL, src.id), days = [];
-    for (const d of days0 || [T, Y]) { const r = await liveRead(tabId, readSallaPage, [d === T ? 'اليوم' : 'بالأمس', d], 25); days.push({ date: d, orders: r.orders, revenue: r.revenue }); }
+    const days = [];
+    for (const d of days0 || [T, Y]) { const { r } = await openRead(SL_URL, src.id, readSallaPage, [d === T ? 'اليوم' : 'بالأمس', d], 25); days.push({ date: d, orders: r.orders, revenue: r.revenue }); }
     const res = await liveApi('/salla', { days });
     if (res.status === 429) return ['بدري'];
     if (!res.ok) throw new Error(res.error_ar || 'HTTP ' + res.status);
     return days;
   }
-  const tabId = await liveOpen(BK_URL, src.id);
-  const r = await liveRead(tabId, readBackendPage, [], 20);
+  const { r } = await openRead(BK_URL, src.id, readBackendPage, [], 20);
   const res = await liveApi('/backend', { days: r.days });
   if (res.status === 429) return ['بدري'];
   if (!res.ok) throw new Error(res.error_ar || 'HTTP ' + res.status);
@@ -365,7 +426,7 @@ async function liveRun(reason, reqAt) {
     { // open the per-source tabs one by one first (parallel creation would race on storage); the old single tab becomes the first one
       const { liveTabs, liveTabId } = await get(['liveTabs', 'liveTabId']);
       if (liveTabId != null && !(liveTabs || {})[LIVE_SOURCES[0].id]) await set({ liveTabs: { ...(liveTabs || {}), [LIVE_SOURCES[0].id]: liveTabId }, liveTabId: null });
-      for (const src of LIVE_SOURCES) if (!(st[src.id] || {}).off) await liveTab(src.id);
+      if (!(await warmOn())) for (const src of LIVE_SOURCES) if (!(st[src.id] || {}).off) await liveTab(src.id);
     }
     const inSeason = !!(await get('liveSeason')).liveSeason;
     await Promise.all(LIVE_SOURCES.map(async (src) => {                            // 1.7.0: all sources at once, each in its own tab
@@ -375,17 +436,20 @@ async function liveRun(reason, reqAt) {
       if ((cur.fails || 0) >= 5 && reason === 'timer' && Date.now() - (cur.errAt || 0) < 60 * MIN) return;   // keeps failing → once an hour
       // a site press needs TODAY fast; yesterday is re-read only if it is older than 30 min (timer runs always read both)
       const skipY = (reason === 'site' || inSeason) && cur.yAt && Date.now() - cur.yAt < 30 * MIN;   // season runs every minute: yesterday every 30 min is enough
+      const t0 = Date.now(), mode = (await warmOn()) ? 'warm' : 'cold';
       try {
         const r = await liveSource(src, T, Y, skipY ? [T] : [T, Y]);
+        await perfNote(src.id, Date.now() - t0, mode + (skipY ? '' : '+y'));
         st[src.id] = { ...cur, okAt: Date.now(), err: null, login: false, fails: 0, last: r, yAt: skipY ? cur.yAt : Date.now() };
         summary[src.id] = 'ok';
         if (cur.login || (cur.fails || 0) >= 3) await liveApi('/status', { source: src.id, state: 'ok' }).catch(() => {});
       } catch (e) {
         if (e instanceof LoginNeeded) {
-          st[src.id] = { ...cur, login: true, loginAt: Date.now(), err: 'محتاج تسجيل دخول' };
+          st[src.id] = { ...cur, login: true, loginAt: Date.now(), err: 'محتاج تسجيل دخول', errAt: Date.now() };
           summary[src.id] = 'login';
           if (!cur.login) await liveApi('/status', { source: src.id, state: 'login_required', detail: 'login page' }).catch(() => {});
         } else {
+          await perfNote(src.id, Date.now() - t0, mode, false);
           const fails = (cur.fails || 0) + 1, msg = String(e.message || e).slice(0, 220);
           st[src.id] = { ...cur, fails, err: msg, errAt: Date.now() };
           summary[src.id] = 'error: ' + msg; errs[src.id] = msg;            // 1.9.2: the reason travels with the run summary (sys/live_sync run.summary)
@@ -394,6 +458,8 @@ async function liveRun(reason, reqAt) {
       }
       await set({ liveSrc: st });
     }));
+    { const { perf } = await get('perf');                                          // 1.9.12: read times (w=warm, c=cold, !=failed) travel to sys/live_sync for the comparison
+      summary._perf = Object.fromEntries(Object.entries(perf || {}).map(([k, a]) => [k, a.slice(-15).map((x) => x.mode[0] + (x.mode.endsWith('+y') ? 'y' : '') + (x.ok ? '' : '!') + x.ms + '@' + new Date(x.at + 3 * 3600e3).toISOString().slice(11, 16))])); }
     await liveApi('/done', { req_at: reqAt || 0, summary, errs, interval_min: s.liveInterval || 5, enabled: s.liveOn !== false }).catch(() => {});
     await set({ liveLast: { at: Date.now(), reason, summary } });
   } catch (e) {
@@ -435,6 +501,8 @@ async function liveTick(force) {
     if (season) tick(true).catch(() => {});                                       // season: Khzama donations now too, not at its next 2-min tick
     if (s.liveOn !== false || force) return liveRun('site', camp);
   }
+  // 1.9.12 (Dec 12 2026): in season the Khzama donations are read every minute too (its own alarm stays 2 min outside season)
+  if (season) { const k = await get(['last', 'busy']); if (!(k.busy && Date.now() - k.busy < 4 * MIN) && (!k.last || Date.now() - k.last.at >= 55e3)) tick(false).catch(() => {}); }
   if (s.liveOn === false && !force) return;
   const every = (season ? 1 : (s.liveInterval || 5)) * MIN;                       // season: every minute
   if (force || !s.liveLast || Date.now() - s.liveLast.at >= every - 20e3) return liveRun(force ? 'manual' : 'timer', 0);

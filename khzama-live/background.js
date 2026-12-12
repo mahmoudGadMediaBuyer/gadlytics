@@ -1,10 +1,11 @@
 // GADLYTICS · خزامى لحظي — every 2 minutes: load today's Khzama links (1.9.5: the SaaS dashboard's chart view by link, amounts + donations), read the rows the page
 // already rendered (reader.js, world MAIN), and POST them to gad-api /khzama/push as a complete snapshot of the day.
-// Never touches Khzama cookies, storage, tokens or headers. This loop never types anything into Khzama.
+// Never touches Khzama cookies or headers and never types anything into Khzama. 1.9.12: in the warm window (warm.js) the signed-in
+// page asks Khzama's own links API with its own session — the token is read and used inside that page only, never sent anywhere else.
 // links.js is the second job: it registers the affiliate links of campaign builds, one tab of its own per campaign.
 // launchtool.js is the third: it runs the Tamkeen launch tool for campaign builds, one tab of its own per campaign.
 // live.js is the fourth: «تحديث تلقائي» — TikTok Ads Manager (ديمان + ملبي) and the ديمان backend, read from the page (1.6.0).
-importScripts('reader.js', 'links.js', 'launchtool.js', 'live.js');
+importScripts('reader.js', 'warm.js', 'links.js', 'launchtool.js', 'live.js');
 // sitebridge.js (content script on the GADLYTICS site, 1.7.0) only forwards «the user pressed refresh» — it reads nothing.
 
 const API = 'https://ibpwudzjwjraqhfdmzet.supabase.co/functions/v1/gad-api';
@@ -65,9 +66,16 @@ async function kzTab() {
       if (t.pinned && (!t.url || t.url === 'about:blank' || t.url.includes('admin.molabi.sa'))) return t;
     } catch { /* closed */ }
   }
-  const t = await chrome.tabs.create({ url: 'about:blank', pinned: true, active: false });
+  // 1.9.12 (Dec 12 2026, «أسرع وأدق للموسم»): Chrome refuses tab edits while a tab is being dragged («Tabs cannot be edited
+  // right now») — that one error stopped the Khzama read for ~40 min on Dec 12. Retry it here for ~6 s instead of failing the run.
+  let t = null, last = null;
+  for (let k = 0; k < 6 && !t; k++) {
+    if (k) await sleep(1000 * k);
+    try { t = await chrome.tabs.create({ url: 'about:blank', pinned: true, active: false }); } catch (e) { last = e; if (!tabTransient(e)) throw e; }
+  }
+  if (!t) throw last;
   await pinAdd(t.id);
-  await chrome.tabs.update(t.id, { autoDiscardable: false });
+  for (let k = 0; k < 4; k++) { try { await chrome.tabs.update(t.id, { autoDiscardable: false }); break; } catch (e) { if (!tabTransient(e)) break; await sleep(800); } }
   await set({ tabId: t.id });
   return t;
 }
@@ -240,9 +248,51 @@ async function realIds(tabId, titles) {
   return map;
 }
 
-// a whole day → [{link_id, title, donations, amount}] — two chart reads (amounts + donation counts) that must agree
+// 1.9.8: the links table, 1,000 per page, inside the day — one load usually holds every link with a donation; the rows read
+// must add up to the page's own «المجموع» (all matching links), otherwise the next page is opened («صفحة N» button) until they do.
+const tableUrl = (d) => `${KZ2}?donationsFrom=${d}T00%3A00&donationsTo=${addDays(d, 1)}T00%3A00&pageSize=1000`;
+async function readTable(tabId, d) {
+  const url = tableUrl(d), wait = loaded(tabId);
+  const t = await chrome.tabs.get(tabId);
+  if (t.url === url) await chrome.tabs.reload(tabId); else await chrome.tabs.update(tabId, { url });
+  await wait;
+  const got = new Map(); let page = 1, last = 'not-ready', prevFirst = null, info = null;
+  for (let i = 0; i < 45; i++) {
+    await sleep(2000);
+    let r;
+    try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func: readKhzamaTable }); } catch (e) { last = String(e.message || e); continue; }
+    if (!r) continue;
+    if (r.state === 'login') throw new LoginNeeded('login');
+    last = r.state;
+    if (r.state !== 'ok') continue;
+    if (r.from !== d + 'T00:00' || r.to !== addDays(d, 1) + 'T00:00' || r.size !== '1000') { last = 'الصفحة مش على اليوم/الحجم المطلوب'; continue; }
+    if (page > 1 && r.first === prevFirst) continue;                                   // next page not shown yet
+    info = r;
+    for (const [id, title, dn, am] of r.rows) got.set(id, { link_id: id, title, donations: dn, amount: am });
+    const rows = [...got.values()];
+    const sd = rows.reduce((a, x) => a + x.donations, 0), sa = Math.round(rows.reduce((a, x) => a + x.amount, 0) * 100) / 100;
+    if (sd === r.sumD && Math.abs(sa - r.sumA) < 0.5) return { rows, pages: page, total: r.links };
+    const maxPage = Math.ceil(r.links / 1000);
+    if (page >= maxPage) throw new Error(`مجموع خزامى مش مطابق: ${sd}/${sa} من ${r.sumD}/${r.sumA}`);
+    page++; prevFirst = r.first; last = 'صفحة ' + page;
+    try {
+      await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', args: [page], func: (n) => {
+        const b = [...document.querySelectorAll('button')].find((e) => (e.getAttribute('aria-label') || e.textContent).trim() === 'صفحة ' + n || e.textContent.trim() === String(n));
+        if (b) b.click(); return !!b; } });
+    } catch (e) { last = String(e.message || e); }
+  }
+  throw new Error(`جدول خزامى محمّلش (${last})`);
+}
+
+// a whole day → [{link_id, title, donations, amount}]. 1.9.8: the table first; the old chart path only if the table fails.
 async function readDay(d) {
+  if (await warmOn()) {                                                    // 1.9.12: the warm tab + Khzama's own API (~1.5–2.5 s)
+    try { return await kzWarmRead(d); }
+    catch (e) { if (e instanceof LoginNeeded) throw e; console.warn('warm read failed, page reader fallback:', e); }
+  }
   const tab = await kzTab();
+  try { return await readTable(tab.id, d); }
+  catch (e) { if (e instanceof LoginNeeded) throw e; console.warn('table read failed, chart fallback:', e); }
   const am = await readChart(tab.id, d, 'amount'), dn = await readChart(tab.id, d, 'donations');
   if (am.total !== dn.total) throw new Error('عدد الروابط اتغير في نص السحبة');
   const A = new Map(am.rows), D = new Map(dn.rows), rows = [];
@@ -278,7 +328,10 @@ async function tick(manual = false) {
     const days = s.finalDone !== Y || s.kzWin !== 'riyadh' ? [Y, T] : [T];
     let pushedAt = 0;
     for (const d of days) {
-      const { rows, pages } = await readDay(d);
+      const t0 = Date.now(); let got;
+      try { got = await readDay(d); } catch (e) { await perfNote('kz', Date.now() - t0, 'fail', false); throw e; }
+      const { rows, pages } = got;
+      await perfNote('kz', Date.now() - t0, got.mode || 'cold');
       if (pushedAt) await sleep(Math.max(0, 31e3 - (Date.now() - pushedAt)));   // server: 1 push / 30 s
       const r = await api('/khzama/push', { date: d, complete: true, rows });
       pushedAt = Date.now();
@@ -294,7 +347,8 @@ async function tick(manual = false) {
       await set({ paused: 'login', loginCheckAt: Date.now(), lastError: { at: Date.now(), msg: 'خزامى محتاج تسجيل دخول' } });
       if (!s.loginReported) { await api('/khzama/status', { state: 'login_required', detail: 'login page' }).catch(() => {}); await set({ loginReported: true }); }
     } else {
-      const fails = (s.fails || 0) + 1, msg = String(e.message || e).slice(0, 250);
+      const msg = String(e.message || e).slice(0, 250), soft = /tabs cannot be edited|dragging a tab/i.test(msg);   // 1.9.12: a dragged tab is not a failure
+      const fails = soft ? (s.fails || 0) : (s.fails || 0) + 1;
       await set({ fails, nextTryAt: Date.now() + Math.min(16, 2 ** fails - 2) * MIN, lastError: { at: Date.now(), msg } });   // 0, 2, 6, 14, 16 min
       if (fails >= 3 && !s.errorReported && !/مفيش مفتاح/.test(msg)) { await api('/khzama/status', { state: 'error', detail: msg }).catch(() => {}); await set({ errorReported: true }); }
     }
@@ -321,13 +375,18 @@ async function ensureAlarm() {
   if (!(await chrome.alarms.get(ALARM))) chrome.alarms.create(ALARM, { periodInMinutes: 2, delayInMinutes: 0.2 });
 }
 
-chrome.runtime.onInstalled.addListener(() => { ensureAlarm(); liveAlarm(); pinLegacySweep().catch(() => {}); pinSweep().catch(() => {}); });
-chrome.runtime.onStartup.addListener(() => { ensureAlarm(); liveAlarm(); chrome.storage.session.set({ running: 0, liveRunning: 0 }).then(() => pinSweep()).catch(() => {}); });
+chrome.runtime.onInstalled.addListener(() => { warmOn().then((on) => on ? null : warmClose()).catch(() => {}); ensureAlarm(); liveAlarm(); pinLegacySweep().catch(() => {}); pinSweep().catch(() => {}); });
+chrome.runtime.onStartup.addListener(() => { warmOn().then((on) => on ? null : warmClose()).catch(() => {}); ensureAlarm(); liveAlarm(); chrome.storage.session.set({ running: 0, liveRunning: 0 }).then(() => pinSweep()).catch(() => {}); });
 chrome.alarms.onAlarm.addListener((a) => { pinSweep().catch(() => {}); if (a.name === ALARM) tick(); if (a.name === LIVE_ALARM) liveTick(false); });
 chrome.runtime.onMessage.addListener((m, _s, reply) => {
   if (m?.cmd === 'run') { tick(true).then(() => reply({ ok: true })); return true; }
   if (m?.cmd === 'badge') { badge().then(() => reply({ ok: true })); return true; }
   if (m?.cmd === 'live-run') { liveTick(true).then(() => reply({ ok: true })); return true; }
+  // 1.9.12: the warm-window test, through sitebridge.js (GADLYTICS site only)
+  if (m?.cmd === 'warm-mode') { set({ warmMode: !!m.on }).then(() => (m.on ? null : warmClose())).then(() => reply({ warmMode: !!m.on })); return true; }
+  if (m?.cmd === 'warm-perf') { get(['perf', 'warmMode', 'warmWinId', 'warmTabs']).then((x) => reply({ ...x, version: chrome.runtime.getManifest().version })); return true; }
+  if (m?.cmd === 'warm-kz') { tick(true).then(() => get(['perf', 'last', 'lastError'])).then((x) => reply(x)); return true; }
+  if (m?.cmd === 'warm-live') { liveTick(true).then(() => get(['perf', 'liveLast'])).then((x) => reply(x)); return true; }
   if (m?.cmd === 'live-site') { liveTick(false).then(() => reply({ ok: true })); return true; }   // sitebridge.js: «تحديث الأرقام» pressed on this Mac
 });
 ensureAlarm();

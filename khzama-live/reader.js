@@ -70,3 +70,29 @@ function readKhzamaIds() {
   }
   return { state: 'not-ready' };
 }
+
+// 1.9.8 (Dec 11 2026): the chart view now holds only 100 records ("يشمل كل السجلات المطابقة (100)") while there are 2,690+ links,
+// so the reader uses the links TABLE with ?pageSize=1000 instead. Inside the chosen period (donationsFrom/To) every row carries
+// numberOfDonations + totalDonationAmount for that period AND the real link id. The footer row «المجموع» is the total of ALL
+// matching links (not only the page shown) — the read is complete only when the rows read add up to it. React props, no network.
+function readKhzamaTable() {
+  if (document.querySelector('input[type=password]') || /login|signin|auth/i.test(location.pathname)) return { state: 'login' };
+  const q = new URLSearchParams(location.search), txt = document.body.innerText;
+  const num = (x) => Number(String(x).replace(/[,٬]/g, ''));
+  const tr = document.querySelector('table tbody tr');
+  if (!tr) return { state: 'not-ready' };
+  const k = Object.keys(tr).find((x) => x.startsWith('__reactFiber'));
+  let f = k && tr[k], p = null;
+  for (let i = 0; i < 60 && f; i++, f = f.return) { const m = f.memoizedProps || {}; if (Array.isArray(m.data) && m.data.length && m.data[0] && 'numberOfDonations' in m.data[0]) { p = m; break; } }
+  if (!p) return { state: 'not-ready' };
+  if (p.isLoading || p.isFetching) return { state: 'loading' };
+  const sm = /لا الصفحة المعروضة\.\s*([\d,٬]+)\s+([\d,٬]+)\s+([\d,٬.]+)/.exec(txt);
+  const tm = /الإجمالي\s*([\d,٬]+)/.exec(txt);
+  if (!sm || !tm) return { state: 'not-ready' };
+  const rows = p.data.filter((r) => Number(r.numberOfDonations) > 0 || Number(r.totalDonationAmount) > 0)
+    .map((r) => [String(r.id), String(r.title), Number(r.numberOfDonations) || 0, Number(r.totalDonationAmount) || 0]);
+  return {
+    state: 'ok', from: q.get('donationsFrom'), to: q.get('donationsTo'), size: q.get('pageSize'),
+    first: String(p.data[0].id), n: p.data.length, links: num(tm[1]), sumD: num(sm[2]), sumA: num(sm[3]), rows,
+  };
+}
