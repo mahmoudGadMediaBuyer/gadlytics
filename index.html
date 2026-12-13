@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261213121557">
+<meta name="gad-build" content="20261213122215">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261213121557", last=0;
+(function(){ var B="20261213122215", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -15895,7 +15895,7 @@ function renderDonations(){ const cid=cpCid(); const C=CURR[S.cfg.settings.curre
     '<button class="btn" data-a="dnCsv">'+esc(L("نزّل CSV","Export CSV"))+"</button></div></div>";
   if(!rows.length) h+='<div class="kf-empty">'+esc(nf?L("مفيش تبرعات بالفلاتر دي.","No donations match these filters."):P.b<DN_START?L("الفترة دي قبل التسجيل بالدقيقة (13 ديسمبر).","Before minute logging (13 Dec)."):L("لسه مفيش تبرعات في الفترة دي.","No donations yet in this period."))+"</div>";
   else { h+='<div class="dn-tw"><div class="dn-t"><div class="dn-th">'+cols.map(c=>'<button data-a="dnSort" data-k="'+c[0]+'" class="'+(sk===c[0]?"on":"")+'">'+esc(L(c[1],c[2]))+(sk===c[0]?(dir<0?" ↓":" ↑"):"")+"</button>").join("")+"</div>"+
-      srt.slice(0,DN.lim).map(e=>{ const tm=(multi?dnDayLbl(e.date,1)+" · ":"")+(e._p===e._a?e._a:e._p+"–"+e._a);
+      srt.slice(0,DN.lim).map(e=>{ const tm=(e._p===e._a?e._a:e._a+"–"+e._p)+(multi?" · "+dnDayLbl(e.date,1):"");   /* Dec 13: الأصغر على اليمين (بيتقري من اليمين) */
         return '<button class="dn-r" data-a="dnOpen" data-k="'+esc((e.camp_no||"")+"|"+e.date)+'" title="'+esc(e.title||"")+'"><span class="dn-tm num">'+esc(tm)+'</span><span class="dn-pl">'+dnDot(e.platform)+esc(kfPlName(e.platform))+'</span><span class="dn-cd">'+esc(e.camp_no||e.code||"—")+'</span><span class="dn-st">'+esc(e.custom||"—")+'</span><span class="dn-vd num">'+esc(e._vid||"—")+(e._nv>1?"<small>+"+(e._nv-1)+"</small>":"")+'</span><span class="dn-pj">'+esc(e._proj||"—")+'</span><span class="dn-wh">'+esc(e._who||"—")+'</span><span class="dn-am num">'+fnum(Math.round(e._amt),0)+" "+esc(C)+(e._n>1?"<small>"+e._n+" "+esc(L("تبرعات","don."))+"</small>":"")+"</span>"+
           '<span class="dn-mb">'+dnDot(e.platform)+esc([e.camp_no||e.code,kfPlName(e.platform),e._proj,e._who].filter(Boolean).join(" · "))+"</span></button>"; }).join("")+"</div></div>";
     if(srt.length>DN.lim) h+='<button class="kf-more" data-a="dnMore">'+esc(L("اعرض أكتر","Show more"))+" ("+fnum(srt.length-DN.lim,0)+")</button>"; }
