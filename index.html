@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261213122215">
+<meta name="gad-build" content="20261213122530">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261213122215", last=0;
+(function(){ var B="20261213122530", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -1020,7 +1020,7 @@ html[data-theme="light"] .dn-d,html[data-theme="light"] .dn-n,html[data-theme="l
 .dn-shr em{font-style:normal;font-size:12px;color:var(--ink-3,#9CA2CC)}
 .dn-tw{overflow-x:auto;margin-top:8px}
 .dn-t{min-width:900px;display:flex;flex-direction:column}
-.dn-th,.dn-r{display:grid;grid-template-columns:118px 96px 104px minmax(70px,1fr) 126px minmax(90px,1.1fr) minmax(90px,1.1fr) 110px;gap:10px;align-items:center;padding:8px 4px}
+.dn-th,.dn-r{display:grid;grid-template-columns:158px 96px 104px minmax(70px,1fr) 126px minmax(90px,1.1fr) minmax(90px,1.1fr) 110px;gap:10px;align-items:center;padding:8px 4px}
 .dn-th button{background:none;border:0;padding:0;color:var(--ink-3,#9CA2CC);font:inherit;font-size:12.5px;text-align:start;cursor:pointer}
 .dn-th button.on{color:inherit}
 .dn-r{border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13.5px;text-align:start;cursor:pointer;width:100%}
@@ -15889,13 +15889,13 @@ function renderDonations(){ const cid=cpCid(); const C=CURR[S.cfg.settings.curre
   const sk=o.sort, dir=o.dir||-1, val=(e,k)=>k==="at"?e.at:k==="pl"?kfPlName(e.platform):k==="camp"?(e.camp_no||""):k==="set"?(e.custom||""):k==="vid"?e._vid:k==="proj"?e._proj:k==="who"?e._who:k==="amt"?e._amt:e.at;
   const srt=rows.slice().sort((x,y)=>{ const a=val(x,sk), b=val(y,sk); return (a<b?-1:a>b?1:0)*dir || (x.at<y.at?1:-1); });
   const cols=[["at","الوقت","Time"],["pl","المنصة","Platform"],["camp","الحملة","Campaign"],["set","Ad set","Ad set"],["vid","الفيديو","Video"],["proj","المشروع","Project"],["who","المؤثر","Person"],["amt","المبلغ","Amount"]];
-  h+='<div class="card dn-card"><div class="cpch-h"><b>'+esc(L("التبرعات","Donations"))+'</b><small class="kf-sub">'+fnum(rows.length,0)+esc(L(" سطر"," rows"))+(DN.at?' · '+esc(L("اتحدّث ","Updated "))+'<span dir="ltr">'+esc(kfHM(new Date(DN.at)))+'</span>':"")+'</small><div class="cpch-ctl">'+
+  h+='<div class="card dn-card"><div class="cpch-h"><b>'+esc(L("التبرعات","Donations"))+'</b><small class="kf-sub">'+fnum(rows.length,0)+esc(L(" سطر"," rows"))+(DN.at?' · '+esc(L("اتحدّث ","Updated "))+'<span dir="ltr">'+esc(dn12R(kfHM(new Date(DN.at)),kfHM(new Date(DN.at))))+'</span>':"")+'</small><div class="cpch-ctl">'+
     '<button class="btn dn-rf'+(DN.rf.busy?" is-busy":"")+'" data-a="dnRefresh"'+(DN.rf.busy?" disabled":"")+' title="'+esc(L("اقرا خزامى دلوقتي وهات التبرعات الجديدة","Read Khzama now and load new donations"))+'">'+(DN.rf.busy? esc(DN.rf.msg||L("بيحدّث…","Updating…")) : "⟳ "+esc(L("حدّث","Refresh")))+'</button>'+(o.g?"":dnGSel(o.g))+
     '<select class="sel dn-sel dn-msort" data-c="dnSortSel">'+cols.map(c=>'<option value="'+c[0]+'"'+(sk===c[0]?" selected":"")+">"+esc(L("رتّب: ","Sort: ")+L(c[1],c[2]))+"</option>").join("")+'</select><button class="btn dn-dir dn-msort" data-a="dnDir">'+(dir<0?"↓":"↑")+'</button>'+
     '<button class="btn" data-a="dnCsv">'+esc(L("نزّل CSV","Export CSV"))+"</button></div></div>";
   if(!rows.length) h+='<div class="kf-empty">'+esc(nf?L("مفيش تبرعات بالفلاتر دي.","No donations match these filters."):P.b<DN_START?L("الفترة دي قبل التسجيل بالدقيقة (13 ديسمبر).","Before minute logging (13 Dec)."):L("لسه مفيش تبرعات في الفترة دي.","No donations yet in this period."))+"</div>";
   else { h+='<div class="dn-tw"><div class="dn-t"><div class="dn-th">'+cols.map(c=>'<button data-a="dnSort" data-k="'+c[0]+'" class="'+(sk===c[0]?"on":"")+'">'+esc(L(c[1],c[2]))+(sk===c[0]?(dir<0?" ↓":" ↑"):"")+"</button>").join("")+"</div>"+
-      srt.slice(0,DN.lim).map(e=>{ const tm=(e._p===e._a?e._a:e._a+"–"+e._p)+(multi?" · "+dnDayLbl(e.date,1):"");   /* Dec 13: الأصغر على اليمين (بيتقري من اليمين) */
+      srt.slice(0,DN.lim).map(e=>{ const tm=dn12R(e._p,e._a)+(multi?" · "+dnDayLbl(e.date,1):"");   /* Dec 13: 12 ساعة + AM/PM، والأصغر على اليمين (بيتقري من اليمين) */
         return '<button class="dn-r" data-a="dnOpen" data-k="'+esc((e.camp_no||"")+"|"+e.date)+'" title="'+esc(e.title||"")+'"><span class="dn-tm num">'+esc(tm)+'</span><span class="dn-pl">'+dnDot(e.platform)+esc(kfPlName(e.platform))+'</span><span class="dn-cd">'+esc(e.camp_no||e.code||"—")+'</span><span class="dn-st">'+esc(e.custom||"—")+'</span><span class="dn-vd num">'+esc(e._vid||"—")+(e._nv>1?"<small>+"+(e._nv-1)+"</small>":"")+'</span><span class="dn-pj">'+esc(e._proj||"—")+'</span><span class="dn-wh">'+esc(e._who||"—")+'</span><span class="dn-am num">'+fnum(Math.round(e._amt),0)+" "+esc(C)+(e._n>1?"<small>"+e._n+" "+esc(L("تبرعات","don."))+"</small>":"")+"</span>"+
           '<span class="dn-mb">'+dnDot(e.platform)+esc([e.camp_no||e.code,kfPlName(e.platform),e._proj,e._who].filter(Boolean).join(" · "))+"</span></button>"; }).join("")+"</div></div>";
     if(srt.length>DN.lim) h+='<button class="kf-more" data-a="dnMore">'+esc(L("اعرض أكتر","Show more"))+" ("+fnum(srt.length-DN.lim,0)+")</button>"; }
@@ -15949,6 +15949,9 @@ ACT.dnMore=()=>{ DN.lim+=200; render(); };
    من الموبايل/الآيباد (مفيش إضافة): بيعيد القراية من السيستم، وفي الموسم بس بيطلب قراية من الماك (sys/campreq parts khzama) ويتابع لحد دقيقة ونص.
    برّه الموسم من الموبايل مش بيطلب حاجة من الماك (الطلب ده كان هيفتح تابات تيك توك كمان) — خزامى بيتقري لوحده كل دقيقتين. */
 DN.rf={busy:false};
+/* Dec 13 2026 (طلبه): الوقت بصيغة 12 ساعة + AM/PM. «HH:MM» → «h:MM PM». المدى مكتوب «الأحدث–الأقدم» LTR فالأقدم على اليمين؛ لو الاتنين نفس الفترة الـ AM/PM بتتكتب مرة واحدة */
+function dn12(hm){ const m=/^(\d{1,2}):(\d{2})/.exec(hm||""); if(!m) return {t:hm||"",p:""}; const h=+m[1]; return {t:((h%12)||12)+":"+m[2], p:h<12?"AM":"PM"}; }
+function dn12R(p,a){ const A=dn12(a), P=dn12(p); if(p===a) return A.t+" "+A.p; return A.p===P.p? A.t+"–"+P.t+" "+A.p : A.t+" "+A.p+" – "+P.t+" "+P.p; }
 function dnExt(cmd,ms){ return new Promise(res=>{ let done=false; const h=e=>{ if(e.source!==window||!e.data||e.data.gadlytics!==cmd+"-res") return; done=true; window.removeEventListener("message",h); res(e.data.r||{}); };
   window.addEventListener("message",h); try{ window.postMessage({gadlytics:cmd},location.origin); }catch(e){}
   setTimeout(()=>{ if(!done){ window.removeEventListener("message",h); res(null); } },ms); }); }
