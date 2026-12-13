@@ -2312,6 +2312,19 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 ### Change log from camp_struct (Dec 11 2026)
 «سجل التغييرات» was empty for TikTok (no activity-log source) and «الميزانية اليومية» showed «—» (camp_budget_daily last filled 2026-10-27, Meta only). Now a trigger `camp_struct_log_trg` (fn `public.camp_struct_log`) runs on every insert/update of `camp_struct` — written by camp-refresh (Meta/Snap) and the extension's TikTok reader — and compares the row with `camp_struct_last` (last-seen budget / bid / status per object). Any difference becomes a `changes/auto_cs_*` doc (`src:"struct"`, `by:"تلقائي · اتلقط من <platform>"`, campaign = camp code, types budget / bid / pause / resume), so edits made in the ad platforms themselves, by Claude, or by anyone else are logged. Edits already logged by camp-apply (same object + type + new value within 30 min) are not duplicated. The same trigger upserts today's `camp_budget_daily` row per campaign (budget = campaign budget, else sum of active ad set budgets via `camp_budget_total()`; budget_start = value before the first edit of the day; edits counted). First sighting of an object is only recorded, never logged. Old change docs with campaign=null were back-filled from camp_struct. Limits: only changes seen at a refresh are caught (time = when seen); history before Dec 11 23:30 is not recoverable.
 
+### «أداء الحملات»: تخصيص الصفحة + التشارت (Dec 13 2026)
+- **«تخصيص الصفحة»** (iPad + Mac, button next to «تفاصيل | جدول»; `cpLay*` in the source; per device in localStorage `gad.cpLay`):
+  - Drag the divider (`.cpl-gut`) between the list and the details to resize. The width is stored as `lw` and applied as `--ma-lw`, capped so the details keep ≥ 380 px. Double-click resets it.
+  - Campaign-detail sections (`CPLAY_B`: الأرقام، الميزانية، الطلبات، سقف الحملة، تشبّع الجمهور، سرعة الصرف + السجل، المجموعات) can be reordered with ▲▼ or hidden (`ord` / `hide`). `maCampDetail` builds them into `B{}` → `cpLayBlocks(B)`.
+  - The panel also has: KPI tiles on/off (`kpi`), tiles per row (`kcols` = 4/6/8), list side (`swap`), chart on/off (`chOff`), and «رجّع الشكل الافتراضي».
+- **التشارت** (`cpChartHTML` / `cpChDraw`; under the KPI tiles, above the list; phone, iPad and Mac):
+  - Group by الحملة / المنصة / المشروع / الشخص (tags `tagProj` / `tagWho`). Metric: الصرف / الإيراد / ROAS / التبرعات.
+  - Chart types: خطوط / مساحة / أعمدة / متراكمة / دائرة / حلقة.
+  - Uses the page's period and filters. Daily points come from `cpBuild()` per day on the same `exC` rows, so totals equal the cards (checked Dec 13: 7-day spend 9,702 vs 9,701, revenue 23,440 = 23,440).
+  - Shows the top 6 plus «الباقي»; legend clicks hide or show a series. Clicking a series opens the campaign, or filters the platform or project.
+  - A one-day period falls back to bars with a note. ROAS in pie / doughnut / stacked / area is refused with a note, because a ratio can't be summed.
+  - Chart.js 4.4.1 is lazy-loaded from cdnjs the first time. Choices are saved in `gad.cpLay.ch`; «صغّره» collapses the chart.
+
 ### 1.9.12 + live-push 1.5.0 (Dec 12 2026) — speed test for the season, TikTok hourly spend
 - **live-push 1.5.0 (deployed v7):** every TikTok push for TODAY also upserts `camp_hourly` (platform `tiktok`, one row per campaign per 15-min bucket, cumulative spend, camp_no from the name) via `ttHourly()`. So «سرعة الصرف» and the spike alert cover TikTok like Meta/Snap. Errors there are logged and never block the spend write.
 - **Extension 1.9.12:**
