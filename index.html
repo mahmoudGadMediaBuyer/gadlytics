@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261213110036">
+<meta name="gad-build" content="20261213121557">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261213110036", last=0;
+(function(){ var B="20261213121557", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -980,6 +980,7 @@ button.kf-r{cursor:pointer}button.kf-r:hover{background:var(--ground-2,rgba(255,
 .kf-am{display:flex;flex-direction:column;align-items:flex-end;font-size:14px;font-variant-numeric:tabular-nums}.kf-am small{color:var(--ink-3,#9CA2CC);font-size:12px}
 @media (max-width:760px){.kf-r{grid-template-columns:96px minmax(0,1fr) auto}.kf-tm{white-space:nowrap;font-size:12.5px}.kf-pl{display:none}.cpch-ctl.kf-f>span{display:inline}}
 /* صفحة التبرعات (Dec 13 2026) */
+.dn-rf{white-space:nowrap}.dn-rf.is-busy{opacity:.75;cursor:progress}
 .dn{display:flex;flex-direction:column;gap:12px}
 .dn .card{padding:12px 14px;border-radius:14px}
 .dn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
@@ -15888,7 +15889,8 @@ function renderDonations(){ const cid=cpCid(); const C=CURR[S.cfg.settings.curre
   const sk=o.sort, dir=o.dir||-1, val=(e,k)=>k==="at"?e.at:k==="pl"?kfPlName(e.platform):k==="camp"?(e.camp_no||""):k==="set"?(e.custom||""):k==="vid"?e._vid:k==="proj"?e._proj:k==="who"?e._who:k==="amt"?e._amt:e.at;
   const srt=rows.slice().sort((x,y)=>{ const a=val(x,sk), b=val(y,sk); return (a<b?-1:a>b?1:0)*dir || (x.at<y.at?1:-1); });
   const cols=[["at","الوقت","Time"],["pl","المنصة","Platform"],["camp","الحملة","Campaign"],["set","Ad set","Ad set"],["vid","الفيديو","Video"],["proj","المشروع","Project"],["who","المؤثر","Person"],["amt","المبلغ","Amount"]];
-  h+='<div class="card dn-card"><div class="cpch-h"><b>'+esc(L("التبرعات","Donations"))+'</b><small class="kf-sub">'+fnum(rows.length,0)+esc(L(" سطر"," rows"))+'</small><div class="cpch-ctl">'+(o.g?"":dnGSel(o.g))+
+  h+='<div class="card dn-card"><div class="cpch-h"><b>'+esc(L("التبرعات","Donations"))+'</b><small class="kf-sub">'+fnum(rows.length,0)+esc(L(" سطر"," rows"))+(DN.at?' · '+esc(L("اتحدّث ","Updated "))+'<span dir="ltr">'+esc(kfHM(new Date(DN.at)))+'</span>':"")+'</small><div class="cpch-ctl">'+
+    '<button class="btn dn-rf'+(DN.rf.busy?" is-busy":"")+'" data-a="dnRefresh"'+(DN.rf.busy?" disabled":"")+' title="'+esc(L("اقرا خزامى دلوقتي وهات التبرعات الجديدة","Read Khzama now and load new donations"))+'">'+(DN.rf.busy? esc(DN.rf.msg||L("بيحدّث…","Updating…")) : "⟳ "+esc(L("حدّث","Refresh")))+'</button>'+(o.g?"":dnGSel(o.g))+
     '<select class="sel dn-sel dn-msort" data-c="dnSortSel">'+cols.map(c=>'<option value="'+c[0]+'"'+(sk===c[0]?" selected":"")+">"+esc(L("رتّب: ","Sort: ")+L(c[1],c[2]))+"</option>").join("")+'</select><button class="btn dn-dir dn-msort" data-a="dnDir">'+(dir<0?"↓":"↑")+'</button>'+
     '<button class="btn" data-a="dnCsv">'+esc(L("نزّل CSV","Export CSV"))+"</button></div></div>";
   if(!rows.length) h+='<div class="kf-empty">'+esc(nf?L("مفيش تبرعات بالفلاتر دي.","No donations match these filters."):P.b<DN_START?L("الفترة دي قبل التسجيل بالدقيقة (13 ديسمبر).","Before minute logging (13 Dec)."):L("لسه مفيش تبرعات في الفترة دي.","No donations yet in this period."))+"</div>";
@@ -15942,6 +15944,26 @@ ACT.dnSort=t=>{ const o=dnO(), k=t.dataset.k; if(o.sort===k) o.dir=-(o.dir||-1);
 CHG.dnSortSel=v=>{ const o=dnO(); o.sort=v; o.dir=(v==="at"||v==="amt")?-1:1; dnSave(); render(); };
 ACT.dnDir=()=>{ const o=dnO(); o.dir=-(o.dir||-1); dnSave(); render(); };
 ACT.dnMore=()=>{ DN.lim+=200; render(); };
+/* Dec 13 2026 (طلبه): زرار «حدّث» في جدول التبرعات.
+   على الماك اللي عليه إضافة كروم: بيطلب منها تقرا خزامى حالاً (warm-kz عن طريق sitebridge.js — موجود من 1.9.12) وبعدين يعيد قراية kz_events.
+   من الموبايل/الآيباد (مفيش إضافة): بيعيد القراية من السيستم، وفي الموسم بس بيطلب قراية من الماك (sys/campreq parts khzama) ويتابع لحد دقيقة ونص.
+   برّه الموسم من الموبايل مش بيطلب حاجة من الماك (الطلب ده كان هيفتح تابات تيك توك كمان) — خزامى بيتقري لوحده كل دقيقتين. */
+DN.rf={busy:false};
+function dnExt(cmd,ms){ return new Promise(res=>{ let done=false; const h=e=>{ if(e.source!==window||!e.data||e.data.gadlytics!==cmd+"-res") return; done=true; window.removeEventListener("message",h); res(e.data.r||{}); };
+  window.addEventListener("message",h); try{ window.postMessage({gadlytics:cmd},location.origin); }catch(e){}
+  setTimeout(()=>{ if(!done){ window.removeEventListener("message",h); res(null); } },ms); }); }
+async function dnReload(){ if(DN.p) await DN.p; DN.lk=""; DN.lck=""; dnLoad(cpCid()); if(DN.p) await DN.p; }
+ACT.dnRefresh=async()=>{ if(DN.rf.busy) return; const sea=!!(SEA.cs&&seaActive(SEA.cs)), n0=(DN.rows||[]).length;
+  DN.rf.busy=true; DN.rf.msg=L("بيقرا خزامى…","Reading Khzama…"); render(); let here=null;
+  try{ here=await dnExt("warm-perf",1500);
+    if(here) await dnExt("warm-kz",60e3);
+    else if(sea){ try{ await RT.set("sys/campreq",{at:Date.now(),by:ME.email||"",status:"pending",client:cpCid(),from:todayISO(),to:todayISO(),parts:["khzama"]}); }catch(e){} }
+    DN.rf.msg=L("بيجيب التبرعات…","Loading…"); render(); await dnReload();
+    if(!here&&sea) for(let i=0;i<9&&(DN.rows||[]).length===n0&&S.view==="donations";i++){ await new Promise(r=>setTimeout(r,10e3)); await dnReload(); }
+    const d=(DN.rows||[]).length-n0;
+    toast(DN.err? L("مقدرتش أقرا التبرعات: ","Could not load: ")+DN.err : d>0? L("وصل "+d+" تبرع جديد ✓",d+" new donations ✓") : here? L("خزامى اتقرا دلوقتي ✓ — مفيش تبرعات جديدة","Khzama read now ✓ — no new donations") :
+      L("اتحدّث ✓ — خزامى بيتقري من الماك كل "+(sea?"دقيقة":"دقيقتين")+" (لازم كروم يكون شغال)","Updated ✓ — Khzama is read from the Mac every "+(sea?"minute":"2 minutes")), !!DN.err); }
+  finally{ DN.rf.busy=false; DN.rf.msg=""; if(S.view==="donations") render(); } };
 ACT.dnCsv=()=>{ const V=DN._v; if(!V) return; const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
   const lines=[["date","from","to","platform","campaign","ad_set","video","project","person","product","donations","amount","link"].join(",")].concat(V.rows.map(e=>[e.date,e._p,e._a,kfPlName(e.platform),e.camp_no||e.code,e.custom||"",e.creative_id||"",e._proj,e._who,e.product||"",e._n,e._amt,e.title||""].map(q).join(",")));
   const b=new Blob(["﻿"+lines.join("\n")],{type:"text/csv;charset=utf-8"}), a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="donations_"+V.P.a+(V.P.b!==V.P.a?"_"+V.P.b:"")+".csv"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); };

@@ -2328,6 +2328,8 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 - **Chart extras (Dec 13):** «أعمدة بالطول» (`col`) and «الصرف + الإيراد + ROAS» (`all`: spend + revenue as bars on the right axis, ROAS as a line on the left axis). Bars sit tight (`categoryPercentage` .92 / `barPercentage` .94).
 
 ### صفحة «التبرعات» — كل تبرع بوقته (Dec 13 2026)
+
+- **زرار «⟳ حدّث» في جدول التبرعات (Dec 13):** على الماك اللي عليه الإضافة بيبعت `warm-kz` عن طريق `sitebridge.js` (موجود من 1.9.12)، فخزامى بيتقري حالاً، وبعدين الصفحة بتعيد قراية `kz_events`. من الموبايل والآيباد بيعيد القراية من السيستم بس. في الموسم بيكتب كمان `sys/campreq` بـ parts `["khzama"]` ويعيد القراية كل 10 ثواني لحد دقيقة ونص. برّه الموسم مش بيطلب حاجة من الماك، لأن الطلب ده كان هيفتح تابات تيك توك كمان. جنب عدد السطور مكتوب «اتحدّث HH:MM».
 - **Where:** menu «الإدارة والتحليل», right under «أداء الحملات» (view `donations`, link `?p=donations`, icon `coins`). Molabi only; ديمان gets a note, since it has no Khzama.
 - **Source:** table `kz_events`, filled by trigger `kz_event_trg` on `khzama_link_daily`. When the khzama-live extension reads Khzama (~every 2 min) and a link's donations go up, one row is written: `prev_at → at` (the window), link fields (`camp_no`, `custom`, `creative_id`, `code`, `platform`, `product`, `title`), `n`, `amount`.
   - Accuracy is the read interval (~2 min). Two donations on the same link inside one window are one row with `n=2`.
