@@ -2325,6 +2325,31 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
   - A one-day period falls back to bars with a note. ROAS in pie / doughnut / stacked / area is refused with a note, because a ratio can't be summed.
   - Chart.js 4.4.1 is lazy-loaded from cdnjs the first time. Choices are saved in `gad.cpLay.ch`; «صغّره» collapses the chart.
 
+- **Chart extras (Dec 13):** «أعمدة بالطول» (`col`) and «الصرف + الإيراد + ROAS» (`all`: spend + revenue as bars on the right axis, ROAS as a line on the left axis). Bars sit tight (`categoryPercentage` .92 / `barPercentage` .94).
+
+### صفحة «التبرعات» — كل تبرع بوقته (Dec 13 2026)
+- **Where:** menu «الإدارة والتحليل», right under «أداء الحملات» (view `donations`, link `?p=donations`, icon `coins`). Molabi only; ديمان gets a note, since it has no Khzama.
+- **Source:** table `kz_events`, filled by trigger `kz_event_trg` on `khzama_link_daily`. When the khzama-live extension reads Khzama (~every 2 min) and a link's donations go up, one row is written: `prev_at → at` (the window), link fields (`camp_no`, `custom`, `creative_id`, `code`, `platform`, `product`, `title`), `n`, `amount`.
+  - Accuracy is the read interval (~2 min). Two donations on the same link inside one window are one row with `n=2`.
+  - Logging started **2026-12-13**. Only 5 donations before the trigger went live were backfilled (`src='backfill'`), at hour level.
+  - Only Mahmoud's codes ME/TT/SC/bio/com/DM count (`DN_OWN`).
+- **Page parts** (`renderDonations`, state `DN`, prefs per device in localStorage `gad.dn`):
+  - **Period:** النهارده / امبارح / 7 أيام / 30 يوم / فترة.
+  - **Comparison («قارن بـ»):** previous day or period / same period last week / a custom range.
+  - **Time window** from/to: overlap match on `prev_at`–`at`.
+  - **Filters:** platform, campaign, project, person, min/max amount, search. Clicking a chart bar or a group row adds a chip filter (hour / day / video / ad set).
+  - **Tiles:** donations, amount, average, top hour.
+    - With no filters, the tiles use Khzama's official day totals (`khzama_link_daily`), so they also cover days before minute logging. They are compared to the comparison period's totals.
+    - With filters, the tiles are computed from `kz_events`.
+  - **Chart:** hourly, cumulative, or daily (multi-day periods). Shows amount or count. The comparison is overlaid when it has minute data. The daily chart without filters uses Khzama day totals.
+  - **Grouping:** by platform / campaign / ad set / video / project / person / hour / day, with count, amount, average, share and the comparison amount with Δ.
+  - **Table:** sortable columns: time, platform, campaign, ad set, video, project, person, amount. Shows 100 rows at a time, with «اعرض أكتر» and «نزّل CSV».
+  - **Opening a campaign:** clicking a row opens that campaign in «أداء الحملات» on that day (`dnOpen` → `dnGoTry` waits for the model).
+  - **Project and person** come from the Airtable media row of the link's first creative ID (`EX.md`), or from the manual campaign tag (`CP.tags`).
+- **Refresh:** every 30 s the page checks, and it reloads when the period includes today and the last read is over 60 s old.
+- **Phone (≤760):** rows become 2-line cards, and a sort dropdown replaces the column headers. **iPad:** tiles 2 per row, the table scrolls sideways (min 900 px). Checked at 375, 820 and desktop with no horizontal overflow.
+- **«آخر التبرعات» in «أداء الحملات»:** now a small box with the per-campaign chips, the last 3 donations and «كل التبرعات ←» to this page. The time filter moved to the page.
+
 ### 1.9.12 + live-push 1.5.0 (Dec 12 2026) — speed test for the season, TikTok hourly spend
 - **live-push 1.5.0 (deployed v7):** every TikTok push for TODAY also upserts `camp_hourly` (platform `tiktok`, one row per campaign per 15-min bucket, cumulative spend, camp_no from the name) via `ttHourly()`. So «سرعة الصرف» and the spike alert cover TikTok like Meta/Snap. Errors there are logged and never block the spend write.
 - **Extension 1.9.12:**

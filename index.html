@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261213072138">
+<meta name="gad-build" content="20261213110036">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261213072138", last=0;
+(function(){ var B="20261213110036", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -959,6 +959,89 @@ html.ma-desk .ma-ks.ma-k8{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (min-width:1500px){html.ma-desk .ma-ks.ma-k8{grid-template-columns:repeat(8,minmax(0,1fr))}html.ma-desk .ma-ks.ma-k12{grid-template-columns:repeat(6,minmax(0,1fr))}html.ma-desk .ma-k8 .ma-k b{font-size:20px}}
 html.ma-desk .ma-pad .ma-mg{grid-template-columns:repeat(3,minmax(0,1fr))}html.ma-desk .ma-pad .ma-mg>.ma-mc:first-child{grid-column:span 2}
 html.ma-desk .ma-tap{cursor:pointer}
+/* آخر التبرعات (Dec 13 2026) */
+.kf-sub{color:var(--ink-3,#9CA2CC);font-size:max(var(--fs-min,12px),12px)}
+.kf-t{font:inherit;font-size:13px;color:inherit;background:var(--ground-2,transparent);border:1px solid var(--line);border-radius:10px;padding:4px 8px;color-scheme:dark}
+html[data-theme="light"] .kf-t{color-scheme:light}
+.kf-x,.kf-more{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink-2,inherit);font:inherit;font-size:12.5px;cursor:pointer}
+.kf-more{display:block;margin:8px auto 0}
+.kf-empty{padding:14px 4px;color:var(--ink-3,#9CA2CC);font-size:13.5px}
+.kf-sum{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:10px 0 8px}
+.kf-sum>b{font-size:14px;margin-inline-end:4px}
+.kf-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:none;color:var(--ink-2,inherit);font:inherit;font-size:12.5px;cursor:pointer}
+.kf-dot{width:8px;height:8px;border-radius:50%;flex:none;background:#8A8FB0}
+.kf-tiktok{background:#EE1D52}.kf-snap{background:#FFFC00}.kf-meta{background:#1877F2}.kf-google{background:#34A853}
+.kf-list{display:flex;flex-direction:column}
+.kf-r{display:grid;grid-template-columns:96px 110px minmax(0,1fr) auto;align-items:center;gap:10px;padding:8px 4px;border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;text-align:start;width:100%}
+button.kf-r{cursor:pointer}button.kf-r:hover{background:var(--ground-2,rgba(255,255,255,.03))}
+.kf-tm{font-variant-numeric:tabular-nums;direction:ltr;text-align:end;font-size:13.5px}
+.kf-pl{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--ink-2,inherit)}
+.kf-cd{display:flex;flex-direction:column;font-size:14px;min-width:0}.kf-cd small{color:var(--ink-3,#9CA2CC);font-size:max(var(--fs-min,12px),12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kf-am{display:flex;flex-direction:column;align-items:flex-end;font-size:14px;font-variant-numeric:tabular-nums}.kf-am small{color:var(--ink-3,#9CA2CC);font-size:12px}
+@media (max-width:760px){.kf-r{grid-template-columns:96px minmax(0,1fr) auto}.kf-tm{white-space:nowrap;font-size:12.5px}.kf-pl{display:none}.cpch-ctl.kf-f>span{display:inline}}
+/* صفحة التبرعات (Dec 13 2026) */
+.dn{display:flex;flex-direction:column;gap:12px}
+.dn .card{padding:12px 14px;border-radius:14px}
+.dn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.dn-fl{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.dn-seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:2px;gap:2px}
+.dn-seg button{background:none;border:0;border-radius:999px;padding:5px 12px;color:var(--ink-2,inherit);font:inherit;font-size:13px;cursor:pointer;white-space:nowrap}
+.dn-seg button.on{background:var(--accent,#7B74FF);color:#fff}
+.dn-seg.sm button{padding:3px 10px;font-size:12.5px}
+.dn-lbl{color:var(--ink-3,#9CA2CC);font-size:max(var(--fs-min,12px),12.5px)}
+.dn-sp{flex:1}
+.dn-rg{display:inline-flex;align-items:center;gap:6px}
+.dn-d,.dn-n,.dn-q,select.dn-sel{font:inherit;font-size:13px;color:inherit;background:var(--ground-2,transparent);border:1px solid var(--line);border-radius:10px;padding:5px 8px;color-scheme:dark;max-width:220px}
+select.dn-sel{background-color:var(--ground-2,transparent);background-repeat:no-repeat;background-position:left 10px center;background-size:12px;padding-left:30px;cursor:pointer}
+html[data-theme="light"] .dn-d,html[data-theme="light"] .dn-n,html[data-theme="light"] .dn-q,html[data-theme="light"] select.dn-sel{color-scheme:light}
+.dn-n{width:96px}.dn-q{min-width:170px;flex:1}
+.dn-tag{border:1px solid var(--accent,#7B74FF);color:inherit;background:rgba(123,116,255,.12);border-radius:999px;padding:3px 10px;font:inherit;font-size:12.5px;cursor:pointer}
+.dn-clr{font-size:12.5px;padding:4px 10px}
+.dn-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dn-k{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:4px;background:var(--ground-1,transparent)}
+.dn-k small{color:var(--ink-3,#9CA2CC);font-size:max(var(--fs-min,12px),12.5px)}
+.dn-k b{font-size:22px;font-variant-numeric:tabular-nums}
+.dn-k em{font-style:normal;color:var(--ink-3,#9CA2CC);font-size:12px}
+.dn-note p{margin:0 0 4px;color:var(--ink-3,#9CA2CC);font-size:12.5px;line-height:1.6}
+.dn-cv{position:relative;height:280px;margin-top:10px}
+.dn-gt{display:flex;flex-direction:column;margin-top:8px}
+.dn-gh,.dn-gr{display:grid;grid-template-columns:minmax(0,1.6fr) 80px 100px 90px minmax(90px,1fr);gap:10px;align-items:center;padding:8px 4px}
+.dn-gt.cmp .dn-gh,.dn-gt.cmp .dn-gr{grid-template-columns:minmax(0,1.6fr) 80px 100px 90px minmax(90px,1fr) 120px}
+.dn-gh{color:var(--ink-3,#9CA2CC);font-size:12.5px}
+.dn-gr,.dn-r,.dn-gh,.dn-th{box-sizing:border-box}
+.dn-gr{border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:14px;text-align:start;cursor:pointer;width:100%}
+.dn-gr:hover,.dn-r:hover{background:var(--ground-2,rgba(255,255,255,.03))}
+.dn-gn{display:inline-flex;align-items:center;gap:6px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn-gr .num{font-variant-numeric:tabular-nums}
+.dn-gr .ma-dl{display:block;font-size:12px}
+.dn-shr{position:relative;display:flex;align-items:center;gap:6px}
+.dn-shr i{display:block;height:6px;border-radius:3px;background:var(--accent,#7B74FF);min-width:2px}
+.dn-shr em{font-style:normal;font-size:12px;color:var(--ink-3,#9CA2CC)}
+.dn-tw{overflow-x:auto;margin-top:8px}
+.dn-t{min-width:900px;display:flex;flex-direction:column}
+.dn-th,.dn-r{display:grid;grid-template-columns:118px 96px 104px minmax(70px,1fr) 126px minmax(90px,1.1fr) minmax(90px,1.1fr) 110px;gap:10px;align-items:center;padding:8px 4px}
+.dn-th button{background:none;border:0;padding:0;color:var(--ink-3,#9CA2CC);font:inherit;font-size:12.5px;text-align:start;cursor:pointer}
+.dn-th button.on{color:inherit}
+.dn-r{border:0;border-top:1px solid var(--line);background:none;color:inherit;font:inherit;font-size:13.5px;text-align:start;cursor:pointer;width:100%}
+.dn-r>span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dn-tm{direction:ltr;text-align:end}
+.dn-pl{display:inline-flex;align-items:center;gap:6px}
+.dn-vd small{color:var(--ink-3,#9CA2CC);margin-inline-start:4px}
+.dn-am{display:flex!important;flex-direction:column;align-items:flex-end}.dn-am small{color:var(--ink-3,#9CA2CC);font-size:12px}
+.dn-mb,.dn-msort{display:none!important}
+@media (max-width:1180px){.dn-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}input.dn-q{flex:1 1 100%;max-width:none}}
+@media (max-width:760px){
+ .dn .cpch-h>.cpch-ctl{flex-basis:100%}.dn .cpch-h select.dn-sel{flex:1 1 auto}
+ .dn-sp{display:none}.dn-q{min-width:0;width:100%}.dn-n{width:calc(50% - 5px)}select.dn-sel{max-width:none;flex:1 1 45%}
+ .dn-seg{flex-wrap:wrap}.dn-cv{height:230px}.dn-k b{font-size:19px}
+ .dn-t{min-width:0}.dn-th{display:none}.dn-msort{display:inline-flex!important}
+ .dn-r{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"tm am" "mb am";gap:2px 10px}
+ .dn-r>.dn-pl,.dn-r>.dn-cd,.dn-r>.dn-st,.dn-r>.dn-vd,.dn-r>.dn-pj,.dn-r>.dn-wh{display:none}
+ .dn-tm{grid-area:tm;text-align:right;direction:ltr;font-size:13px}.dn-am{grid-area:am}
+ .dn-mb{display:flex!important;grid-area:mb;align-items:center;gap:6px;font-size:12.5px;color:var(--ink-2,inherit)}
+ .dn-gh,.dn-gr,.dn-gt.cmp .dn-gh,.dn-gt.cmp .dn-gr{grid-template-columns:minmax(0,1fr) 54px 84px;font-size:13px}
+ .dn-gh>span:nth-child(n+4),.dn-gr>span:nth-child(n+4){display:none}
+}
 /* تشارت أداء الحملات (Dec 13 2026) */
 .cpch{margin:10px 0 14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:var(--ground-1,transparent)}
 .cpch-h{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
@@ -972,7 +1055,8 @@ html.ma-desk .ma-tap{cursor:pointer}
 .cpch-note{font-size:12.5px;color:#F2A600;margin-top:8px}.cpch-note:empty{display:none}
 .cpch-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin:10px 0 6px}
 .cpch-li{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:2px 0;color:var(--ink-2,inherit);font:inherit;font-size:max(var(--fs-min,12px),12.5px);cursor:pointer}
-.cpch-li i{width:10px;height:10px;border-radius:2px;flex:none}.cpch-li.off{opacity:.4;text-decoration:line-through}
+.cpch-li i,.cpch-key i{width:10px;height:10px;border-radius:2px;flex:none}
+.cpch-key{display:inline-flex;align-items:center;gap:6px;font-size:max(var(--fs-min,12px),12.5px);color:var(--ink-1,inherit)}.cpch-sep{width:1px;height:14px;background:var(--line);align-self:center}.cpch-li.off{opacity:.4;text-decoration:line-through}
 .cpch-box{position:relative;height:280px}
 @media (max-width:760px){.cpch-box{height:230px}.cpch-ctl>span{display:none}}
 /* تخصيص الصفحة (Dec 13 2026): فاصل يتسحب + ترتيب/إخفاء الأقسام */
@@ -982,9 +1066,9 @@ html.ma-desk .ma-split.cpl-split{grid-template-columns:min(var(--ma-lw,clamp(520
 html.ma-desk .ma-split.cpl-split.cpl-swap{grid-template-columns:minmax(0,1fr) 24px min(var(--ma-lw,clamp(520px,42%,820px)),calc(100% - 404px))}
 .cpl-split.cpl-swap>.ma-lp{order:3}.cpl-split.cpl-swap>.cpl-gut{order:2}.cpl-split.cpl-swap>.ma-dp{order:1}
 .cpl-gut{align-self:stretch;cursor:col-resize;touch-action:none;display:flex;justify-content:center;position:relative;min-height:200px}
-.cpl-gut i{width:2px;border-radius:2px;background:var(--line,rgba(255,255,255,.08));transition:background .15s,width .15s;height:100%}
+.cpl-gut i{width:2px;border-radius:2px;background:var(--line,rgba(255,255,255,.08));transition:background .15s,transform .15s;height:100%}
 .cpl-gut::after{content:"";position:absolute;top:min(45vh,40%);left:50%;transform:translateX(-50%);width:6px;height:44px;border-radius:4px;background:var(--ink-3,#9CA2CC);opacity:.35}
-.cpl-gut:hover i,.cpl-drag .cpl-gut i,.cpl-editing .cpl-gut i{background:var(--accent,#7B74FF);width:3px}
+.cpl-gut:hover i,.cpl-drag .cpl-gut i,.cpl-editing .cpl-gut i{background:var(--accent,#7B74FF);transform:scaleX(1.5)}
 .cpl-gut:hover::after,.cpl-drag .cpl-gut::after,.cpl-editing .cpl-gut::after{opacity:.9;background:var(--accent,#7B74FF)}
 .cpl-drag,.cpl-drag *{cursor:col-resize!important;user-select:none!important}
 .ma-ks.cpl-kc{grid-template-columns:repeat(var(--cpl-kc),minmax(0,1fr))!important}
@@ -2027,7 +2111,7 @@ function defaultConfig(){
 
 /* ── الوضع البسيط: نفس السيستم بشاشات وأقسام أقل — التبديل بيرجّع كل حاجة زي ما هي ── */
 const SIMPLE = () => ((S.cfg.settings&&S.cfg.settings.mode)||"simple")!=="pro";
-const SIMPLE_VIEWS={prayer:1,launch:1,cppanel:1,push:1,campperf:1,snapboard:1,explorer:1,analyze:1,overview:1,live:1,entry:1,tasks:1,admin:1,me:1,chat:1,team:1,pending:1,plans:1,creatives:1,library:1,approvals:1,perf:1,reports:1,portal:1};
+const SIMPLE_VIEWS={donations:1,prayer:1,launch:1,cppanel:1,push:1,campperf:1,snapboard:1,explorer:1,analyze:1,overview:1,live:1,entry:1,tasks:1,admin:1,me:1,chat:1,team:1,pending:1,plans:1,creatives:1,library:1,approvals:1,perf:1,reports:1,portal:1};
 const SIMPLE_SEC_ID={s_kpi:1,s_health:1,s_trend:1,s_bspend:1,s_broas:1,s_sheet:1,s_lkpi:1,s_lcurve:1,s_lcmp:1};
 const SIMPLE_SEC_TYPE={brief:1,eod:1};
 let _defIds=null;   // أقسام السيستم الافتراضية — أي قسم تاني إنت اللي ضايفه فبيفضل ظاهر
@@ -3564,7 +3648,7 @@ const CMPS=[["prev","الفترة السابقة","Previous period"],["prevmonth
 function renderFBar(){
   const host=$("#fbar");
   if(isWelcome()){ host.innerHTML=""; return; }
-  if(["launch","cppanel","push","campperf","entry","admin","actions","roster","creatives","changes","experiments","brief","me","chat","team","pending","tasks","plans","approvals","perf","reports","portal","library","site","prayer"].indexOf(S.view)>=0||isPending()||isClient()){ host.innerHTML=""; return; }
+  if(["launch","cppanel","push","campperf","donations","entry","admin","actions","roster","creatives","changes","experiments","brief","me","chat","team","pending","tasks","plans","approvals","perf","reports","portal","library","site","prayer"].indexOf(S.view)>=0||isPending()||isClient()){ host.innerHTML=""; return; }
   if(S.view==="live"){
     host.innerHTML='<div class="fbar"><div class="fgrp"><span class="flab">'+esc(L("اليوم","Day"))+'</span>'+
       '<input class="inp" type="date" data-c="liveDate" value="'+S.liveDate+'" max="'+todayISO()+'"></div>'+
@@ -13584,6 +13668,7 @@ function renderViewRaw(){
       case "analyze":  return renderAnalyze();
       case "explorer": return renderExplorer();
       case "campperf": return renderCampPerf();
+      case "donations": return renderDonations();
       case "launch": return LC.view();
       case "push": return renderPushPage();
       case "cppanel": return renderCpPanelPage();
@@ -13650,6 +13735,7 @@ function headerFor(){
     cppanel:[L("أداء الحملات","Campaign performance"),""],
     push:[L("التنبيهات","Notifications"),L("إشعارات الحملات على الجهاز ده — وقتها وأنواعها","Campaign alerts on this device — when and which")],
     launch:[L("إطلاق الحملات","Launch campaigns"),L("املأ القالب واضغط «اطلق»: الحملة تبدأ على طول على الماك وتكمّل أنت على اللي بعدها. تقدر تطلق 6 أو 7 حملات ورا بعض وكلها تتبني مع بعض، وكل واحدة بتتساب درافت تراجعها بنفسك.","Fill the brief and press «اطلق»: the campaign starts building on the Mac right away, each one left as a draft for you to review.")],
+    donations:[L("التبرعات","Donations"),L("كل تبرع من خزامى بوقته وحملته ومنصته — فلتر وجمّع بالساعة وقارن الأيام","Every Khzama donation with its time, campaign and platform")],
     campperf:[L("أداء الحملات","Campaign performance"),L("كل حملة ← Ad Set ← إعلان: الصرف من المنصة والتبرعات من خزامى، والميزانية والمزايدة تتعدل من هنا","Campaign → ad set → ad: spend from the platform, donations from Khzama; edit budgets and bids here")],
     explorer:[L("المحلل","Analyzer"),L("كل إعلان وفيديو ومشهور على كل المنصات — قسّم وقارن ودوس على أي سطر للتفاصيل","Every ad, video and influencer across platforms — break down, compare, drill in")],
     analyze:[L("تحليل الحملات","Campaign analysis"),L("كل أرقام الحملة في مكان واحد: المسار، الأيام، الساعات، المنصات","Every number for a campaign: funnel, days, hours, platforms")],
@@ -13697,7 +13783,7 @@ function navHTML(){
   /* ترتيب Mahmoud (نوفمبر 2026): شغلي ← الإدارة والتحليل ← المتابعة ← أدوات إضافية ← الفريق ← شاشاتي ← الإعدادات */
   const work=grp(L("شغلي","My work"),[I.me,I.tasks,I.chat]);
   const G=[
-    [L("الإدارة والتحليل","Manage & analyze"),[["overview",it("overview",L("نظرة عامة","Overview"))],["campperf",it("campperf",L("أداء الحملات","Campaign performance"),"roster")],
+    [L("الإدارة والتحليل","Manage & analyze"),[["overview",it("overview",L("نظرة عامة","Overview"))],["campperf",it("campperf",L("أداء الحملات","Campaign performance"),"roster")],["donations",it("donations",L("التبرعات","Donations"),"coins")],
       ["roster",it("roster",L("إدارة الحملات","Campaign roster"))],["launch",it("launch",L("إطلاق الحملات","Launch campaigns"))],["creatives",I.media],["library",I.cr],["explorer",it("explorer",L("المحلل","Analyzer"),"insights")],["site",it("site",L("الموقع والقمع","Site & funnel"),"cart")]]],
     [L("المتابعة","Monitor"),[["actions",it("actions",L("مركز الإجراءات","Action Center"))],["live",it("live",L("اليوم المباشر","Live Today"))],["prayer",it("prayer",L("مواقيت الصلاة","Prayer times"))],["reports",I.rep],["entry",I.entry]]],
     [L("أدوات إضافية","More tools"),[["plans",I.plans],["approvals",I.ap],["experiments",it("experiments",L("التجارب","Experiments"))],["changes",it("changes",L("سجل التغييرات","Change log"))]]]];
@@ -15586,6 +15672,7 @@ function cpLayPanel(){ if(!CP.layEdit) return ""; const o=cpLay(), kc=o.kcols||0
   return '<div class="cpl-panel"><div class="cpl-hint">'+esc(L("اسحب الفاصل اللي بين الليستة والتفاصيل عشان توسّع أو تضيّق (دبل كليك يرجّعه). رتّب أقسام الحملة بالأسهم أو اخفي اللي مش محتاجه. التخصيص محفوظ على الجهاز ده بس.","Drag the divider to resize (double-click resets). Reorder or hide campaign sections with the arrows. Saved on this device."))+"</div>"+
     '<div class="cpl-opts"><label class="cpl-ck"><input type="checkbox" data-c="cpLayKpi"'+(o.kpi===false?"":" checked")+"> "+esc(L("كروت الأرقام فوق","KPI tiles"))+"</label>"+
     '<label class="cpl-ck"><input type="checkbox" data-c="cpLayCh"'+(o.chOff?"":" checked")+"> "+esc(L("التشارت","Chart"))+"</label>"+
+    '<label class="cpl-ck"><input type="checkbox" data-c="cpLayKf"'+(o.kfOff?"":" checked")+"> "+esc(L("آخر التبرعات","Latest donations"))+"</label>"+
     '<span class="cpl-lb">'+esc(L("كروت في السطر","Tiles per row"))+'</span><div class="ma-seg cpl-seg">'+[[0,"تلقائي","Auto"],[4,"4","4"],[6,"6","6"],[8,"8","8"]].map(x=>'<button class="'+(kc===x[0]?"on":"")+'" data-a="cpLayK" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div>"+
     '<span class="cpl-lb">'+esc(L("مكان الليستة","List side"))+'</span><div class="ma-seg cpl-seg"><button class="'+(o.swap?"":"on")+'" data-a="cpLaySw" data-v="0">'+esc(L("يمين","Right"))+'</button><button class="'+(o.swap?"on":"")+'" data-a="cpLaySw" data-v="1">'+esc(L("شمال","Left"))+"</button></div>"+
     '<button class="cpl-reset" data-a="cpLayReset">'+esc(L("رجّع الشكل الافتراضي","Reset layout"))+"</button></div></div>"; }
@@ -15613,8 +15700,9 @@ CHG.cpLayCh=(v,t)=>{ cpLay().chOff=!t.checked; cpLaySave(); render(); };
 const CPCH_COL=["#4A8FE7","#F47230","#00B894","#F2A600","#EE7FAC","#2BB24C","#9887EF"], CPCH_REST="#8A8FB0";
 const CPCH_DASH=[[],[6,4],[2,3],[10,4],[4,4,1,4],[12,3,3,3],[1,3]];
 const CPCH_G=[["camp","الحملة","Campaign"],["pl","المنصة","Platform"],["proj","المشروع","Project"],["who","الشخص","Person"]];
-const CPCH_M=[["s","الصرف","Spend"],["r","الإيراد","Revenue"],["roas","ROAS","ROAS"],["o","التبرعات","Donations"]];
-const CPCH_T=[["line","خطوط","Lines"],["area","مساحة","Area"],["bar","أعمدة","Bars"],["stack","أعمدة متراكمة","Stacked bars"],["pie","دائرة","Pie"],["doughnut","حلقة","Doughnut"]];
+const CPCH_M=[["s","الصرف","Spend"],["r","الإيراد","Revenue"],["roas","ROAS","ROAS"],["o","التبرعات","Donations"],["all","الصرف + الإيراد + ROAS","Spend + revenue + ROAS"]];
+const CPCH_T=[["line","خطوط","Lines"],["area","مساحة","Area"],["col","أعمدة بالطول","Columns"],["bar","أعمدة بالعرض","Horizontal bars"],["stack","أعمدة متراكمة","Stacked bars"],["pie","دائرة","Pie"],["doughnut","حلقة","Doughnut"]];
+const CPCH_MC={s:"#4A8FE7",r:"#00B894",roas:"#F2A600"};
 function cpChCfg(){ const o=cpLay(); o.ch=Object.assign({g:"camp",m:"s",t:"line"},o.ch||{}); return o.ch; }
 function cpChEnt(c,g){ if(g==="pl") return (platById(c.pl)||{}).name||c.pl; if(g==="proj") return c.tagProj||L("من غير مشروع","No project"); if(g==="who") return c.tagWho||L("من غير شخص","No person"); return c.code; }
 function cpChData(m){ const cf=cpChCfg(), cur=exC(m.a,m.b); if(!cur) return null;
@@ -15628,6 +15716,243 @@ function cpChData(m){ const cf=cpChCfg(), cur=exC(m.a,m.b); if(!cur) return null
   if(ents.length>7){ const rest={n:L("الباقي","Others"),rest:true,s:0,o:0,r:0,keys:[],ds:days.map(()=>({s:0,o:0,r:0}))}; ents.slice(6).forEach(e=>{ rest.s+=e.s; rest.o+=e.o; rest.r+=e.r; e.ds.forEach((x,i)=>{ rest.ds[i].s+=x.s; rest.ds[i].o+=x.o; rest.ds[i].r+=x.r; }); }); ents=ents.slice(0,6).concat([rest]); }
   ents.forEach((e,i)=>{ e.col=e.rest?CPCH_REST:CPCH_COL[i%CPCH_COL.length]; e.dash=CPCH_DASH[i%CPCH_DASH.length]; });
   const d={days:days,ents:ents}; CP._chC={k:k,d:d}; return d; }
+/* «آخر التبرعات» (Dec 13 2026, طلب Mahmoud: «اعرف آخر التبرعات اللي جت جت من أي منصة وأي حملة»).
+   جدول kz_events على السيرفر: تريجر على khzama_link_daily بيسجّل كل زيادة في عدد تبرعات رابط النهارده = تبرع جديد،
+   ووقته بين القراية اللي قبلها (prev_at) والقراية دي (at) — الإضافة بتقرا كل ~2 دقيقة، فالدقة ~2 دقيقة. فلتر «من/لـ» بالدقيقة زي خزامى. */
+const KF={rows:null,at:0,cid:null,day:null,p:null,all:false};
+function kfLoad(cid){ const T=todayISO(); if(KF.p) return; if(KF.cid===cid&&KF.day===T&&Date.now()-KF.at<60e3) return;
+  KF.at=Date.now(); KF.p=(async()=>{ try{ const r=await SUPA_DB.client.from("kz_events").select("id,at,prev_at,camp_no,custom,platform,code,n,amount").eq("client_id",cid).eq("date",T).order("at",{ascending:false}).order("id",{ascending:false}).limit(500);
+      if(r.error) KF.err=r.error.message; else { KF.rows=r.data||[]; KF.err=null; } KF.cid=cid; KF.day=T; }catch(e){ KF.err=String(e.message||e); } KF.p=null; KF.at=Date.now(); render(); })(); }
+const kfHM=iso=>{ try{ return new Date(iso).toLocaleTimeString("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:false}); }catch(e){ return ""; } };
+function kfPlName(pl){ const p=platById(pl); return p&&p.name? p.name : ({bio:"Bio",com:L("كومنتات","Comments"),DM:"DM"})[pl]||pl||"—"; }
+/* الحملات بتاعة النهارده (الصفحة ممكن تكون على فترة تانية) → كود الحملة ← {pl,id,tagProj,tagWho} */
+function kfIdx(m){ const Td=todayISO(), byCode={}, put=c=>{ if(c&&c.code&&!byCode[c.code]) byCode[c.code]=c; };
+  if(m.a<=Td&&m.b>=Td){ (m.all||[]).forEach(put); return byCode; }
+  const cur=exC(Td,Td); if(!cur){ if(!KF.exP){ KF.exP=1; exFetch(Td,Td).then(()=>{ KF.exP=0; render(); }).catch(()=>{ KF.exP=0; }); } (m.all||[]).forEach(put); return byCode; }
+  const k=m.cid+"|"+Td+"|"+cur.length+"|"+(cur.kz||[]).length;
+  if(KF.ixK!==k){ const P=cpBuild(cur), L2=[]; Object.keys(P).forEach(pl=>Object.values(P[pl].camps).forEach(c=>{ c.pl=c.pl||pl; cpTagSet(c); L2.push(c); })); KF.ix=L2; KF.ixK=k; }
+  KF.ix.forEach(put); (m.all||[]).forEach(put); return byCode; }
+function kfHTML(m){ if(!m||!m.ready||convClient(m.cid)) return ""; const o=cpLay(); if(o.kfOff) return ""; kfLoad(m.cid);
+  const C=CURR[S.cfg.settings.currency]||"", F=CP.kfFrom||"", T=CP.kfTo||"", byCode=kfIdx(m);
+  let rows=(KF.cid===m.cid&&KF.rows)||null;
+  const win=e=>{ const a=kfHM(e.at), p=e.prev_at? kfHM(e.prev_at) : a; return {a:a,p:p>a?a:p}; };
+  if(rows&&(F||T)) rows=rows.filter(e=>{ const w=win(e); return (!T||w.p<=T)&&(!F||w.a>=F); });
+  let h='<div class="cpch kf'+(o.kfMin?" min":"")+'"><div class="cpch-h"><b>'+esc(L("آخر التبرعات","Latest donations"))+'</b><small class="kf-sub">'+esc(L("النهارده · من خزامى · بيتحدّث كل ~2 دقيقة","Today · Khzama · ~2 min"))+"</small>"+
+    '<button class="kf-x kf-go" data-a="go" data-v="donations">'+esc(L("كل التبرعات ←","All donations →"))+"</button>"+
+    '<button class="cpch-min" data-a="kfMin">'+esc(o.kfMin?L("كبّره ▾","Expand ▾"):L("صغّره ▴","Collapse ▴"))+"</button></div>";
+  if(o.kfMin) return h+"</div>";
+  if(!rows) return h+'<div class="kf-empty">'+esc(KF.err?L("ماقدرتش أقرا التبرعات: ","Couldn't load: ")+KF.err:L("بيحمّل…","Loading…"))+"</div></div>";
+  if(!rows.length) return h+'<div class="kf-empty">'+esc(F||T?L("مفيش تبرعات في الوقت ده.","No donations in this window."):L("لسه مفيش تبرعات النهارده.","No donations yet today."))+"</div></div>";
+  const G={}; rows.forEach(e=>{ const k=e.camp_no||e.code||"?"; const g=G[k]||(G[k]={k:k,pl:e.platform,n:0,a:0}); g.n+=e.n||0; g.a+=+e.amount||0; });
+  const tn=rows.reduce((x,e)=>x+(e.n||0),0), ta=rows.reduce((x,e)=>x+(+e.amount||0),0);
+  h+='<div class="kf-sum"><b>'+fnum(tn,0)+" "+esc(L(tn===1?"تبرع":"تبرعات","donations"))+" · "+fnum(Math.round(ta),0)+" "+esc(C)+"</b>"+
+    Object.values(G).sort((x,y)=>y.a-x.a).map(g=>{ const c=byCode[g.k]; return '<button class="kf-chip"'+(c?' data-a="kfOpen" data-k="'+esc(c.pl+"|"+c.id)+'"':"")+'><i class="kf-dot kf-'+esc(g.pl||"x")+'"></i>'+esc(g.k)+" · "+esc(kfPlName(g.pl))+" · "+fnum(g.n,0)+" / "+fnum(Math.round(g.a),0)+"</button>"; }).join("")+"</div>";
+  const shown=rows.slice(0,3);
+  h+='<div class="kf-list">'+shown.map(e=>{ const w=win(e), c=byCode[e.camp_no], tags=c? [c.tagProj,c.tagWho].filter(Boolean).join(" · ") : (e.custom||"");
+    const tm=w.p===w.a? w.a : w.p+"–"+w.a;
+    return '<'+(c?'button data-a="kfOpen" data-k="'+esc(c.pl+"|"+c.id)+'"':"div")+' class="kf-r"><span class="kf-tm" title="'+esc(L("التبرع جه في الفترة دي (بين قرايتين لخزامى)","Arrived between two Khzama reads"))+'">'+esc(tm)+'</span>'+
+      '<span class="kf-pl"><i class="kf-dot kf-'+esc(e.platform||"x")+'"></i>'+esc(kfPlName(e.platform))+'</span><span class="kf-cd">'+esc(e.camp_no||e.code||"—")+(tags?'<small>'+esc(tags)+"</small>":"")+"</span>"+
+      '<span class="kf-am">'+fnum(Math.round(+e.amount||0),0)+" "+esc(C)+((e.n||0)>1?"<small>"+e.n+" "+esc(L("تبرعات","don."))+"</small>":"")+"</span></"+(c?"button":"div")+">"; }).join("")+"</div>";
+  if(rows.length>3) h+='<button class="kf-more" data-a="go" data-v="donations">'+esc(L("اعرض الكل في صفحة التبرعات","See all on the Donations page")+" ("+rows.length+")")+"</button>";
+  return h+"</div>"; }
+ACT.kfOpen=t=>{ const k=t.dataset.k, m=CP._m||{}, Td=todayISO(); if(!(m.a<=Td&&m.b>=Td)) ACT.maPer({dataset:{v:"t"}}); ACT.maOpen({dataset:{k:k}}); };
+CHG.kfFrom=v=>{ CP.kfFrom=v||""; render(); };
+CHG.kfTo=v=>{ CP.kfTo=v||""; render(); };
+ACT.kfClr=()=>{ CP.kfFrom=""; CP.kfTo=""; render(); };
+ACT.kfAll=()=>{ KF.all=!KF.all; render(); };
+ACT.kfMin=()=>{ const o=cpLay(); o.kfMin=!o.kfMin; cpLaySave(); render(); };
+CHG.cpLayKf=(v,t)=>{ cpLay().kfOff=!t.checked; cpLaySave(); render(); };
+/* ===== Dec 13 2026 — صفحة «التبرعات» (تحت أداء الحملات) =====
+   كل تبرع لوحده من جدول kz_events (التريجر kz_event_trg بيسجّل أي زيادة في التبرعات وقت ما إضافة «خزامى لحظي» تقرا، كل ~2 دقيقة).
+   الوقت = فترة بين قرايتين (prev_at → at)، ولو جه أكتر من تبرع على نفس الرابط في نفس الفترة بيبقوا سطر واحد (n).
+   جدول + سورت + فلاتر + تجميع (منصة/حملة/Ad set/فيديو/مشروع/مؤثر/ساعة/يوم) + تشارت بالساعة/تراكمي/باليوم + مقارنة بفترة تانية.
+   مجموع اليوم الرسمي من khzama_link_daily (بيغطي الأيام اللي قبل التسجيل بالدقيقة). أكواد محمود بس: ME/TT/SC/bio/com/DM. */
+const DN={rows:null,cmp:null,tot:{},ctot:{},lk:"",lck:"",p:null,err:null,at:0,lim:100,f:{},ch:null};
+const DN_OWN=/^(ME|TT|SC|bio|com|DM)$/i, DN_START="2026-12-13";
+const DN_DAYS=["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"], DN_DAYS_EN=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+function dnO(){ if(!DN._o){ let o={}; try{ o=JSON.parse(localStorage.getItem("gad.dn")||"{}")||{}; }catch(e){} DN._o=Object.assign({per:"t",g:"",sort:"at",dir:-1,met:"a",chm:"h",cmp:""},o); } return DN._o; }
+function dnSave(){ try{ localStorage.setItem("gad.dn",JSON.stringify(DN._o||{})); }catch(e){} }
+function dnPer(){ const o=dnO(), T=todayISO();
+  if(o.per==="y"){ const y=addDays(T,-1); return {a:y,b:y}; }
+  if(o.per==="7") return {a:addDays(T,-6),b:T};
+  if(o.per==="30") return {a:addDays(T,-29),b:T};
+  if(o.per==="r"&&o.ra&&o.rb) return o.ra<=o.rb? {a:o.ra,b:o.rb} : {a:o.rb,b:o.ra};
+  return {a:T,b:T}; }
+const dnNDays=(a,b)=>Math.round((parseISO(b)-parseISO(a))/864e5)+1;
+function dnCmpPer(P){ const o=dnO(), n=dnNDays(P.a,P.b);
+  if(o.cmp==="prev") return {a:addDays(P.a,-n),b:addDays(P.b,-n)};
+  if(o.cmp==="wk") return {a:addDays(P.a,-7),b:addDays(P.b,-7)};
+  if(o.cmp==="c"&&o.ca&&o.cb) return o.ca<=o.cb? {a:o.ca,b:o.cb} : {a:o.cb,b:o.ca};
+  return null; }
+function dnDayLbl(d,short){ const x=parseISO(d), w=L(DN_DAYS[x.getDay()],DN_DAYS_EN[x.getDay()]); return (short?"":w+" ")+x.getDate()+"/"+(x.getMonth()+1); }
+function dnPL(P){ const T=todayISO(); if(P.a===P.b) return P.a===T? L("النهارده","Today") : P.a===addDays(T,-1)? L("امبارح","Yesterday") : dnDayLbl(P.a); return dnDayLbl(P.a,1)+" – "+dnDayLbl(P.b,1); }
+async function dnFetch(cid,a,b){ const sb=SUPA_DB.client, out=[];
+  for(let i=0;;i+=1000){ const r=await sb.from("kz_events").select("id,date,at,prev_at,camp_no,custom,creative_id,code,platform,product,n,amount,title").eq("client_id",cid).gte("date",a).lte("date",b).order("at",{ascending:false}).order("id",{ascending:false}).range(i,i+999);
+    if(r.error) throw r.error; out.push(...r.data); if(r.data.length<1000) break; }
+  return out.filter(e=>DN_OWN.test(e.code||"")); }
+async function dnTot(cid,a,b){ const sb=SUPA_DB.client, D={};
+  for(let i=0;;i+=1000){ const r=await sb.from("khzama_link_daily").select("date,code,donations,amount,link_id").eq("client_id",cid).gte("date",a).lte("date",b).order("date").order("link_id").range(i,i+999);
+    if(r.error) throw r.error; r.data.forEach(x=>{ if(!DN_OWN.test(x.code||"")) return; const d=D[x.date]||(D[x.date]={n:0,a:0}); d.n+=+x.donations||0; d.a+=+x.amount||0; }); if(r.data.length<1000) break; }
+  return D; }
+function dnLoad(cid){ const P=dnPer(), C=dnCmpPer(P), T=todayISO(), k=cid+"|"+P.a+"|"+P.b, ck=C? cid+"|"+C.a+"|"+C.b : "";
+  if(!EX.md&&!EX.mdP&&!DN.mdReq){ DN.mdReq=1; exFetch(T,T).then(()=>{ if(S.view==="donations") render(); }).catch(()=>{}); }
+  if(DN.p) return;
+  const same=DN.lk===k&&DN.lck===ck; if(same&&!(P.b>=T&&Date.now()-DN.at>60e3)) return;
+  DN.at=Date.now();
+  DN.p=(async()=>{ try{ const [r,t,cr,ct]=await Promise.all([dnFetch(cid,P.a,P.b),dnTot(cid,P.a,P.b),C?dnFetch(cid,C.a,C.b):null,C?dnTot(cid,C.a,C.b):null]);
+      DN.rows=r; DN.tot=t; DN.cmp=cr; DN.ctot=ct||{}; DN.lk=k; DN.lck=ck; DN.err=null; }catch(e){ DN.err=String(e.message||e); }
+    DN.p=null; DN.at=Date.now(); if(S.view==="donations") render(); })(); }
+function dnEnrich(e){ if(e._x) return e; const ids=String(e.creative_id||"").split("~").filter(Boolean); let md=null;
+  if(EX.md) for(const id of ids){ if(EX.md[id]){ md=EX.md[id]; break; } }
+  const man=CP.tags&&e.camp_no&&Object.prototype.hasOwnProperty.call(CP.tags,e.camp_no)&&CP.tags[e.camp_no]? String(CP.tags[e.camp_no]).split(/\s+-\s+/) : null;
+  e._proj=((man&&man[0])||"").trim()||(md&&md.project? String(md.project).trim() : "");
+  let w=((man&&man.slice(1).join(" - "))||"").trim(); if(!w&&md) w=String(exInf(md.advertiser)||md.advertiser||"").trim(); e._who=w==="—"?"":w;
+  e._vid=ids[0]||""; e._nv=ids.length;
+  const a=kfHM(e.at), p=e.prev_at? kfHM(e.prev_at) : a; e._a=a; e._p=p>a? "00:00" : p; e._h=+a.slice(0,2)||0;
+  e._amt=+e.amount||0; e._n=e.n||0; if(EX.md) e._x=1; return e; }
+function dnFilt(rows,f,noDay){ return (rows||[]).filter(e=>{ dnEnrich(e);
+  if(f.pl&&e.platform!==f.pl) return false; if(f.camp&&(e.camp_no||e.code)!==f.camp) return false;
+  if(f.proj&&(e._proj||"—")!==f.proj) return false; if(f.who&&(e._who||"—")!==f.who) return false;
+  if(f.vid&&(e._vid||"—")!==f.vid) return false; if(f.set&&(e.custom||"—")!==f.set) return false;
+  if(f.hour!=null&&f.hour!==""&&e._h!==+f.hour) return false; if(!noDay&&f.day&&e.date!==f.day) return false;
+  if(f.min&&e._amt<+f.min) return false; if(f.max&&e._amt>+f.max) return false;
+  if(f.to&&e._p>f.to) return false; if(f.from&&e._a<f.from) return false;
+  if(f.q){ const s=[e.camp_no,e.custom,e.creative_id,e._proj,e._who,e.product,e.title].join(" ").toLowerCase(); if(s.indexOf(String(f.q).toLowerCase())<0) return false; }
+  return true; }); }
+const DN_G=[["","بدون تجميع","No grouping"],["pl","المنصة","Platform"],["camp","الحملة","Campaign"],["set","Ad set","Ad set"],["vid","الفيديو","Video"],["proj","المشروع","Project"],["who","المؤثر","Person"],["hour","الساعة","Hour"],["day","اليوم","Day"]];
+const dnGK=(g,e)=>g==="pl"?(e.platform||"—"):g==="camp"?(e.camp_no||e.code||"—"):g==="set"?(e.custom||"—"):g==="vid"?(e._vid||"—"):g==="proj"?(e._proj||"—"):g==="who"?(e._who||"—"):g==="hour"?String(e._h).padStart(2,"0"):g==="day"?e.date:"";
+const dnGL=(g,k)=>g==="pl"?kfPlName(k):g==="hour"?"\u2066"+k+":00 – "+k+":59\u2069":g==="day"?dnDayLbl(k):k==="—"?L("من غير","None"):k;
+const dnSum=rs=>rs.reduce((x,e)=>{ x.n+=e._n; x.a+=e._amt; return x; },{n:0,a:0});
+const dnDot=pl=>'<i class="kf-dot kf-'+esc(pl||"x")+'"></i>';
+function dnOpts(rows,fn,lab){ const s={}; (rows||[]).forEach(e=>{ dnEnrich(e); const k=fn(e); if(k) s[k]=(s[k]||0)+e._amt; }); return Object.keys(s).sort((a,b)=>s[b]-s[a]).map(k=>[k,lab?lab(k):k]); }
+function dnSel(c,val,all,opts){ return '<select class="sel dn-sel" data-c="'+c+'"><option value="">'+esc(all)+"</option>"+opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(val||"")===String(o[0])?" selected":"")+">"+esc(o[1])+"</option>").join("")+"</select>"; }
+
+function renderDonations(){ const cid=cpCid(); const C=CURR[S.cfg.settings.currency]||"";
+  if(!cid) return '<div class="card dn-card"><div class="kf-empty">'+esc(L("اختار عميل الأول.","Pick a client first."))+"</div></div>";
+  if(convClient(cid)) return '<div class="card dn-card"><div class="kf-empty">'+esc(L("الصفحة دي بتقرا تبرعات خزامى، فهي لملبي بس — العميل ده طلباته من AppsFlyer وسلة.","This page reads Khzama donations (Molabi only)."))+"</div></div>";
+  dnLoad(cid);
+  const o=dnO(), f=DN.f, P=dnPer(), CP2=dnCmpPer(P), T=todayISO(), k=cid+"|"+P.a+"|"+P.b, ck=CP2? cid+"|"+CP2.a+"|"+CP2.b : "", ok=DN.lk===k&&DN.lck===ck&&DN.rows;
+  const per=[["t","النهارده","Today"],["y","امبارح","Yesterday"],["7","7 أيام","7 days"],["30","30 يوم","30 days"],["r","فترة","Range"]];
+  let h='<div class="dn">';
+  /* الشريط: الفترة + المقارنة + الوقت */
+  h+='<div class="card dn-bar"><div class="dn-row"><div class="dn-seg" role="group">'+per.map(x=>'<button class="'+(o.per===x[0]?"on":"")+'" data-a="dnPer" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div>"+
+    (o.per==="r"?'<span class="dn-rg"><input type="date" class="inp dn-d" data-c="dnRa" value="'+esc(o.ra||addDays(T,-6))+'"><span>→</span><input type="date" class="inp dn-d" data-c="dnRb" value="'+esc(o.rb||T)+'"></span>':"")+
+    '<span class="dn-lbl">'+esc(L("قارن بـ","Compare"))+'</span><select class="sel dn-sel" data-c="dnCmp">'+[["","مفيش مقارنة","No comparison"],["prev",P.a===P.b?"اليوم اللي قبله":"الفترة اللي قبلها",P.a===P.b?"Day before":"Previous period"],["wk",P.a===P.b?"نفس اليوم الأسبوع اللي فات":"نفس الفترة الأسبوع اللي فات","Same, last week"],["c","فترة تختارها","Custom"]].map(x=>'<option value="'+x[0]+'"'+(o.cmp===x[0]?" selected":"")+">"+esc(L(x[1],x[2]))+"</option>").join("")+"</select>"+
+    (o.cmp==="c"?'<span class="dn-rg"><input type="date" class="inp dn-d" data-c="dnCa" value="'+esc(o.ca||addDays(P.a,-7))+'"><span>→</span><input type="date" class="inp dn-d" data-c="dnCb" value="'+esc(o.cb||addDays(P.b,-7))+'"></span>':"")+
+    '<span class="dn-sp"></span><span class="dn-lbl">'+esc(L("الوقت من","Time from"))+'</span><input type="time" class="inp kf-t" data-c="dnFrom" value="'+esc(f.from||"")+'"><span class="dn-lbl">'+esc(L("لـ","to"))+'</span><input type="time" class="inp kf-t" data-c="dnTo" value="'+esc(f.to||"")+'"></div>';
+  const base=ok? DN.rows : [];
+  const plO=dnOpts(base,e=>e.platform,kfPlName), caO=dnOpts(base,e=>e.camp_no||e.code), prO=dnOpts(base,e=>e._proj), whO=dnOpts(base,e=>e._who);
+  const nf=["pl","camp","proj","who","vid","set","hour","day","min","max","q","from","to"].filter(x=>f[x]!=null&&f[x]!=="").length;
+  h+='<div class="dn-row dn-fl">'+dnSel("dnPl",f.pl,L("كل المنصات","All platforms"),plO)+dnSel("dnCamp",f.camp,L("كل الحملات","All campaigns"),caO)+dnSel("dnProj",f.proj,L("كل المشاريع","All projects"),prO)+dnSel("dnWho",f.who,L("كل المؤثرين","All people"),whO)+
+    '<input type="number" inputmode="decimal" min="0" class="inp dn-n" data-c="dnMin" placeholder="'+esc(L("أقل مبلغ","Min"))+'" value="'+esc(f.min||"")+'"><input type="number" inputmode="decimal" min="0" class="inp dn-n" data-c="dnMax" placeholder="'+esc(L("أكبر مبلغ","Max"))+'" value="'+esc(f.max||"")+'">'+
+    '<input type="search" class="inp dn-q" data-c="dnQ" placeholder="'+esc(L("دوّر: كود، فيديو، مشروع…","Search…"))+'" value="'+esc(f.q||"")+'">'+
+    [["vid","الفيديو","Video"],["set","Ad set","Ad set"],["hour","الساعة","Hour"],["day","اليوم","Day"]].filter(x=>f[x[0]]!=null&&f[x[0]]!=="").map(x=>'<button class="dn-tag" data-a="dnUnf" data-k="'+x[0]+'">'+esc(L(x[1],x[2]))+": "+esc(x[0]==="hour"?String(f.hour).padStart(2,"0")+":00":x[0]==="day"?dnDayLbl(f.day):f[x[0]])+" ✕</button>").join("")+
+    (nf?'<button class="btn dn-clr" data-a="dnClr">'+esc(L("امسح الفلاتر","Clear filters"))+" ("+nf+")</button>":"")+"</div></div>";
+  if(!ok) return h+'<div class="card dn-card"><div class="kf-empty">'+esc(DN.err?L("ماقدرتش أقرا التبرعات: ","Couldn't load: ")+DN.err:L("بيحمّل التبرعات…","Loading donations…"))+"</div></div></div>";
+  const cmpOk=!!(CP2&&CP2.b>=DN_START), rows=dnFilt(DN.rows,f), crows=cmpOk? dnFilt(DN.cmp,f,true) : null, S1=dnSum(rows), S0=crows? dnSum(crows) : null;
+  /* مجموع خزامى الرسمي للفترة (بيشمل الأيام اللي قبل التسجيل بالدقيقة) */
+  const tsum=D=>Object.values(D||{}).reduce((x,d)=>{ x.n+=d.n; x.a+=d.a; return x; },{n:0,a:0}), KT=tsum(DN.tot), KT0=CP2? tsum(DN.ctot) : null;
+  const hr={}; rows.forEach(e=>{ hr[e._h]=(hr[e._h]||0)+e._amt; }); const hb=Object.keys(hr).sort((a,b)=>hr[b]-hr[a])[0];
+  const kp=(lab,v,old,sub)=>'<div class="dn-k"><small>'+esc(lab)+"</small><b>"+v+"</b>"+(old!==undefined?maDelta(old.c,old.o,false):"")+(sub?'<em>'+sub+"</em>":"")+"</div>";
+  /* من غير فلاتر: البلاطات = مجموع خزامى الرسمي للفترة (بيغطي الأيام اللي قبل التسجيل بالدقيقة) ومقارنته بمجموع فترة المقارنة. بالفلاتر: من التبرعات المتسجلة بالدقيقة. */
+  const useKT=!nf, A1=useKT? KT : S1, A0=CP2? (useKT? KT0 : S0) : null;
+  const avg=A1.n? A1.a/A1.n : 0, avg0=A0&&A0.n? A0.a/A0.n : null, vs=CP2? esc(L("قبل (","vs (")+dnPL(CP2)+"): ") : "";
+  h+='<div class="dn-kpis">'+
+    kp(L("التبرعات","Donations")+(useKT?"":L(" (بالفلاتر)"," (filtered)")),fnum(A1.n,0),A0?{c:A1.n,o:A0.n}:undefined,A0?vs+fnum(A0.n,0):CP2&&KT0?esc(dnPL(CP2)+L(" كله: "," total: "))+fnum(KT0.n,0):"")+
+    kp(L("المبلغ","Amount"),fnum(Math.round(A1.a),0)+" "+esc(C),A0?{c:A1.a,o:A0.a}:undefined,A0?vs+fnum(Math.round(A0.a),0):CP2&&KT0?esc(dnPL(CP2)+L(" كله: "," total: "))+fnum(Math.round(KT0.a),0):"")+
+    kp(L("متوسط التبرع","Avg donation"),A1.n?fnum(Math.round(avg),0)+" "+esc(C):"—",A0&&avg0?{c:avg,o:avg0}:undefined,A0&&avg0?vs+fnum(Math.round(avg0),0):"")+
+    kp(L("أنشط ساعة","Top hour"),hb!=null?String(hb).padStart(2,"0")+":00":"—",undefined,hb!=null?fnum(Math.round(hr[hb]),0)+" "+esc(C)+(P.a<DN_START?esc(L(" · من 13 ديسمبر"," · since 13 Dec")):""):"")+"</div>";
+  const notes=[];
+  if(P.a<DN_START) notes.push(L("التسجيل بالدقيقة بدأ 13 ديسمبر 2026 — الأيام اللي قبله ليها مجموع اليوم بس (اللي في البلاطات من غير فلاتر). التشارت والجدول والفلاتر بتشتغل على التبرعات من 13 ديسمبر.","Minute-level logging started 13 Dec 2026 — earlier days only have day totals (shown in the tiles when unfiltered). Chart, table and filters use donations since 13 Dec."));
+  else if(!nf&&KT.a&&Math.abs(KT.a-S1.a)>=1) notes.push(L("مجموع خزامى للفترة: ","Khzama total for the period: ")+fnum(KT.n,0)+L(" تبرع / "," don. / ")+fnum(Math.round(KT.a),0)+" "+C+L(" — الفرق جه في وقت الإضافة ماكانتش بتقرا فيه (الماك أو كروم مقفول).", " — the gap arrived while the extension wasn't reading."));
+  if(CP2&&CP2.a<DN_START) notes.push(L("فترة المقارنة (","Comparison period (")+dnPL(CP2)+L(") قبل التسجيل بالدقيقة، فمفيش مقارنة بالساعة — مجموعها من خزامى: ",") is before minute logging — Khzama total: ")+fnum(KT0.n,0)+L(" تبرع / "," don. / ")+fnum(Math.round(KT0.a),0)+" "+C+".");
+  notes.push(L("الوقت = فترة بين قرايتين لخزامى (~2 دقيقة). تبرعين على نفس الرابط في نفس الفترة بيظهروا سطر واحد.","Time = window between two Khzama reads (~2 min)."));
+  h+='<div class="dn-note">'+notes.map(x=>"<p>"+esc(x)+"</p>").join("")+"</div>";
+  /* التشارت */
+  const multi=P.a!==P.b; if(o.chm==="d"&&!multi) o.chm="h";
+  h+='<div class="card dn-card"><div class="cpch-h"><b>'+esc(L("التبرعات بالوقت","Donations over time"))+'</b><small class="kf-sub">'+esc(dnPL(P)+(cmpOk?L(" مقارنة بـ "," vs ")+dnPL(CP2):""))+'</small><div class="cpch-ctl"><div class="dn-seg sm">'+
+    [["h","بالساعة","Hourly"],["c","تراكمي","Cumulative"]].concat(multi?[["d","باليوم","Daily"]]:[]).map(x=>'<button class="'+(o.chm===x[0]?"on":"")+'" data-a="dnChm" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+'</div><div class="dn-seg sm">'+
+    [["a","المبلغ","Amount"],["n","العدد","Count"]].map(x=>'<button class="'+(o.met===x[0]?"on":"")+'" data-a="dnMet" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+'</div></div></div><div class="dn-cv"><canvas id="dnCv" role="img" aria-label="'+esc(L("تشارت التبرعات","Donations chart"))+'"></canvas></div></div>';
+  DN._v={kt:useKT?DN.tot:null,ckt:useKT&&CP2?DN.ctot:null,CC:CP2,rows:rows,crows:crows,P:P,C:cmpOk?CP2:null,met:o.met,chm:o.chm,T:T};
+  setTimeout(dnDraw,0);
+  /* التجميع */
+  if(o.g){ const G={}, G0={}; rows.forEach(e=>{ const k=dnGK(o.g,e), g=G[k]||(G[k]={k:k,n:0,a:0,pl:e.platform}); g.n+=e._n; g.a+=e._amt; });
+    if(crows) crows.forEach(e=>{ const k=o.g==="day"? null : dnGK(o.g,e); if(k==null) return; const g=G0[k]||(G0[k]={n:0,a:0}); g.n+=e._n; g.a+=e._amt; });
+    let L2=Object.values(G); if(crows&&o.g!=="day") Object.keys(G0).forEach(k=>{ if(!G[k]) L2.push({k:k,n:0,a:0,pl:k}); });
+    L2.sort((x,y)=> o.g==="hour"||o.g==="day"? (x.k<y.k?-1:1) : y.a-x.a); const mx=Math.max(1,...L2.map(g=>g.a));
+    h+='<div class="card dn-card"><div class="cpch-h"><b>'+esc(L("مجمّعة بـ ","Grouped by "))+esc(L(DN_G.find(x=>x[0]===o.g)[1],DN_G.find(x=>x[0]===o.g)[2]))+'</b><small class="kf-sub">'+esc(L("دوس على أي سطر يفلتر عليه","Tap a row to filter"))+'</small><div class="cpch-ctl">'+dnGSel(o.g)+'</div></div><div class="dn-gt'+(crows&&o.g!=="day"?" cmp":"")+'"><div class="dn-gh"><span>'+esc(L(DN_G.find(x=>x[0]===o.g)[1],DN_G.find(x=>x[0]===o.g)[2]))+"</span><span>"+esc(L("التبرعات","Donations"))+"</span><span>"+esc(L("المبلغ","Amount"))+"</span><span>"+esc(L("المتوسط","Avg"))+"</span><span>"+esc(L("النسبة","Share"))+"</span>"+(crows&&o.g!=="day"?"<span>"+esc(L("قبل","Before"))+"</span>":"")+"</div>"+
+      L2.map(g=>{ const c0=G0[g.k], sh=S1.a? g.a/S1.a*100 : 0;
+        return '<button class="dn-gr" data-a="dnGf" data-g="'+esc(o.g)+'" data-k="'+esc(g.k)+'"><span class="dn-gn">'+(o.g==="pl"?dnDot(g.k):"")+esc(dnGL(o.g,g.k))+'</span><span class="num">'+fnum(g.n,0)+'</span><span class="num">'+fnum(Math.round(g.a),0)+'</span><span class="num">'+(g.n?fnum(Math.round(g.a/g.n),0):"—")+'</span><span class="dn-shr"><i style="width:'+(g.a/mx*100).toFixed(1)+'%"></i><em class="num">'+sh.toFixed(0)+"%</em></span>"+
+          (crows&&o.g!=="day"?'<span class="num">'+(c0?fnum(Math.round(c0.a),0):"0")+maDelta(g.a,c0?c0.a:null,false)+"</span>":"")+"</button>"; }).join("")+"</div></div>"; }
+  /* الجدول */
+  const sk=o.sort, dir=o.dir||-1, val=(e,k)=>k==="at"?e.at:k==="pl"?kfPlName(e.platform):k==="camp"?(e.camp_no||""):k==="set"?(e.custom||""):k==="vid"?e._vid:k==="proj"?e._proj:k==="who"?e._who:k==="amt"?e._amt:e.at;
+  const srt=rows.slice().sort((x,y)=>{ const a=val(x,sk), b=val(y,sk); return (a<b?-1:a>b?1:0)*dir || (x.at<y.at?1:-1); });
+  const cols=[["at","الوقت","Time"],["pl","المنصة","Platform"],["camp","الحملة","Campaign"],["set","Ad set","Ad set"],["vid","الفيديو","Video"],["proj","المشروع","Project"],["who","المؤثر","Person"],["amt","المبلغ","Amount"]];
+  h+='<div class="card dn-card"><div class="cpch-h"><b>'+esc(L("التبرعات","Donations"))+'</b><small class="kf-sub">'+fnum(rows.length,0)+esc(L(" سطر"," rows"))+'</small><div class="cpch-ctl">'+(o.g?"":dnGSel(o.g))+
+    '<select class="sel dn-sel dn-msort" data-c="dnSortSel">'+cols.map(c=>'<option value="'+c[0]+'"'+(sk===c[0]?" selected":"")+">"+esc(L("رتّب: ","Sort: ")+L(c[1],c[2]))+"</option>").join("")+'</select><button class="btn dn-dir dn-msort" data-a="dnDir">'+(dir<0?"↓":"↑")+'</button>'+
+    '<button class="btn" data-a="dnCsv">'+esc(L("نزّل CSV","Export CSV"))+"</button></div></div>";
+  if(!rows.length) h+='<div class="kf-empty">'+esc(nf?L("مفيش تبرعات بالفلاتر دي.","No donations match these filters."):P.b<DN_START?L("الفترة دي قبل التسجيل بالدقيقة (13 ديسمبر).","Before minute logging (13 Dec)."):L("لسه مفيش تبرعات في الفترة دي.","No donations yet in this period."))+"</div>";
+  else { h+='<div class="dn-tw"><div class="dn-t"><div class="dn-th">'+cols.map(c=>'<button data-a="dnSort" data-k="'+c[0]+'" class="'+(sk===c[0]?"on":"")+'">'+esc(L(c[1],c[2]))+(sk===c[0]?(dir<0?" ↓":" ↑"):"")+"</button>").join("")+"</div>"+
+      srt.slice(0,DN.lim).map(e=>{ const tm=(multi?dnDayLbl(e.date,1)+" · ":"")+(e._p===e._a?e._a:e._p+"–"+e._a);
+        return '<button class="dn-r" data-a="dnOpen" data-k="'+esc((e.camp_no||"")+"|"+e.date)+'" title="'+esc(e.title||"")+'"><span class="dn-tm num">'+esc(tm)+'</span><span class="dn-pl">'+dnDot(e.platform)+esc(kfPlName(e.platform))+'</span><span class="dn-cd">'+esc(e.camp_no||e.code||"—")+'</span><span class="dn-st">'+esc(e.custom||"—")+'</span><span class="dn-vd num">'+esc(e._vid||"—")+(e._nv>1?"<small>+"+(e._nv-1)+"</small>":"")+'</span><span class="dn-pj">'+esc(e._proj||"—")+'</span><span class="dn-wh">'+esc(e._who||"—")+'</span><span class="dn-am num">'+fnum(Math.round(e._amt),0)+" "+esc(C)+(e._n>1?"<small>"+e._n+" "+esc(L("تبرعات","don."))+"</small>":"")+"</span>"+
+          '<span class="dn-mb">'+dnDot(e.platform)+esc([e.camp_no||e.code,kfPlName(e.platform),e._proj,e._who].filter(Boolean).join(" · "))+"</span></button>"; }).join("")+"</div></div>";
+    if(srt.length>DN.lim) h+='<button class="kf-more" data-a="dnMore">'+esc(L("اعرض أكتر","Show more"))+" ("+fnum(srt.length-DN.lim,0)+")</button>"; }
+  h+="</div>";
+  return h+"</div>"; }
+function dnGSel(g){ return '<select class="sel dn-sel" data-c="dnG">'+DN_G.map(x=>'<option value="'+x[0]+'"'+(g===x[0]?" selected":"")+">"+esc(x[0]?L("جمّع بـ ","Group: ")+L(x[1],x[2]):L(x[1],x[2]))+"</option>").join("")+"</select>"; }
+function dnDraw(){ const cv=document.getElementById("dnCv"), V=DN._v; if(!cv||!V) return;
+  if(!window.Chart){ cpChLoad().then(dnDraw).catch(()=>{}); return; }
+  if(DN.ch){ try{ DN.ch.destroy(); }catch(e){} DN.ch=null; }
+  const cs=getComputedStyle(document.documentElement), tick=(cs.getPropertyValue("--ink-3")||"").trim()||"#9CA2CC", grid=(cs.getPropertyValue("--line")||"").trim()||"rgba(255,255,255,.08)";
+  const ac="#7B74FF", c0="rgba(156,162,204,.55)", C=CURR[S.cfg.settings.currency]||"", vOf=e=>V.met==="n"? e._n : e._amt;
+  const fmt=v=>v==null?"—":V.met==="n"? fnum(Math.round(v),0)+L(" تبرع"," don.") : fnum(Math.round(v),0)+" "+C;
+  const hrs=[...Array(24).keys()], hl=hrs.map(h=>String(h).padStart(2,"0"));
+  const byH=rs=>{ const a=hrs.map(()=>0); (rs||[]).forEach(e=>{ a[e._h]+=vOf(e); }); return a; };
+  const la=dnPL(V.P), lb=V.C? dnPL(V.C) : "";
+  let cfg, type="bar", labels, ds=[];
+  if(V.chm==="d"){ const days=[]; for(let d=V.P.a; d<=V.P.b; d=addDays(d,1)) days.push(d); labels=days.map(d=>dnDayLbl(d,1));
+    const kv=(D,d)=>{ const x=D&&D[d]; return x? (V.met==="n"? x.n : x.a) : 0; };
+    const A=days.map(d=>V.kt? kv(V.kt,d) : V.rows.filter(e=>e.date===d).reduce((x,e)=>x+vOf(e),0)); ds.push({label:la,data:A,backgroundColor:ac,borderRadius:4});
+    if(V.ckt&&V.CC){ const cd=[]; for(let d=V.CC.a; d<=V.CC.b; d=addDays(d,1)) cd.push(d); ds.push({label:dnPL(V.CC),data:days.map((_,i)=>cd[i]?kv(V.ckt,cd[i]):null),backgroundColor:c0,borderRadius:4}); }
+    else if(V.crows){ const cd=[]; for(let d=V.C.a; d<=V.C.b; d=addDays(d,1)) cd.push(d); ds.push({label:lb,data:days.map((_,i)=>cd[i]?V.crows.filter(e=>e.date===cd[i]).reduce((x,e)=>x+vOf(e),0):null),backgroundColor:c0,borderRadius:4}); } }
+  else if(V.chm==="c"){ type="line"; labels=hl; const cum=a=>{ let s=0; return a.map(v=>s+=v); };
+    let A=cum(byH(V.rows)); if(V.P.b>=V.T&&V.P.a===V.P.b){ const nh=+kfHM(new Date().toISOString()).slice(0,2); A=A.map((v,i)=>i>nh?null:v); }
+    ds.push({label:la,data:A,borderColor:ac,backgroundColor:"rgba(123,116,255,.15)",fill:true,tension:.25,pointRadius:0,borderWidth:2.5});
+    if(V.crows) ds.push({label:lb,data:cum(byH(V.crows)),borderColor:c0,borderDash:[5,4],fill:false,tension:.25,pointRadius:0,borderWidth:2}); }
+  else { labels=hl; ds.push({label:la,data:byH(V.rows),backgroundColor:ac,borderRadius:4}); if(V.crows) ds.push({label:lb,data:byH(V.crows),backgroundColor:c0,borderRadius:4}); }
+  ds.forEach(d=>{ if(type==="bar"){ d.categoryPercentage=.9; d.barPercentage=.92; d.maxBarThickness=38; } });
+  cfg={type:type,data:{labels:labels,datasets:ds},options:{responsive:true,maintainAspectRatio:false,animation:{duration:250},interaction:{mode:"index",intersect:false},
+    plugins:{legend:{display:ds.length>1,labels:{color:tick,boxWidth:12}},tooltip:{rtl:true,textDirection:"rtl",callbacks:{title:it=>V.chm==="d"?it[0].label:it[0].label+":00",label:c=>c.dataset.label+": "+fmt(c.parsed.y)}}},
+    scales:{x:{ticks:{color:tick,maxRotation:0,autoSkip:true},grid:{display:false}},y:{position:"right",beginAtZero:true,ticks:{color:tick,callback:v=>fnum(v,0)},grid:{color:grid}}},
+    onClick:(ev,el)=>{ if(!el||!el.length||V.chm==="c") return; const i=el[0].index; if(V.chm==="d"){ const d=addDays(V.P.a,i); DN.f.day=d; } else DN.f.hour=i; DN.lim=100; render(); }}};
+  try{ DN.ch=new Chart(cv,cfg); }catch(e){ console.warn("dnChart",e); } }
+ACT.dnPer=t=>{ const o=dnO(); o.per=t.dataset.v; if(o.per==="r"&&!o.ra){ o.ra=addDays(todayISO(),-6); o.rb=todayISO(); } delete DN.f.day; DN.lim=100; dnSave(); render(); };
+CHG.dnRa=v=>{ dnO().ra=v; dnSave(); render(); }; CHG.dnRb=v=>{ dnO().rb=v; dnSave(); render(); };
+CHG.dnCmp=v=>{ const o=dnO(); o.cmp=v||""; if(o.cmp==="c"&&!o.ca){ const P=dnPer(); o.ca=addDays(P.a,-7); o.cb=addDays(P.b,-7); } dnSave(); render(); };
+CHG.dnCa=v=>{ dnO().ca=v; dnSave(); render(); }; CHG.dnCb=v=>{ dnO().cb=v; dnSave(); render(); };
+const dnF=(k,v)=>{ if(v==null||v==="") delete DN.f[k]; else DN.f[k]=v; DN.lim=100; render(); };
+CHG.dnFrom=v=>dnF("from",v); CHG.dnTo=v=>dnF("to",v); CHG.dnPl=v=>dnF("pl",v); CHG.dnCamp=v=>dnF("camp",v); CHG.dnProj=v=>dnF("proj",v); CHG.dnWho=v=>dnF("who",v);
+CHG.dnMin=v=>dnF("min",v); CHG.dnMax=v=>dnF("max",v); CHG.dnQ=v=>dnF("q",v);
+ACT.dnUnf=t=>dnF(t.dataset.k,"");
+ACT.dnClr=()=>{ DN.f={}; DN.lim=100; render(); };
+CHG.dnG=v=>{ dnO().g=v||""; dnSave(); render(); };
+ACT.dnGf=t=>{ const g=t.dataset.g, k=t.dataset.k; const m={pl:"pl",camp:"camp",set:"set",vid:"vid",proj:"proj",who:"who",hour:"hour",day:"day"}[g]; if(!m) return; DN.f[m]= g==="hour"? +k : k; DN.lim=100; render(); };
+ACT.dnChm=t=>{ dnO().chm=t.dataset.v; dnSave(); render(); }; ACT.dnMet=t=>{ dnO().met=t.dataset.v; dnSave(); render(); };
+ACT.dnSort=t=>{ const o=dnO(), k=t.dataset.k; if(o.sort===k) o.dir=-(o.dir||-1); else { o.sort=k; o.dir=(k==="at"||k==="amt")?-1:1; } dnSave(); render(); };
+CHG.dnSortSel=v=>{ const o=dnO(); o.sort=v; o.dir=(v==="at"||v==="amt")?-1:1; dnSave(); render(); };
+ACT.dnDir=()=>{ const o=dnO(); o.dir=-(o.dir||-1); dnSave(); render(); };
+ACT.dnMore=()=>{ DN.lim+=200; render(); };
+ACT.dnCsv=()=>{ const V=DN._v; if(!V) return; const q=s=>'"'+String(s==null?"":s).replace(/"/g,'""')+'"';
+  const lines=[["date","from","to","platform","campaign","ad_set","video","project","person","product","donations","amount","link"].join(",")].concat(V.rows.map(e=>[e.date,e._p,e._a,kfPlName(e.platform),e.camp_no||e.code,e.custom||"",e.creative_id||"",e._proj,e._who,e.product||"",e._n,e._amt,e.title||""].map(q).join(",")));
+  const b=new Blob(["﻿"+lines.join("\n")],{type:"text/csv;charset=utf-8"}), a=document.createElement("a"); a.href=URL.createObjectURL(b); a.download="donations_"+V.P.a+(V.P.b!==V.P.a?"_"+V.P.b:"")+".csv"; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },1500); };
+ACT.dnOpen=t=>{ const p=String(t.dataset.k||"").split("|"), code=p[0], d=p[1]; if(!code) return; const T=todayISO();
+  if(d===T) CP.per="t"; else { CP.per="d"; CP.day=d; } try{ maPrefsSave(); }catch(e){}
+  CP.mnav=[]; CP.sheet=null; CP.panel=null; S.view="campperf"; DN.go={code:code,d:d,t:Date.now()}; render(); try{ window.scrollTo(0,0); }catch(e){} setTimeout(dnGoTry,300); };
+function dnGoTry(){ const g=DN.go; if(!g) return; if(Date.now()-g.t>25e3||S.view!=="campperf"){ DN.go=null; return; } const m=CP._m;
+  if(m&&m.ready&&m.a<=g.d&&m.b>=g.d){ const c=(m.all||[]).find(x=>x.code===g.code); if(c){ DN.go=null; ACT.maOpen({dataset:{k:c.pl+"|"+c.id}}); return; } }
+  setTimeout(dnGoTry,400); }
+setInterval(()=>{ if(S.view==="donations"&&!document.hidden){ const c=cpCid(); if(c&&!convClient(c)) dnLoad(c); } },30e3);
+
 function cpChartHTML(m){ if(!m||!m.ready||!m.all||!m.all.length) return ""; const o=cpLay(); if(o.chOff) return ""; const cf=cpChCfg();
   const sel=(c,arr,v)=>'<label class="cpch-s"><select data-c="'+c+'">'+arr.map(x=>'<option value="'+x[0]+'"'+(v===x[0]?" selected":"")+">"+esc(L(x[1],x[2]))+"</option>").join("")+"</select>"+maIco.down+"</label>";
   let h='<div class="cpch'+(o.chMin?" min":"")+'"><div class="cpch-h"><b>'+esc(L("التشارت","Chart"))+'</b><div class="cpch-ctl">'+
@@ -15641,13 +15966,13 @@ function cpChDraw(){ const cv=document.getElementById("cpChCv"); if(!cv) return;
   if(!window.Chart){ cpChLoad().then(()=>cpChDraw()).catch(()=>{ const n=document.getElementById("cpChNote"); if(n) n.textContent=L("التشارت ما اتحمّلش — جرّب تاني","Chart failed to load"); }); return; }
   const D=cpChData(m); if(!D) return; const cf=cpChCfg(), hid=CP._chHid||(CP._chHid={}), C=CURR[S.cfg.settings.currency]||"", conv=convClient(m.cid);
   const single=D.days.length<2; let t=cf.t, note="";
-  if(single&&(t==="line"||t==="area"||t==="stack")){ t="bar"; note=L("الفترة يوم واحد — اختار 7 أيام أو 30 يوم عشان تشوف الاتجاه يوم بيوم.","One-day period — pick 7 or 30 days to see the daily trend."); }
+  if(single&&(t==="line"||t==="area"||t==="stack")){ t=cf.m==="all"?"col":"bar"; note=L("الفترة يوم واحد — اختار 7 أيام أو 30 يوم عشان تشوف الاتجاه يوم بيوم.","One-day period — pick 7 or 30 days to see the daily trend."); }
   if(cf.m==="roas"&&(t==="pie"||t==="doughnut"||t==="stack"||t==="area")){ note=L("الـ ROAS نسبة، فجمعه في دائرة أو فوق بعض يطلع رقم غلط — بيتعرض ","ROAS is a ratio — shown as ")+(t==="area"?L("خطوط بداله.","lines instead."):L("أعمدة بداله.","bars instead.")); t=t==="area"?"line":"bar"; }
   const V=x=>cf.m==="roas"? (x.s? x.r/x.s : null) : (x[cf.m]||0);
   const F=v=>v==null?"—":cf.m==="roas"? v.toFixed(2)+"x" : cf.m==="o"? fnum(Math.round(v),0)+L(conv?" طلب":" تبرع",conv?" orders":" don.") : fnum(Math.round(v),0)+" "+C;
   const ents=D.ents, vis=ents.filter(e=>!hid[e.n]), sumAll=vis.reduce((a,e)=>a+(V(e)||0),0), round=t==="pie"||t==="doughnut";
   const nEl=document.getElementById("cpChNote"); if(nEl) nEl.textContent=note;
-  const lg=document.getElementById("cpChLeg"); if(lg){ lg.innerHTML=ents.map(e=>'<button class="cpch-li'+(hid[e.n]?" off":"")+'" data-n="'+esc(e.n)+'"><i style="background:'+e.col+'"></i>'+esc(e.n)+" · "+esc(F(V(e)))+(round&&!hid[e.n]&&sumAll&&cf.m!=="roas"?" ("+Math.round((V(e)||0)/sumAll*100)+"%)":"")+"</button>").join("");
+  const lg=document.getElementById("cpChLeg"); if(lg){ lg.innerHTML=(cf.m==="all"? [["s","الصرف","Spend"],["r","الإيراد","Revenue"],["roas","ROAS (خط)","ROAS (line)"]].map(x=>'<span class="cpch-key"><i style="background:'+CPCH_MC[x[0]]+'"></i>'+esc(L(x[1],x[2]))+"</span>").join("")+'<span class="cpch-sep"></span>' : "")+ents.map(e=>'<button class="cpch-li'+(hid[e.n]?" off":"")+'" data-n="'+esc(e.n)+'"><i style="background:'+e.col+'"></i>'+esc(e.n)+" · "+esc(cf.m==="all"? fnum(Math.round(e.s),0)+" / "+fnum(Math.round(e.r),0)+" · "+(e.s?(e.r/e.s).toFixed(2)+"x":"—") : F(V(e)))+(round&&!hid[e.n]&&sumAll&&cf.m!=="roas"?" ("+Math.round((V(e)||0)/sumAll*100)+"%)":"")+"</button>").join("");
     lg.querySelectorAll(".cpch-li").forEach(b=>b.onclick=()=>{ const n=b.dataset.n; if(hid[n]) delete hid[n]; else hid[n]=1; cpChDraw(); }); }
   const cs=getComputedStyle(document.documentElement), tick=(cs.getPropertyValue("--ink-3")||"").trim()||"#9CA2CC", grid=(cs.getPropertyValue("--line")||"").trim()||"rgba(255,255,255,.08)", surf=(cs.getPropertyValue("--ground-0")||"").trim()||"#090C1C";
   const dLab=D.days.map(d=>{ const x=parseISO(d); return x.getDate()+" "+(x.getMonth()+1)+"/"; }).map(s=>s.replace(/\/$/,"")).map((s,i)=>{ const x=parseISO(D.days[i]); return x.getDate()+"/"+(x.getMonth()+1); });
@@ -15655,7 +15980,30 @@ function cpChDraw(){ const cv=document.getElementById("cpChCv"); if(!cv) return;
     if(cf.g==="pl"){ CP.plats=[e.pl]; render(); return; } if(cf.g==="proj"){ CP.proj=n===L("من غير مشروع","No project")?"":n; render(); return; } };
   const base={responsive:true,maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{rtl:true,textDirection:"rtl"}}};
   let cfg;
-  if(round){ cfg={type:t,data:{labels:vis.map(e=>e.n),datasets:[{data:vis.map(e=>Math.round(V(e)||0)),backgroundColor:vis.map(e=>e.col),borderColor:surf,borderWidth:2}]},
+  const tTick={color:tick,maxRotation:0,autoSkip:true}, money=v=>fnum(v,0);
+  if(cf.m==="all"){ const byDay=!single&&(t==="line"||t==="area"||t==="stack"||t==="col");
+    if(t==="pie"||t==="doughnut"){ const n=document.getElementById("cpChNote"); if(n) n.textContent=L("الدائرة بتعرض رقم واحد بس — الثلاثة مع بعض بيتعرضوا أعمدة + خط.","Pie shows one metric — the three together are shown as columns + a line."); }
+    let labels, SS=[], RR=[];
+    if(byDay){ labels=dLab; D.days.forEach((_,i)=>{ let a=0,b=0; vis.forEach(e=>{ a+=e.ds[i].s; b+=e.ds[i].r; }); SS.push(a); RR.push(b); }); }
+    else { labels=vis.map(e=>e.n); vis.forEach(e=>{ SS.push(e.s); RR.push(e.r); }); }
+    const RO=SS.map((v,i)=>v? +(RR[i]/v).toFixed(2) : null);
+    cfg={type:"bar",data:{labels:labels,datasets:[
+        {type:"bar",label:L("الصرف","Spend"),data:SS.map(v=>Math.round(v)),backgroundColor:CPCH_MC.s,borderRadius:4,maxBarThickness:64,categoryPercentage:.92,barPercentage:.94,yAxisID:"y",order:2},
+        {type:"bar",label:L("الإيراد","Revenue"),data:RR.map(v=>Math.round(v)),backgroundColor:CPCH_MC.r,borderRadius:4,maxBarThickness:64,categoryPercentage:.92,barPercentage:.94,yAxisID:"y",order:2},
+        {type:"line",label:"ROAS",data:RO,borderColor:CPCH_MC.roas,backgroundColor:CPCH_MC.roas,borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.3,spanGaps:true,yAxisID:"y2",order:1}]},
+      options:Object.assign({},base,{interaction:{mode:"index",intersect:false},onClick:(ev,els)=>{ if(!byDay&&els[0]) click(labels[els[0].index]); },
+        plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>c.dataset.label+": "+(c.dataset.yAxisID==="y2"? (c.parsed.y==null?"—":c.parsed.y.toFixed(2)+"x") : fnum(c.parsed.y,0)+" "+C)}}},
+        scales:{x:{reverse:true,ticks:tTick,grid:{display:false}},
+          y:{position:"right",beginAtZero:true,ticks:{color:tick,callback:money},grid:{color:grid},title:{display:true,text:L("ريال","SAR"),color:tick}},
+          y2:{position:"left",beginAtZero:true,ticks:{color:CPCH_MC.roas,callback:v=>v+"x"},grid:{display:false},title:{display:true,text:"ROAS",color:CPCH_MC.roas}}}})}; }
+  else if(t==="col"){ const byDay=!single;
+    cfg= byDay? {type:"bar",data:{labels:dLab,datasets:vis.map(e=>({label:e.n,data:e.ds.map(x=>{ const v=V(x); return v==null?null:+v.toFixed(2); }),backgroundColor:e.col,borderRadius:3,maxBarThickness:48,categoryPercentage:.92,barPercentage:.94}))},
+        options:Object.assign({},base,{interaction:{mode:"index",intersect:false},onClick:(ev,els)=>{ if(els[0]) click(vis[els[0].datasetIndex].n); },plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>c.dataset.label+": "+F(c.parsed.y)}}},
+          scales:{x:{reverse:true,ticks:tTick,grid:{display:false}},y:{position:"right",beginAtZero:true,ticks:{color:tick,callback:v=>cf.m==="roas"?v+"x":fnum(v,0)},grid:{color:grid}}}})}
+      : {type:"bar",data:{labels:vis.map(e=>e.n),datasets:[{data:vis.map(e=>{ const v=V(e); return v==null?0:+v.toFixed(2); }),backgroundColor:vis.map(e=>e.col),borderRadius:4,maxBarThickness:90,categoryPercentage:.9,barPercentage:.92}]},
+        options:Object.assign({},base,{onClick:(ev,els)=>{ if(els[0]) click(vis[els[0].index].n); },plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>F(c.parsed.y)}}},
+          scales:{x:{reverse:true,ticks:{color:tick,maxRotation:45,autoSkip:false},grid:{display:false}},y:{position:"right",beginAtZero:true,ticks:{color:tick,callback:v=>cf.m==="roas"?v+"x":fnum(v,0)},grid:{color:grid}}}})}; }
+  else if(round){ cfg={type:t,data:{labels:vis.map(e=>e.n),datasets:[{data:vis.map(e=>Math.round(V(e)||0)),backgroundColor:vis.map(e=>e.col),borderColor:surf,borderWidth:2}]},
       options:Object.assign({},base,{cutout:t==="doughnut"?"60%":0,onClick:(ev,els)=>{ if(els[0]) click(vis[els[0].index].n); },plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>c.label+": "+F(c.parsed)}}}})}; }
   else if(t==="bar"){ cfg={type:"bar",data:{labels:vis.map(e=>e.n),datasets:[{data:vis.map(e=>{ const v=V(e); return v==null?0:+v.toFixed(2); }),backgroundColor:vis.map(e=>e.col),borderRadius:4,maxBarThickness:26}]},
       options:Object.assign({},base,{indexAxis:"y",onClick:(ev,els)=>{ if(els[0]) click(vis[els[0].index].n); },plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>F(c.parsed.x)}}},
@@ -16149,6 +16497,7 @@ function renderCampApp(){
     }
     if(conv) h+='<div class="ma-note">'+esc(L("الطلبات والإيراد الإجمالي من النظام + سلة — طلبات كل حملة من المنصة نفسها.","Total orders & revenue from System + Salla; each campaign's orders come from the platform."))+"</div>";
     if(tot.s||tot.r||tot.o) h+=cpChartHTML(m);
+    h+=kfHTML(m);
     const q=(CP.mq||"").trim().toLowerCase();
     let camps=maSortCamps(m.camps); const all=camps.length; if(q) camps=camps.filter(c=>String(c.code).toLowerCase().indexOf(q)>=0||String(c.tag||"").toLowerCase().indexOf(q)>=0);
     const sel=pad? (top&&maFind(m,top.k||(top.pl+"|"+top.cid))) || camps[0] : null;
@@ -17597,6 +17946,7 @@ function render(){
     const ws=q.get("ws"); if(ws&&clientById(ws)){ S.ws=ws; S.wsInit=1; lsSet("gad.ws",ws); }
     if(q.get("p")==="campperf"){ S.view="campperf"; const f=q.get("from"), t=q.get("to"), d=q.get("day");
       if(f&&t){ CP.per="r"; CP.from=f; CP.to=t; CP.urlPer=1; } else if(d){ CP.per="d"; CP.day=d; CP.urlPer=1; } if(q.get("act")==="all") CP.act="all"; }
+    else if(q.get("p")==="donations"){ S.view="donations"; }
     else if(q.get("p")==="launch"){ S.view="launch"; LC.focus(q.get("lc")||""); }   /* التنبيه «جاهزة درافت / وقفت» بيفتح صفحة الإطلاق على الحملة دي */
     else if(!q.get("p")&&(maMQ&&maMQ.matches||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)) S.view="campperf"; }catch(e){} }
   /* أكتر من عميل: السيستم بيفتح على آخر عميل اخترته (أو أول عميل) بدل ما يجمع أرقام العملا مع بعض. «كل العملاء» بتتحفظ برضه. */
