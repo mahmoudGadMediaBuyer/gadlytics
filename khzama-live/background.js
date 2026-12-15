@@ -58,6 +58,20 @@ async function api(path, body) {
 }
 
 // ───────── the extension's own pinned Khzama tab (re-created if closed) ─────────
+// 1.9.13: «No tab with id» / «The tab was closed» — the reader tab disappeared under the read (Dec 13: 18:36–19:07 and 20:10)
+const TAB_GONE = /no tab with id|tab was closed|tabs? .*closed/i;
+const SELF_CLOSE = new Set();                                              // ids this extension closes itself (so the log can tell)
+async function selfRemove(id) { SELF_CLOSE.add(id); try { await chrome.tabs.remove(id); } finally { setTimeout(() => SELF_CLOSE.delete(id), 5000); } }
+chrome.tabs.onRemoved.addListener((id, info) => {                          // who closed the Khzama tab while a read was going?
+  get(['tabId']).then(async ({ tabId }) => {
+    if (id !== tabId) return;
+    const { running } = await chrome.storage.session.get('running');
+    const rec = { at: Date.now(), id, self: SELF_CLOSE.has(id), windowClosing: !!info.isWindowClosing, duringRead: !!(running && Date.now() - running < 4 * MIN) };
+    const { kzGone } = await get('kzGone'); await set({ kzGone: [...(kzGone || []), rec].slice(-20) });
+  }).catch(() => {});
+});
+async function kzGoneNote(e) { const { kzGoneN } = await get('kzGoneN'); await set({ kzGoneN: (kzGoneN || 0) + 1, kzGoneLast: { at: Date.now(), msg: String(e.message || e).slice(0, 120) } }); }
+
 async function kzTab() {
   const { tabId } = await get('tabId');
   if (tabId != null) {
@@ -96,7 +110,11 @@ async function pinSweep() {
   const busy = (x) => x && Date.now() - x < 6 * MIN;
   if (busy(ses.running) || busy(ses.liveRunning)) return;
   const { pinOwned } = await get('pinOwned');
-  for (const id of pinOwned || []) { try { await chrome.tabs.remove(id); } catch { /* closed already */ } }
+  for (const id of pinOwned || []) {
+    const s2 = await chrome.storage.session.get(['running', 'liveRunning']);   // 1.9.13: a read may have started since the first check
+    if (busy(s2.running) || busy(s2.liveRunning)) return;
+    try { await selfRemove(id); } catch { /* closed already */ }
+  }
   await pinEdit((st) => st.clear());
   await set({ tabId: null, liveTabs: {}, liveTabId: null });
 }
@@ -260,7 +278,7 @@ async function readTable(tabId, d) {
   for (let i = 0; i < 45; i++) {
     await sleep(2000);
     let r;
-    try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func: readKhzamaTable }); } catch (e) { last = String(e.message || e); continue; }
+    try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func: readKhzamaTable }); } catch (e) { last = String(e.message || e); if (TAB_GONE.test(last)) throw e; continue; }   // 1.9.13: tab gone → reopen now
     if (!r) continue;
     if (r.state === 'login') throw new LoginNeeded('login');
     last = r.state;
@@ -290,9 +308,18 @@ async function readDay(d) {
     try { return await kzWarmRead(d); }
     catch (e) { if (e instanceof LoginNeeded) throw e; console.warn('warm read failed, page reader fallback:', e); }
   }
+  for (let a = 0; ; a++) {                                                 // 1.9.13 (Dec 13 2026): the Khzama tab vanished mid-read →
+    try { return await readDayTab(d); }                                    // reopen a fresh tab and read again, up to 3 tries
+    catch (e) {
+      if (a >= 2 || !TAB_GONE.test(String(e.message || e))) throw e;
+      await kzGoneNote(e); await set({ tabId: null }); await sleep(1200);
+    }
+  }
+}
+async function readDayTab(d) {
   const tab = await kzTab();
   try { return await readTable(tab.id, d); }
-  catch (e) { if (e instanceof LoginNeeded) throw e; console.warn('table read failed, chart fallback:', e); }
+  catch (e) { if (e instanceof LoginNeeded || TAB_GONE.test(String(e.message || e))) throw e; console.warn('table read failed, chart fallback:', e); }
   const am = await readChart(tab.id, d, 'amount'), dn = await readChart(tab.id, d, 'donations');
   if (am.total !== dn.total) throw new Error('عدد الروابط اتغير في نص السحبة');
   const A = new Map(am.rows), D = new Map(dn.rows), rows = [];
@@ -347,14 +374,14 @@ async function tick(manual = false) {
       await set({ paused: 'login', loginCheckAt: Date.now(), lastError: { at: Date.now(), msg: 'خزامى محتاج تسجيل دخول' } });
       if (!s.loginReported) { await api('/khzama/status', { state: 'login_required', detail: 'login page' }).catch(() => {}); await set({ loginReported: true }); }
     } else {
-      const msg = String(e.message || e).slice(0, 250), soft = /tabs cannot be edited|dragging a tab/i.test(msg);   // 1.9.12: a dragged tab is not a failure
+      const msg = String(e.message || e).slice(0, 250), soft = /tabs cannot be edited|dragging a tab/i.test(msg) || TAB_GONE.test(msg);   // 1.9.13: a vanished tab neither   // 1.9.12: a dragged tab is not a failure
       const fails = soft ? (s.fails || 0) : (s.fails || 0) + 1;
       await set({ fails, nextTryAt: Date.now() + Math.min(16, 2 ** fails - 2) * MIN, lastError: { at: Date.now(), msg } });   // 0, 2, 6, 14, 16 min
       if (fails >= 3 && !s.errorReported && !/مفيش مفتاح/.test(msg)) { await api('/khzama/status', { state: 'error', detail: msg }).catch(() => {}); await set({ errorReported: true }); }
     }
   } finally {
     // 1.9.0 (Dec 3 2026, his request): close the Khzama tab after every read (it was kept pinned between the 2-minute reads)
-    try { const { tabId } = await get('tabId'); if (tabId != null) { try { await chrome.tabs.remove(tabId); } catch { /* closed */ } await set({ tabId: null }); } } catch { /* */ }
+    try { const { tabId } = await get('tabId'); if (tabId != null) { try { await selfRemove(tabId); } catch { /* closed */ } await set({ tabId: null }); } } catch { /* */ }
     await chrome.storage.session.set({ running: 0 });
     await set({ busy: 0 });
     await pinSweep().catch(() => {});
