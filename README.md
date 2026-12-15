@@ -2353,6 +2353,27 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 - **Phone (≤760):** rows become 2-line cards, and a sort dropdown replaces the column headers. **iPad:** tiles 2 per row, the table scrolls sideways (min 900 px). Checked at 375, 820 and desktop with no horizontal overflow.
 - **«آخر التبرعات» in «أداء الحملات»:** now a small box with the per-campaign chips, the last 3 donations and «كل التبرعات ←» to this page. The time filter moved to the page.
 
+### «أداء الحملات»: كروت المنصات والمشاريع + «أوقات التبرعات» (Dec 15 2026)
+- **Platform + project cards (`cpPlatCards`)** under the KPI totals, in both «تفاصيل» and «جدول» (skipped for conv clients like ديمان). One row, two groups with a divider:
+  - **المنصات** (white squares): one per platform that spent / got donations in the period — name, % of spend, spend · revenue · ROAS, then donations · cost per donation. No arrows. Clicking filters the list to that platform (`maPlat`), again = all. Respects the project filter.
+  - **من غير صرف**: a thin line under the platforms — total + bio / comments / DM each with its count (Khzama codes bio/com/DM, `exC(...).kz`). Not part of the totals. Hidden when a project is selected (Khzama doesn't say which project a bio donation belongs to).
+  - **المشاريع** (purple squares): one per project tag (`c.tagProj`) — campaigns, spend · revenue · ROAS, donations. Respects the platform filter. Click = project filter (`cpProjSet` → `CP.proj`); campaigns with no tag group into a grey «من غير مشروع» card (not clickable).
+  - Phone: two cards per row per group.
+- **KPI tiles are beige** (`#F4EEE1`, dark text, darker good/bad colours via local `--good/--bad/--ink*`) on the app layout and the «جدول» tiles, so the totals stand apart from the white platform and purple project cards.
+- **Chart beside «آخر التبرعات»** (`secLayHTML`): one row on screens > 1180 px (chart 1.7 : donations 1), stacked on iPad/phone. Their «صغّره / كبّره» buttons now toggle **both** (`cpChMin` / `kfMin` set `chMin` and `kfMin` together). The header sub-text of «آخر التبرعات» is hidden when it sits beside the chart.
+- Tried and dropped the same day (Mahmoud kept «زي ما هو»): six whole-section layouts and three card layouts behind trial switches — removed from the code.
+- **«أوقات التبرعات» on the donations page** (`dnHeatHTML`, after the donations table): day-of-week × hour heatmap (Riyadh time) for the **page's period** and filters (hour/day/time filters ignored). Metric buttons: التبرعات · الإيراد · ROAS بالساعة.
+  - ROAS by hour = revenue from paid links (ME/TT/SC) ÷ spend in that hour. Spend comes from `camp_hourly` (cumulative snapshots every ~15 min, `dnhSpend` spreads each delta linearly over the hours between two snapshots; TikTok rows only since Dec 12, nights are sparse). Cells with < 30 SAR spend are hatched. With a campaign/project filter, spend stays platform-wide (noted on the card).
+  - Tap a cell → its donations, revenue, spend, ROAS + «فلتر الجدول على الساعة دي». Under it: top 3 hours, top 3 days (multi-day periods only), quietest 3 hours (weakest hours with spend in ROAS mode).
+  - Sample counter «مبنية على N تبرع من D أيام»; under 300 donations it says it's too early. Periods before Dec 13 (start of `kz_events`) show a note instead.
+
+### 1.9.13 (Dec 13 2026) — Khzama tab vanishing mid-read
+- **Problem:** on Dec 13 the Khzama reads failed at 18:36, 19:06, 19:07 (×2) and 20:10 with «No tab with id». The pinned Khzama tab was closed during the read. `readTable` kept polling the dead tab for 90 s, the chart fallback then failed, and each failure pushed the next try back (2 / 6 / 14 / 16 min). GADLYTICS stayed on 13 donations while Khzama had 15.
+- **Fix (`background.js`):** `readDay` now reopens a fresh tab and reads again (up to 3 tries) when the tab is gone (`TAB_GONE`); `readTable` stops waiting at once on a dead tab; a vanished tab no longer counts as a failure (no backoff).
+- **Race closed:** `pinSweep` re-checks `running` / `liveRunning` before every tab it closes, so a sweep that started just before a read cannot close the new Khzama tab.
+- **Who closed it:** `chrome.tabs.onRemoved` writes `kzGone` (last 20: `self` = the extension closed it, `windowClosing`, `duringRead`) and `kzGoneN` / `kzGoneLast` count the reopen-retries, all in `chrome.storage.local`.
+- Update: `chrome://extensions` → «GADLYTICS · خزامى لحظي» → reload (↻) → version 1.9.13.
+
 ### 1.9.12 + live-push 1.5.0 (Dec 12 2026) — speed test for the season, TikTok hourly spend
 - **live-push 1.5.0 (deployed v7):** every TikTok push for TODAY also upserts `camp_hourly` (platform `tiktok`, one row per campaign per 15-min bucket, cumulative spend, camp_no from the name) via `ttHourly()`. So «سرعة الصرف» and the spike alert cover TikTok like Meta/Snap. Errors there are logged and never block the spend write.
 - **Extension 1.9.12:**

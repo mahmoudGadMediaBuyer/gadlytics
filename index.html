@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261213122530">
+<meta name="gad-build" content="20261215133445">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261213122530", last=0;
+(function(){ var B="20261215133445", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -869,6 +869,40 @@ html.ma-on .toast{inset-inline:16px!important;bottom:calc(20px + env(safe-area-i
 .ma-filters .ma-dates,.ma-filters .ma-tabs{margin:0}
 .ma-dchip{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:18px;border:0;background:color-mix(in srgb,var(--cyan) 16%,transparent);color:var(--cyan);font-size:var(--t-m);font-weight:800;cursor:pointer;position:relative}
 .ma-dchip::before{content:"";position:absolute;inset:-4px 0}.ma-dchip svg{width:16px;height:16px}
+.pc-row{display:flex;flex-direction:column;gap:12px;margin:0 0 var(--g,12px)}.pc-row.pc-l2{flex-direction:row;flex-wrap:wrap;gap:14px 0}
+.pc-l2 .pc-sec{padding-inline-end:24px;margin-inline-end:24px;border-inline-end:1px solid var(--line)}.pc-l2 .pc-sec:last-child{border:0;margin:0;padding:0}
+.pc-lbl{font-size:13px;color:var(--ink-3);margin:0 2px 6px;letter-spacing:normal}
+.pc-strip{margin-top:8px;padding:7px 12px;border-radius:10px;background:var(--ground-1);border:1px solid var(--line);font-size:12.5px;color:var(--ink-3);max-width:560px;line-height:1.6}.pc-strip b{color:var(--ink)}
+.sl-2{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:12px;align-items:stretch;margin:0 0 var(--g,12px)}.sl-2>div{min-width:0;display:flex;flex-direction:column}.sl-2>div>*{margin-bottom:0!important;flex:1}.sl-side .kf-sub{display:none}
+@media (max-width:1180px){.sl-2{grid-template-columns:minmax(0,1fr)}}
+/* Dec 15 2026 (Mahmoud): كروت الإجمالي بيج فاتح عشان تبان مميزة عن باقي الصفحة */
+html.ma-desk .ma-ks .ma-k,html.ma-on .ma-ks .ma-k,.ma-ks .ma-k,.cp-tiles .cp-tile{background:#F4EEE1!important;border-color:transparent!important;color:#2A2418;--ink:#2A2418;--ink-2:#4A4232;--ink-3:#6E6553;--good:#0B7A43;--bad:#C0262D}
+.ma-ks .ma-k b,.cp-tiles .cp-tile b{color:#2A2418!important}.ma-ks .ma-k small,.ma-ks .ma-k em,.cp-tiles .cp-tile small{color:#6E6553}
+.dnh-meta{font-size:12.5px;color:var(--ink-3);margin:2px 0 6px;line-height:1.6}.dnh-meta b{color:var(--ink)}.dnh-warn{color:#E0A33A}
+.dnh-sc{overflow-x:auto;padding-bottom:4px}.dnh-g{display:grid;grid-template-columns:62px repeat(24,minmax(18px,1fr));gap:3px;min-width:640px;align-items:center}
+.dnh-hl{font-size:11.5px;color:var(--ink-3);text-align:center;white-space:nowrap}.dnh-dl{font-size:12.5px;color:var(--ink-3)}
+.dnh-c{all:unset;display:block;height:22px;border-radius:4px;background:rgba(255,255,255,.05);cursor:pointer;box-sizing:border-box}
+.dnh-c.l0{background:rgba(255,255,255,.08)}.dnh-c.l1{background:#2E2A63}.dnh-c.l2{background:#3C3489}.dnh-c.l3{background:#534AB7}.dnh-c.l4{background:#7F77DD}.dnh-c.l5{background:#AFA9EC}.dnh-c.l6{background:#E4E1FF}
+.dnh-c.l-1{background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 3px,transparent 3px 6px)}.dnh-c.on{outline:2px solid #fff;outline-offset:1px}.dnh-c:hover{outline:1px solid var(--ink-3)}
+.dnh-lg{display:flex;align-items:center;gap:4px;justify-content:flex-end;font-size:12px;color:var(--ink-3);margin:8px 0}.dnh-lg i{display:inline-block;width:16px;height:12px;cursor:default}
+.dnh-tip{background:var(--ground-1);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-size:13px;margin:0 0 10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}.dnh-tip.dim{color:var(--ink-3)}.dnh-tip .btn{margin-inline-start:auto}
+.dnh-ks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.dnh-k{background:var(--ground-1);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;flex-direction:column;gap:2px}
+.dnh-k small{color:var(--ink-3);font-size:12.5px;margin-bottom:4px}.dnh-k em{font-style:normal;color:var(--ink-3);font-size:12px;margin-inline-start:auto;white-space:nowrap}
+.dnh-row{display:flex;align-items:baseline;gap:8px;padding:4px 0;border-top:1px solid var(--line)}.dnh-row:first-of-type{border-top:0}.dnh-row b{font-size:15px}.dnh-rk{color:var(--ink-3);font-size:12px;width:12px}
+@media (max-width:760px){.dnh-ks{grid-template-columns:1fr}}
+.pc-sw,.pc-tabs{display:flex;align-items:center;gap:4px;margin:0 0 8px}.pc-sw small{color:var(--ink-3);font-size:12px;margin-inline-end:4px}
+.pc-sw button,.pc-tabs button{all:unset;cursor:pointer;padding:5px 12px;border-radius:8px;border:1px solid var(--line);font-size:13px;color:var(--ink-3)}
+.pc-sw button.on,.pc-tabs button.on{background:var(--ground-1);color:var(--ink);border-color:var(--cyan)}.pc-grp{display:flex;flex-wrap:wrap;gap:10px}.pc-grp>.pc-card{width:176px}
+.pc-card{all:unset;box-sizing:border-box;aspect-ratio:1/1;display:flex;flex-direction:column;gap:4px;min-width:0;background:#fff;color:#14172E;border:2px solid transparent;border-radius:14px;padding:11px 12px;cursor:pointer;text-align:start;letter-spacing:normal;box-shadow:0 1px 2px rgba(0,0,0,.18)}
+.pc-card:hover{border-color:#C9C6FF}.pc-card.on{border-color:#6D66F2}.pc-org{cursor:default;background:#F4F5F8}.pc-card.pc-pj{background:#5B54E0;color:#fff}.pc-card.pc-pj:hover{border-color:#B9B4FF}.pc-card.pc-pj.on{border-color:#fff;box-shadow:0 0 0 2px #5B54E0}.pc-card.pc-nopj{background:#7E7A9E;cursor:default}.pc-card.pc-nopj:hover{border-color:transparent}
+.pc-card.pc-pj .pc-h b,.pc-card.pc-pj .pc-l b{color:#fff}.pc-card.pc-pj .pc-sh,.pc-card.pc-pj .pc-l small,.pc-card.pc-pj .pc-f{color:#DEDBFF}.pc-card.pc-pj .pc-f{border-top-color:rgba(255,255,255,.22)}.pc-card.pc-pj .pc-h b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.35}.pc-org:hover{border-color:transparent}
+.pc-card .pc-h{display:flex;align-items:center;gap:6px;min-width:0}.pc-card .pc-h b{font-size:14.5px;color:#14172E}
+.pc-card .pc-sh{color:#5E6382;font-size:12px;margin-top:-3px}
+.pc-card .pc-ls{display:flex;flex-direction:column;gap:3px;margin-top:auto}
+.pc-card .pc-l{display:flex;align-items:baseline;gap:6px}.pc-card .pc-l small{color:#5E6382;font-size:12.5px}.pc-card .pc-l b{margin-inline-start:auto;font-size:16px;color:#14172E}.pc-card .pc-l em{font-style:normal;color:#5E6382;font-size:12px}
+.pc-card .pc-tot{display:flex;align-items:baseline;gap:4px;color:#5E6382;font-size:12px}.pc-card .pc-tot b{font-size:22px;color:#14172E}.pc-card .pc-tot small{margin-inline-start:auto;font-size:12.5px}
+.pc-card .pc-f{display:block;color:#5E6382;font-size:12px;border-top:1px solid #E6E6F0;padding-top:6px}
+@media (max-width:760px){.pc-row.pc-l2{flex-direction:column}.pc-l2 .pc-sec{border:0;margin:0;padding:0}.pc-grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.pc-grp>.pc-card{width:auto}}
 .ma-ks{display:flex;gap:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*var(--ma-pad)) var(--g);padding:0 var(--ma-pad);scroll-padding-inline:var(--ma-pad)}
 .ma-ks::-webkit-scrollbar{display:none}
 .ma-ks .ma-k{flex:0 0 calc((100% - 2*var(--ma-pad) - var(--g))/2.25);min-height:76px;padding:10px 12px;gap:2px;scroll-snap-align:start}
@@ -14920,6 +14954,62 @@ function cpModel(){
   const setsOf=(c,pl)=>Object.values(c.sets).map(s=>{ s.st=cpStatus("adset",s.id,pl); return s; }).filter(s=>s.v.s||s.v.o||cpActive(s.st)).sort((x,y)=>y.v.s-x.v.s);
   return Object.assign(m,{M:M,PV:PV,pvIdx:pvIdx,haveStruct:haveStruct,next:next,projs:projs,camps:camps,all:all,hid:hid,campBudget:campBudget,tot:tot,ptot:ptot,bud:bud,tr:tr,tc:tc,cpaRef:tc,
     nOn:all.filter(c=>c.ds==="on").length, nOff:all.filter(c=>c.ds==="off").length, setsOf:setsOf}); }
+/* Dec 15 2026 (Mahmoud, شبه «أداء المنصات والمصادر» في تصميم خزامى): تحت الإجمالي كارت لكل منصة (الصرف · الإيراد · ROAS ·
+   التبرعات · تكلفة التبرع، والسهم مقابل الفترة اللي قبلها) + كارت «مصادر من غير صرف» (البايو · الكومنتات · الرسايل من خزامى).
+   الأرقام نفس أرقام الحملات (الصرف من المنصة، التبرعات والإيراد من خزامى) وبتحترم فلتر المشروع. الدوس على كارت منصة = فلتر المنصة دي
+   (ودوسة تانية ترجّع الكل). المصادر اللي من غير صرف مش داخلة في الإجمالي اللي فوق — مكتوب على الكارت. ديمان (convSource) مالهوش الصف ده. */
+function cpPlatCards(m){ if(!m||!m.M||convClient(m.cid)) return "";
+  /* Dec 15 2026 (Mahmoud): كروت بيضا مربعة صغيرة، من غير أسهم — عشان تبان مميزة ويكفّي ميتا كمان في نفس الصف. */
+  const C=CURR[S.cfg.settings.currency]||"", n0=v=>fnum(v,0), P=[];
+  Object.keys(m.M).forEach(pl=>{ const v=cpZero(); let any=false;
+    Object.values(m.M[pl].camps).forEach(c=>{ if(CP.proj&&c.tagProj!==CP.proj) return; if(!c.v.s&&!c.v.o&&!c.v.r) return; any=true; cpAdd(v,c.v); });
+    if(any) P.push({pl:pl,v:v}); });
+  P.sort((x,y)=>y.v.s-x.v.s);
+  const totS=P.reduce((a,x)=>a+(x.v.s||0),0), row=(lb,val)=>'<span class="pc-l"><small>'+esc(lb)+'</small><b class="num">'+val+"</b></span>";
+  let h=P.map(x=>{ const pf=platById(x.pl)||{}, on=CP.plats.length===1&&CP.plats[0]===x.pl, ro=cpRoas(x.v), cp=cpCpa(x.v);
+    return '<button class="pc-card'+(on?" on":"")+'" data-a="maPlat" data-v="'+(on?"":esc(x.pl))+'" title="'+esc(on?L("رجّع كل المنصات","Show all platforms"):L("اعرض حملات المنصة دي بس","Show only this platform"))+'">'+
+      '<span class="pc-h"><i class="ma-pl" style="background:'+(pf.color||"#888")+'"></i><b>'+esc(pf.name||x.pl)+'</b></span>'+
+      (totS?'<small class="pc-sh"><span class="num">'+fnum(x.v.s/totS*100,0)+"%</span> "+esc(L("من الصرف","of spend"))+"</small>":"")+
+      '<span class="pc-ls">'+row(L("الصرف","Spend"),n0(x.v.s))+row(L("الإيراد","Revenue"),n0(x.v.r))+row("ROAS",ro==null?"—":ro.toFixed(2)+"x")+"</span>"+
+      '<span class="pc-f"><span class="num">'+fnum(Math.round(x.v.o||0),0)+"</span> "+esc(L("تبرع","don."))+' · <span class="num">'+(cp==null?"—":n0(cp))+"</span> "+esc(C+L("/تبرع","/don."))+"</span></button>"; }).join("");
+  let og="", os="";
+  if(!CP.proj){ const cur=exC(m.a,m.b), ORG=[["bio","البايو","Bio"],["com","الكومنتات","Comments"],["DM","الرسايل","DMs"]];
+    const sum=(rows,code)=>(rows||[]).filter(k=>k.code===code).reduce((a,k)=>({n:a.n+(+k.donations||0),r:a.r+(+k.amount||0)}),{n:0,r:0});
+    const O=ORG.map(o=>({o:o,c:sum(cur&&cur.kz,o[0])})), tn=O.reduce((a,x)=>a+x.c.n,0), tr=O.reduce((a,x)=>a+x.c.r,0);
+    os='<div class="pc-strip"><b>'+esc(L("من غير صرف","Unpaid"))+'</b> <b class="num">'+n0(tr)+"</b> "+esc(C)+' (<span class="num">'+n0(tn)+"</span> "+esc(L("تبرع","don."))+")"+O.map(x=>' · '+esc(L(x.o[1],x.o[2]))+' <b class="num">'+n0(x.c.r)+"</b> ("+n0(x.c.n)+")").join("")+'<small>'+esc(L(" — مش داخلة في الإجمالي"," — not in the totals"))+"</small></div>";
+    og='<div class="pc-card pc-org"><span class="pc-h"><b>'+esc(L("من غير صرف","Unpaid"))+'</b></span><small class="pc-sh">'+esc(L("مش داخلة في الإجمالي","not in the totals"))+"</small>"+
+      '<span class="pc-tot"><b class="num">'+n0(tr)+"</b> "+esc(C)+'<small><span class="num">'+n0(tn)+"</span> "+esc(L("تبرع","don."))+"</small></span>"+
+      '<span class="pc-ls">'+O.map(x=>'<span class="pc-l"><small>'+esc(L(x.o[1],x.o[2]))+'</small><b class="num">'+n0(x.c.r)+' <em>('+n0(x.c.n)+")</em></b></span>").join("")+"</span></div>"; }
+  /* Dec 15 2026 (Mahmoud): جنب المنصات — مربع بنفسجي لكل مشروع (الصرف · الإيراد · ROAS)، بيحترم فلتر المنصة.
+     الدوس = فلتر المشروع ده (cpProj)، ودوسة تانية ترجّع كل المشاريع. «من غير مشروع» مش بيتفلتر عليه. */
+  const PJ={}; Object.keys(m.M).forEach(pl=>{ if(CP.plats.length&&CP.plats.indexOf(pl)<0) return;
+    Object.values(m.M[pl].camps).forEach(c=>{ if(!c.v.s&&!c.v.o&&!c.v.r) return; const k=c.tagProj||""; const g=PJ[k]||(PJ[k]={k:k,v:cpZero(),n:0}); cpAdd(g.v,c.v); g.n++; }); });
+  const pj=Object.values(PJ).sort((x,y)=>y.v.s-x.v.s);
+  const ph=pj.map(x=>{ const on=!!x.k&&CP.proj===x.k, ro=cpRoas(x.v), nm=x.k||L("من غير مشروع","No project");
+    return '<'+(x.k?'button data-a="cpProjSet" data-v="'+esc(on?"":x.k)+'" title="'+esc(on?L("رجّع كل المشاريع","Show all projects"):L("اعرض حملات المشروع ده بس","Show only this project"))+'"':"div")+' class="pc-card pc-pj'+(on?" on":"")+(x.k?"":" pc-nopj")+'">'+
+      '<span class="pc-h"><b>'+esc(nm)+'</b></span><small class="pc-sh"><span class="num">'+fnum(x.n,0)+"</span> "+esc(x.n===1?L("حملة","campaign"):L("حملات","campaigns"))+"</small>"+
+      '<span class="pc-ls">'+row(L("الصرف","Spend"),n0(x.v.s))+row(L("الإيراد","Revenue"),n0(x.v.r))+row("ROAS",ro==null?"—":ro.toFixed(2)+"x")+"</span>"+
+      '<span class="pc-f"><span class="num">'+fnum(Math.round(x.v.o||0),0)+"</span> "+esc(L("تبرع","don."))+"</span></"+(x.k?"button":"div")+">"; }).join("");
+  if(!h&&!ph&&!og) return "";
+  /* تجربة Dec 15 (Mahmoud بيختار): ١ صفين بعناوين · ٢ نصين جنب بعض · ٣ صف واحد بتبويب — gad.pcLay */
+  const lay=2, lbl=t=>'<div class="pc-lbl">'+esc(t)+"</div>", grp=x=>'<div class="pc-grp">'+x+"</div>";
+  const sw='<div class="pc-sw"><small>'+esc(L("ترتيب الكروت (تجربة):","Card layout (trial):"))+'</small>'+[1,2,3].map(n=>'<button class="'+(lay===n?"on":"")+'" data-a="pcLaySet" data-v="'+n+'">'+n+"</button>").join("")+"</div>";
+  let body="";
+  if(lay===2) body='<div class="pc-row pc-l2"><div class="pc-sec">'+lbl(L("المنصات","Platforms"))+grp(h)+os+'</div>'+(ph?'<div class="pc-sec">'+lbl(L("المشاريع","Projects"))+grp(ph)+"</div>":"")+"</div>";
+  else if(lay===3){ const tb=pcTab(), T=[["pl","المنصات","Platforms",h],["pj","المشاريع","Projects",ph],["org","من غير صرف","Unpaid",og]].filter(x=>x[3]);
+    const cur=T.find(x=>x[0]===tb)||T[0];
+    body='<div class="pc-row pc-l3"><div class="pc-tabs">'+T.map(x=>'<button class="'+(x===cur?"on":"")+'" data-a="pcTabSet" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div>"+grp(cur[3])+"</div>"; }
+  else body='<div class="pc-row pc-l1"><div class="pc-sec">'+lbl(L("المنصات","Platforms"))+grp(h+og)+"</div>"+(ph?'<div class="pc-sec">'+lbl(L("المشاريع","Projects"))+grp(ph)+"</div>":"")+"</div>";
+  return body; }
+/* Dec 15 2026: Mahmoud جرّب 6 ترتيبات للجزء ده واختار «زي ما هو» — الإجمالي ← الكروت ← التشارت ← آخر التبرعات */
+/* Dec 15 2026 (Mahmoud): التشارت جنب «آخر التبرعات» عشان الصفحة تقصر — لو واحد منهم مخفي أو متصغّر التاني ياخد العرض كله */
+function secLayHTML(k,c,ch,kf){ if(!ch||!kf) return k+c+ch+kf;
+  return k+c+'<div class="sl-2"><div class="sl-main">'+ch+'</div><div class="sl-side">'+kf+"</div></div>"; }
+function pcLay(){ const v=+localStorage.getItem("gad.pcLay"); return v===2||v===3? v : 1; }
+function pcTab(){ return localStorage.getItem("gad.pcTab")||"pl"; }
+ACT.pcLaySet=t=>{ localStorage.setItem("gad.pcLay",t.dataset.v); render(); };
+ACT.pcTabSet=t=>{ localStorage.setItem("gad.pcTab",t.dataset.v); render(); };
+ACT.cpProjSet=t=>{ CP.proj=t.dataset.v||""; CP.mnav=[]; render(); };
 function cpHidHTML(m){ const h=m&&m.hid; if(!h||!h.n) return ""; const conv=convClient(m.cid);
   return '<div class="cp-hid">ℹ '+esc(L(h.n+(h.n===1?" حملة مش ظاهرة":" حملات مش ظاهرة")+" بالفلتر ده جابت "+fnum(h.o,0)+(conv?" طلب":" تبرع")+" / "+fnum(h.r,0)+" إيراد — ومحسوبة في الأرقام اللي فوق",
     h.n+" campaign(s) hidden by this filter brought "+fnum(h.o,0)+" orders / "+fnum(h.r,0)+" revenue — counted in the totals above"))+
@@ -15608,6 +15698,7 @@ function renderCampPerf(){
   h+='<div class="cp-tiles '+(KS.length===12?"cp-t12":KS.length===10?"cp-t10":"cp-t8")+'">'+KS.map(x=>
     tile(x.lb, x.cur==null?"—":x.fmt(x.cur)+(x.cur$?" <small>"+esc(C)+"</small>":""), (x.sub?'<small class="cp-ar" style="color:var(--ink-3)">'+esc(x.sub)+"</small>":(x.prev!==undefined&&x.prev!==null?cpArrow(x.cur,x.prev,!!x.low):""))+
       (x.src?'<small class="cp-src">'+esc(x.src)+"</small>":""))).join("")+"</div>"; }
+  h+=cpPlatCards(m);
   h+='<div class="cp-bulkt"><button class="btn'+(CP.bulk?" btn-p":"")+'" data-a="cpBulk">'+cpIco.sel+" "+esc(CP.bulk?L("خروج من التعديل الجماعي","Exit bulk edit"):L("تعديل جماعي","Bulk edit"))+'</button>'+
     '<button class="btn'+(CP.logAll?" btn-p":"")+'" data-a="cpLogAll" aria-expanded="'+(CP.logAll?"true":"false")+'">'+cpIco.clock+" "+esc(L("سجل التعديلات","Change log"))+"</button>"+(convClient(cid)?"":srBtn("btn sr-tb"))+
     (CP.bulk?'<span class="hint">'+esc(L("علّم على الحملات (CBO) أو الـ Ad sets (ABO) اللي عايز تغيّر ميزانيتها","Tick CBO campaigns or ABO ad sets"))+"</span>":"")+"</div>"+(CP.logAll?cpLogAllHTML():"");
@@ -15761,7 +15852,7 @@ CHG.kfFrom=v=>{ CP.kfFrom=v||""; render(); };
 CHG.kfTo=v=>{ CP.kfTo=v||""; render(); };
 ACT.kfClr=()=>{ CP.kfFrom=""; CP.kfTo=""; render(); };
 ACT.kfAll=()=>{ KF.all=!KF.all; render(); };
-ACT.kfMin=()=>{ const o=cpLay(); o.kfMin=!o.kfMin; cpLaySave(); render(); };
+ACT.kfMin=()=>{ const o=cpLay(), v=!o.kfMin; o.kfMin=v; o.chMin=v; cpLaySave(); render(); };
 CHG.cpLayKf=(v,t)=>{ cpLay().kfOff=!t.checked; cpLaySave(); render(); };
 /* ===== Dec 13 2026 — صفحة «التبرعات» (تحت أداء الحملات) =====
    كل تبرع لوحده من جدول kz_events (التريجر kz_event_trg بيسجّل أي زيادة في التبرعات وقت ما إضافة «خزامى لحظي» تقرا، كل ~2 دقيقة).
@@ -15900,6 +15991,67 @@ function renderDonations(){ const cid=cpCid(); const C=CURR[S.cfg.settings.curre
           '<span class="dn-mb">'+dnDot(e.platform)+esc([e.camp_no||e.code,kfPlName(e.platform),e._proj,e._who].filter(Boolean).join(" · "))+"</span></button>"; }).join("")+"</div></div>";
     if(srt.length>DN.lim) h+='<button class="kf-more" data-a="dnMore">'+esc(L("اعرض أكتر","Show more"))+" ("+fnum(srt.length-DN.lim,0)+")</button>"; }
   h+="</div>";
+  h+=dnHeatHTML(cid,f,C,P);
+  return h+"</div>"; }
+/* ── «أوقات التبرعات» (Dec 15 2026، طلب Mahmoud): خريطة أيام × ساعات بتوقيت الرياض، من kz_events (من 13 ديسمبر، آخر 28 يوم)،
+   بتمشي على فلاتر الصفحة ما عدا الفترة/اليوم/الساعة. ROAS بالساعة = إيراد روابط المنصات (ME/TT/SC) ÷ الصرف في الساعة دي،
+   والصرف من camp_hourly (لقطات تراكمية كل ~15 دقيقة) متوزّع خطّياً على الساعات اللي بين كل لقطتين. ── */
+const DNH={k:"",at:0,p:null,ev:null,sp:null,err:null,m:"n",sel:null};
+const DNH_ORD=[6,0,1,2,3,4,5], DNH_PL={ME:"meta",TT:"tiktok",SC:"snap"};
+function dnh12(h){ const x=h%12||12; return x+L(h<12?" ص":" م",h<12?"am":"pm"); }
+/* Dec 15 (Mahmoud): الخريطة بتمشي على فترة الصفحة — «خلال فترة معينة اعرف ايه اكتر وقت وأيام والساعات» */
+function dnhLoad(cid,P){ let a=P.a<DN_START? DN_START : P.a; const T=P.b; const k=cid+"|"+a+"|"+T;
+  if(DNH.p||(DNH.k===k&&(T<todayISO()||Date.now()-DNH.at<300e3))) return;
+  DNH.p=(async()=>{ try{ const sb=SUPA_DB.client, sp=[];
+      const ev=null;
+      for(let i=0;i<30;i++){ const r=await sb.from("camp_hourly").select("platform,campaign_id,date,ts,spend").eq("client_id",cid).gte("date",a).lte("date",T).order("platform").order("campaign_id").order("ts").range(i*1000,i*1000+999); if(r.error) throw r.error; sp.push(...r.data); if(r.data.length<1000) break; }
+      DNH.sp=dnhSpend(sp); DNH.k=k; DNH.a=a; DNH.err=null; }catch(e){ DNH.err=String(e.message||e); }
+    DNH.p=null; DNH.at=Date.now(); if(S.view==="donations") render(); })(); }
+/* الصرف لكل منصة/يوم-أسبوع/ساعة: فرق اللقطات التراكمية متوزّع على الوقت */
+function dnhSpend(rows){ const out={}, G={}; rows.forEach(r=>{ const k=r.platform+"|"+r.campaign_id+"|"+r.date; (G[k]=G[k]||[]).push(r); });
+  const add=(pl,ms,v)=>{ const d=new Date(ms+3*3600e3), key=pl+"|"+d.getUTCDay()+"|"+d.getUTCHours(); out[key]=(out[key]||0)+v; };
+  Object.values(G).forEach(L1=>{ L1.sort((x,y)=>x.ts<y.ts?-1:1); const pl=L1[0].platform; let t0=Date.parse(L1[0].date+"T00:00:00+03:00"), s0=0;
+    L1.forEach(r=>{ const t1=Date.parse(r.ts), s1=+r.spend||0, dv=s1-s0; if(t1>t0&&dv>0){ let t=t0; while(t<t1){ const nx=Math.min(t1,(Math.floor((t+3*3600e3)/3600e3)+1)*3600e3-3*3600e3); add(pl,t,dv*(nx-t)/(t1-t0)); t=nx; } } if(t1>t0){ t0=t1; s0=Math.max(s0,s1); } }); });
+  return out; }
+ACT.dnhM=t=>{ DNH.m=t.dataset.v; DNH.sel=null; render(); };
+ACT.dnhCell=t=>{ const k=t.dataset.k; DNH.sel=DNH.sel===k?null:k; render(); };
+function dnHeatHTML(cid,f,C,P){ dnhLoad(cid,P); DNH.ev=DN.rows;
+  let h='<div class="card dn-card dnh"><div class="cpch-h"><b>'+esc(L("أوقات التبرعات","Donation timing"))+'</b><small class="kf-sub">'+esc(dnPL(P)+L(" · بتوقيت الرياض · بفلاتر الصفحة"," · Riyadh time · page filters"))+'</small><div class="cpch-ctl"><div class="dn-seg sm">'+
+    [["n","التبرعات","Donations"],["a","الإيراد","Revenue"],["x","ROAS بالساعة","ROAS by hour"]].map(x=>'<button class="'+(DNH.m===x[0]?"on":"")+'" data-a="dnhM" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div></div></div>";
+  if(P.b<DN_START) return h+'<div class="kf-empty">'+esc(L("الفترة دي قبل تسجيل وقت التبرعات (بدأ 13 ديسمبر) — اختار فترة بعده.","This period is before timing was logged (13 Dec)."))+"</div></div>";
+  if(!DNH.ev||!DNH.sp) return h+'<div class="kf-empty">'+esc(DNH.err?L("ماقدرتش أقرا البيانات: ","Couldn't load: ")+DNH.err:L("بيحمّل…","Loading…"))+"</div></div>";
+  const ff=Object.assign({},f,{hour:null,day:null,from:null,to:null}), ev=dnFilt(DNH.ev,ff,true), m=DNH.m, X=m==="x";
+  const pls=f.pl? [f.pl] : ["meta","tiktok","snap"], other=Object.keys(f).some(k=>k!=="pl"&&f[k]!=null&&f[k]!==""&&["hour","day","from","to"].indexOf(k)<0);
+  const cell={}, get=(d,hh)=>cell[d+"|"+hh]||(cell[d+"|"+hh]={n:0,a:0,pa:0,s:0});
+  ev.forEach(e=>{ const d=new Date(e.date+"T12:00:00Z").getUTCDay(), c=get(d,e._h); c.n+=e._n; c.a+=e._amt; if(DNH_PL[String(e.code||"").toUpperCase()]&&(!f.pl||f.pl===DNH_PL[String(e.code).toUpperCase()])) c.pa+=e._amt; });
+  for(let d=0;d<7;d++) for(let hh=0;hh<24;hh++){ let s2=0; pls.forEach(pl=>{ s2+=DNH.sp[pl+"|"+d+"|"+hh]||0; }); if(s2) get(d,hh).s=s2; }
+  const MIN_S=30, v=c=>!c?null: X? (c.s>=MIN_S? c.pa/c.s : null) : m==="a"? c.a : c.n;
+  const vals=Object.values(cell).map(v).filter(x=>x!=null&&x>0).sort((a,b)=>a-b), q=p=>vals.length? vals[Math.min(vals.length-1,Math.floor(p*vals.length))] : 0;
+  const cuts=[q(.2),q(.4),q(.6),q(.8),q(.95)], lvl=x=>x==null?-1:x<=0?0:1+cuts.filter(c=>x>c).length;
+  const nDon=ev.reduce((a,e)=>a+e._n,0), nDays=new Set(ev.map(e=>e.date)).size;
+  h+='<div class="dnh-meta">'+esc(L("مبنية على ","Based on "))+'<b class="num">'+fnum(nDon,0)+"</b> "+esc(L("تبرع من ","donations over "))+'<b class="num">'+fnum(nDays,0)+"</b> "+esc(L(nDays>=3&&nDays<=10?"أيام":"يوم","days"))+
+    (nDon<300?' · <span class="dnh-warn">'+esc(L("لسه بدري — الأرقام هتبقى موثوقة بعد ~3 أسابيع","Too early — reliable after ~3 weeks"))+"</span>":"")+"</div>";
+  if(X) h+='<div class="dnh-meta">'+esc(L("ROAS بالساعة = إيراد روابط المنصات (من غير البايو والكومنتات والرسايل) ÷ الصرف في الساعة دي. الصرف من لقطات «تحديث الأرقام» (TikTok من 12 ديسمبر). المربع الرمادي = صرف أقل من "+MIN_S+" ريال.","ROAS = paid-link revenue ÷ spend in that hour. Grey = spend under "+MIN_S+"."))+(other?" "+esc(L("الصرف هنا للمنصة كلها، مش للحملة/المشروع المفلتر.","Spend here is platform-wide, not per filtered campaign/project.")):"")+"</div>";
+  h+='<div class="dnh-sc"><div class="dnh-g"><span></span>'+Array.from({length:24},(_,i)=>'<span class="dnh-hl">'+(i%3===0?esc(dnh12(i)):"")+"</span>").join("");
+  DNH_ORD.forEach(d=>{ h+='<span class="dnh-dl">'+esc(L(DN_DAYS[d],DN_DAYS_EN[d]))+"</span>";
+    for(let hh=0;hh<24;hh++){ const k=d+"|"+hh, c=cell[k], x=v(c), lv=lvl(x);
+      h+='<button class="dnh-c l'+lv+(DNH.sel===k?" on":"")+'" data-a="dnhCell" data-k="'+k+'" title="'+esc(L(DN_DAYS[d],DN_DAYS_EN[d])+" "+dnh12(hh))+'"></button>'; } });
+  h+='</div></div><div class="dnh-lg">'+esc(L("أقل","Low"))+' <i class="dnh-c l1"></i><i class="dnh-c l2"></i><i class="dnh-c l3"></i><i class="dnh-c l4"></i><i class="dnh-c l5"></i><i class="dnh-c l6"></i> '+esc(L("أعلى","High"))+(X?' · <i class="dnh-c l-1"></i> '+esc(L("صرف قليل","Little spend")):"")+"</div>";
+  const fmt=c=>fnum(c.n,0)+" "+L("تبرع","don.")+" · "+fnum(Math.round(c.a),0)+" "+C+(c.s?" · "+L("صرف ","spend ")+fnum(Math.round(c.s),0)+" · ROAS "+(c.s>=MIN_S?(c.pa/c.s).toFixed(2)+"x":"—"):"");
+  if(DNH.sel){ const [d,hh]=DNH.sel.split("|").map(Number), c=cell[DNH.sel];
+    h+='<div class="dnh-tip"><b>'+esc(L(DN_DAYS[d],DN_DAYS_EN[d])+" · "+dnh12(hh)+" – "+dnh12((hh+1)%24))+"</b> · "+esc(c?fmt(c):L("مفيش تبرعات ولا صرف","Nothing here"))+' <button class="btn" data-a="dnGf" data-g="hour" data-k="'+hh+'">'+esc(L("فلتر الجدول على الساعة دي","Filter the table to this hour"))+"</button></div>"; }
+  else h+='<div class="dnh-tip dim">'+esc(L("دوس على أي مربع عشان تشوف أرقامه","Tap a square for its numbers"))+"</div>";
+  /* أحسن ساعة / أحسن يوم / أضعف وقت */
+  const H={}, D={}; Object.keys(cell).forEach(k=>{ const [d,hh]=k.split("|").map(Number), c=cell[k]; [[H,hh],[D,d]].forEach(([o,i])=>{ const g=o[i]||(o[i]={n:0,a:0,pa:0,s:0}); g.n+=c.n; g.a+=c.a; g.pa+=c.pa; g.s+=c.s; }); });
+  const sc=g=>X? (g.s>=MIN_S*3? g.pa/g.s : null) : m==="a"? g.a : g.n;
+  const best=o=>Object.keys(o).filter(i=>sc(o[i])!=null).sort((a,b)=>sc(o[b])-sc(o[a]));
+  const bh=best(H), bd=best(D), wk=X? bh.slice().reverse().filter(i=>H[i].s>=MIN_S*3) : bh.slice().reverse();
+  const sub=g=>X? "ROAS "+(g.s?(g.pa/g.s).toFixed(2)+"x":"—")+" · "+L("صرف ","spend ")+fnum(Math.round(g.s),0) : fnum(g.n,0)+" "+L("تبرع","don.")+" · "+fnum(Math.round(g.a),0)+" "+C;
+  const dl=i=>L(DN_DAYS[i],DN_DAYS_EN[i]), hl=i=>dnh12(+i)+" – "+dnh12((+i+1)%24);
+  const kc=(lb,ids,o,nm,cls)=>'<div class="dnh-k'+(cls||"")+'"><small>'+esc(lb)+"</small>"+(ids.length? ids.slice(0,3).map((i,j)=>'<div class="dnh-row"><span class="dnh-rk">'+(j+1)+"</span><b>"+esc(nm(i))+"</b><em>"+esc(sub(o[i]))+"</em></div>").join("") : "<b>—</b>")+"</div>";
+  const multiD=Object.keys(D).length>1;
+  h+='<div class="dnh-ks">'+kc(L("أكتر الساعات","Top hours"),bh,H,hl)+(multiD?kc(L("أكتر الأيام","Top days"),bd,D,dl):"")+
+    kc(X?L("أضعف الساعات (فيها صرف)","Weakest hours (with spend)"):L("أهدى الساعات","Quietest hours"),wk,H,hl," weak")+"</div>";
   return h+"</div>"; }
 function dnGSel(g){ return '<select class="sel dn-sel" data-c="dnG">'+DN_G.map(x=>'<option value="'+x[0]+'"'+(g===x[0]?" selected":"")+">"+esc(x[0]?L("جمّع بـ ","Group: ")+L(x[1],x[2]):L(x[1],x[2]))+"</option>").join("")+"</select>"; }
 function dnDraw(){ const cv=document.getElementById("dnCv"), V=DN._v; if(!cv||!V) return;
@@ -16043,7 +16195,8 @@ function cpChDraw(){ const cv=document.getElementById("cpChCv"); if(!cv) return;
 CHG.cpChG=v=>{ cpChCfg().g=v; CP._chHid={}; CP._chC=null; cpLaySave(); render(); };
 CHG.cpChM=v=>{ cpChCfg().m=v; cpLaySave(); cpChDraw(); };
 CHG.cpChT=v=>{ cpChCfg().t=v; cpLaySave(); cpChDraw(); };
-ACT.cpChMin=()=>{ const o=cpLay(); o.chMin=!o.chMin; cpLaySave(); render(); };
+/* Dec 15 2026 (Mahmoud): التشارت و«آخر التبرعات» بيتصغّروا ويتكبّروا مع بعض */
+ACT.cpChMin=()=>{ const o=cpLay(), v=!o.chMin; o.chMin=v; o.kfMin=v; cpLaySave(); render(); };
 function cpViewSeg(){ const v=cpDeskView(); return '<div class="ma-seg cp-vseg" role="group" aria-label="'+esc(L("طريقة العرض","View"))+'"><button class="'+(v==="d"?"on":"")+'" data-a="cpView" data-v="d">'+esc(L("تفاصيل","Details"))+'</button><button class="'+(v==="t"?"on":"")+'" data-a="cpView" data-v="t">'+esc(L("جدول","Table"))+"</button></div>"; }
 const maPad=()=>maDesk()||(!!maPadMQ&&maPadMQ.matches);
 /* ══ شكل التطبيق لكل الشاشات التانية على الموبايل/الآيباد (≤1180) — html.ap-on. «أداء الحملات» ليها شكلها (ma-on). الديسكتوب مش متأثر ══ */
@@ -16515,14 +16668,15 @@ function renderCampApp(){
     if(!tot.s&&!tot.r&&!tot.o){
       h+='<div class="ma-nospend">'+esc(L("مفيش صرف","No spend")+(plName?L(" على "," on ")+plName:"")+" "+maPerLabel())+"</div>";
     } else {
+      var SEC={k:"",c:""}, h0=h; h="";
       { const KS=cpKpis(m), LY=pad?cpLay():{}; if(LY.kpi!==false){
       h+='<div class="ma-ks ma-k8'+(KS.length===12?" ma-k12":KS.length===10?" ma-k10":"")+(LY.kcols?' cpl-kc" style="--cpl-kc:'+LY.kcols:"")+'">'+KS.map(x=>'<div class="ma-k"><small>'+esc(pad?x.lb:(x.lbS||x.lb))+"</small><b>"+maN(x.cur==null?"—":x.fmt(x.cur))+(x.cur$&&x.cur!=null?"<small>"+esc(C)+"</small>":"")+"</b>"+
         (x.sub?'<em class="ma-ksub">'+esc(pad?x.sub:(x.subS||x.sub))+"</em>":(x.prev!==undefined&&x.prev!==null?maDelta(x.cur,x.prev,!!x.low):""))+
         (x.src?'<em class="ma-ksub ma-src">'+esc(x.src)+"</em>":"")+"</div>").join("")+"</div>"; } }
+      SEC.k=h; h=h0; SEC.c=cpPlatCards(m);
     }
     if(conv) h+='<div class="ma-note">'+esc(L("الطلبات والإيراد الإجمالي من النظام + سلة — طلبات كل حملة من المنصة نفسها.","Total orders & revenue from System + Salla; each campaign's orders come from the platform."))+"</div>";
-    if(tot.s||tot.r||tot.o) h+=cpChartHTML(m);
-    h+=kfHTML(m);
+    const SC=SEC||{}; h+=secLayHTML(SC.k||"", SC.c||"", (tot.s||tot.r||tot.o)?cpChartHTML(m):"", kfHTML(m));
     const q=(CP.mq||"").trim().toLowerCase();
     let camps=maSortCamps(m.camps); const all=camps.length; if(q) camps=camps.filter(c=>String(c.code).toLowerCase().indexOf(q)>=0||String(c.tag||"").toLowerCase().indexOf(q)>=0);
     const sel=pad? (top&&maFind(m,top.k||(top.pl+"|"+top.cid))) || camps[0] : null;
