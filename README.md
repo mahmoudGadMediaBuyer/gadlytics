@@ -2473,3 +2473,10 @@ Mahmoud wanted the same idea as Meta's tabs: see every ad set or ad from every c
   - Bulk edit works on ABO ad sets from several campaigns at once.
 - Search and sort (spend / ROAS / cost per donation / name) work in every tab (`cpFlatList`, `cpFlatSort`).
 - **Checked:** 390, 820 and 1440 (both «تفاصيل» and «جدول»), with no console errors, plus a logic test of 8 cases in `gadlytics-design/r4-integrations/site-dev/tests/cp-levels.test.mjs`.
+
+## 49) أداء الحملات — زحمة أقل، تجميع، «جدول» بنفس شكل «تفاصيل»، ترتيب بالأعمدة (Dec 16 2026)
+- **تفاصيل:** «تعديل جماعي / سجل التعديلات / مساعد سناب» بقوا أيقونات صغيرة (`.cp-ib`) جنب العنوان. تحت التابات صف قوايم صغيرة (`cpFiltRow`): ترتيب · عرض · تجميع (في الحملات بس) · الميزانية الكل/CBO/ABO.
+- **التجميع:** في تاب المجموعات كل حملة ليها عنوان (`cpFlatGroups`، `.cp-fgh`) فيه الكود، والمنصة، وCBO/ABO، والمشروع، والإجمالي. مجموعاتها تحته، ودوسة على العنوان بتفتح الحملة. في تاب الإعلانات العنوان = المجموعة. سطر «تبع…» اتشال من الكروت. «مش موزّعة» آخر الجروب.
+- **جدول:** `maDesk()` بقى للوضعين، فـ«جدول» بقى نفس الجزء اللي فوق بتاع «تفاصيل» (العنوان، ⟳، الفترة، المنصة، الكروت، المنصات والمشاريع، التشارت). تحت بييجي `cpTableBody()`، اللي بينده `renderCampPerf(true)` مع `CP._tblOnly`. التابات + CBO/ABO موجودين في الجدول (`cpFlatTable`، سطر عنوان `tr.cp-fgr` لكل حملة/مجموعة، والصفوف تحته بالسويتش والميزانية).
+- **ترتيب بالأعمدة في «جدول»:** دوسة على عنوان العمود بترتّب (`cpTsHead` / `cpTsSort` / `ACT.cpTs`، والترتيب بيتحفظ في `gad.cpTs`). دوسة تانية بتعكس، والفاضي دايماً آخر حاجة.
+- **المشروع:** الحملة اللي مفيهاش فيديو معروف كانت بتاخد «المنتج» من اسم الحملة (مبنى). دلوقتي `cpProdProj()` بيحوّله للمشروع لو ≥90% من فيديوهات المنتج ده في Airtable على مشروع واحد (مبنى ← مبنى استثماري). سقيا وإفطار بيفضلوا زي ما هم.
