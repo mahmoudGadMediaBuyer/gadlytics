@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261216160856">
+<meta name="gad-build" content="20261216161740">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261216160856", last=0;
+(function(){ var B="20261216161740", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -15128,7 +15128,8 @@ function cpPlatCards(m){ if(!m||!m.M||convClient(m.cid)) return "";
   const lay=2, lbl=t=>'<div class="pc-lbl">'+esc(t)+"</div>", grp=x=>'<div class="pc-grp">'+x+"</div>";
   const sw='<div class="pc-sw"><small>'+esc(L("ترتيب الكروت (تجربة):","Card layout (trial):"))+'</small>'+[1,2,3].map(n=>'<button class="'+(lay===n?"on":"")+'" data-a="pcLaySet" data-v="'+n+'">'+n+"</button>").join("")+"</div>";
   let body="";
-  if(lay===2) body='<div class="pc-row pc-l2"><div class="pc-sec">'+lbl(L("المنصات","Platforms"))+grp(h)+os+'</div>'+(ph?'<div class="pc-sec">'+lbl(L("المشاريع","Projects"))+grp(ph)+"</div>":"")+"</div>";
+  /* Dec 16 2026 (Mahmoud: «عايز دول يتحطوا ف كارت برضه»): «من غير صرف» كارت جنب كروت المنصات بدل السطر (os) */
+  if(lay===2) body='<div class="pc-row pc-l2"><div class="pc-sec">'+lbl(L("المنصات","Platforms"))+grp(h+og)+'</div>'+(ph?'<div class="pc-sec">'+lbl(L("المشاريع","Projects"))+grp(ph)+"</div>":"")+"</div>";
   else if(lay===3){ const tb=pcTab(), T=[["pl","المنصات","Platforms",h],["pj","المشاريع","Projects",ph],["org","من غير صرف","Unpaid",og]].filter(x=>x[3]);
     const cur=T.find(x=>x[0]===tb)||T[0];
     body='<div class="pc-row pc-l3"><div class="pc-tabs">'+T.map(x=>'<button class="'+(x===cur?"on":"")+'" data-a="pcTabSet" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div>"+grp(cur[3])+"</div>"; }
