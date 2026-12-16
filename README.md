@@ -2367,6 +2367,35 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
   - Tap a cell → its donations, revenue, spend, ROAS + «فلتر الجدول على الساعة دي». Under it: top 3 hours, top 3 days (multi-day periods only), quietest 3 hours (weakest hours with spend in ROAS mode).
   - Sample counter «مبنية على N تبرع من D أيام»; under 300 donations it says it's too early. Periods before Dec 13 (start of `kz_events`) show a note instead.
 
+### 1.9.14 + live-push 1.6.0 + gad-api 1.2.1 (Dec 15 2026) — Khzama reader rebuilt (Phase 1)
+**What broke:** on Dec 15 (~12:10 Riyadh) Khzama added a «معدل التحويل» column. The links-table footer became
+`لا الصفحة المعروضة. <visits> <donations> — <amount> ريال` and `readKhzamaTable` (regex: three numbers in a row) returned
+not-ready on every read for 8+ hours. The chart fallback failed too (100-record cap since Dec 11). Meanwhile «تحديث الأرقام» still showed done,
+because live-push `/done` closed `sys/campreq` after TikTok without looking at Khzama.
+- **Reader (`reader.js`):** totals are read **by column name**: header «التبرعات» / «المبالغ» → the same column of the `tfoot` «المجموع» row (colSpan aware).
+  The link count comes from the table props `pagination.totalCount`, and the footer text is only a fallback (numbers before «ريال», «—» skipped).
+  `kzTotals`, `kzNum` and `kzShape` are pure and node-testable. A read is still pushed only when the rows add up exactly to the footer.
+- **Cards cross-check (Dec 15, after his screenshot):** the summary cards above the table (`<dl><dt>التبرعات</dt><dd>11</dd>`, «المبالغ») must equal the footer when present, else `cards_mismatch` (keeps polling, never pushes). «الزيارات» / «معدل التحويل» / «متوسط التبرع» are ignored (visits are cumulative — Khzama's tech team is fixing them).
+- **Failure codes** (`KzErr`): `login`, `no_table`, `no_props`, `loading`, `no_totals`, `cards_mismatch`, `filter_mismatch`, `sum_mismatch`, `tab_gone`, `lease_lost`, `rate_limited`, `push_failed`, `guard`.
+  `/khzama/status` is sent on the 2nd failure in a row and again whenever the code changes (before: once after 3, then never). The detail is
+  `v<ext> · <code> · <msg> · cols=…; foot=…`; the page shape has no numbers and no titles.
+- **No chart, no warm/API path for Khzama:** `readChart`, `realIds`, `titleId` and the `kzWarmRead` call were removed. Displayed data only (his rule).
+- **Lease instead of the 4-min lock:** session `runId` + `running` heartbeat every poll (2 s); a lock older than 90 s is dead.
+  A run that lost its lease never pushes (`leaseBeat` before every push).
+- **Today first, then yesterday:** a failed yesterday (`lastErrorY`) never blocks today. **429** waits ~32 s and retries once. A second 429 is
+  `rate_limited`, never success, and never updates `last`.
+- **Manual refresh is immediate in AND outside season:** every site request (`/req` → campreq/pullreq) starts `tick(true, {at})`.
+  Before, this happened in season only. The donations-page «حدّث» on phone/iPad asks the Mac outside season too.
+- **request_id:** the site writes `sys/campreq {at, rid:"r"+at, parts:["khzama"]}`. The extension carries it into the read and the save (`gad-api /khzama/push {ext, rid, how}` →
+  `sys/khzama_live.last_ext/last_rid/last_how`), then calls **live-push `/kzdone {req_at, state: done|unchanged|failed, code, detail, read_at, stored, ext}`**, which closes
+  the request (`done_by:"khzama"`, `kz:{…}`). `/done` (live sources) no longer closes a request whose `parts` include `khzama`; it only sets `live_done_at`.
+  Two presses during a read → one read (session `kzReq`, answered if the page was read after the request, else one more read).
+- **Site:** `cpKzReq()` shows «خزامى: بيتقري دلوقتي…» / «خزامى اتقرا HH:MM ✓ (مفيش جديد)» / «⚠ قراية خزامى فشلت HH:MM: السبب» / «⚠ خزامى ماردّش على طلب HH:MM — الماك أو كروم مقفول؟» (after 3 min).
+  It polls up to 10 min.
+- **Compatibility:** the new extension works with the old server (`/kzdone` 404 is ignored, extra push fields ignored), and the old extension works with the new server.
+- **Tests:** `node` reader tests (Dec 15 page, old footer, extra/reordered column, «—» in amount, nothing, non-integer) and mock `tick()` tests (success,
+  repeated failure, 429, two presses during a read, yesterday failing, lease lost, stale lock). New reader run on the live page Dec 15 20:32: columns → 11 / 1,820 = row sums.
+
 ### 1.9.13 (Dec 13 2026) — Khzama tab vanishing mid-read
 - **Problem:** on Dec 13 the Khzama reads failed at 18:36, 19:06, 19:07 (×2) and 20:10 with «No tab with id». The pinned Khzama tab was closed during the read. `readTable` kept polling the dead tab for 90 s, the chart fallback then failed, and each failure pushed the next try back (2 / 6 / 14 / 16 min). GADLYTICS stayed on 13 donations while Khzama had 15.
 - **Fix (`background.js`):** `readDay` now reopens a fresh tab and reads again (up to 3 tries) when the tab is gone (`TAB_GONE`); `readTable` stops waiting at once on a dead tab; a vanished tab no longer counts as a failure (no backoff).
@@ -2403,3 +2432,44 @@ TikTok's ad list now shows every creative in the account (ملبي: «Total of 8
 «جبت» و«باقي» بقوا بالريال بالظبط (مش «2 ألف»)، والنسبة مابتتقرّبش لـ 0.0% لما تكون صغيرة (`sgPct`: 0.0123%، 12.35%). الهدف نفسه لسه «17 مليون».
 
 > تنبيه أسماء (Dec 12): `apBar()` = شريط تطبيق الموبايل/الآيباد — شريط الطيار الآلي اسمه `aplBar(cid)` (وكل حاجته `apl*`). اسم مكرر لـ function بيكسر الأقدم من غير أي syntax error.
+
+#### Review fixes (Dec 15 2026, after ChatGPT's review — local, not deployed): gad-api 1.2.2 + live-push 1.6.1
+- **Stale guard:** the extension sends `read_at`; gad-api refuses a push older than the stored read of that day (409 `stale`, soft in the extension). This protects against a lost lease or a slow push.
+- **/kzdone needs proof:** it closes «done» only if `sys/khzama_live.days[<request day>]` has `read_at` and `at` ≥ the request time; otherwise the request fails with `no_proof`.
+- **Multi-page reads:** if the footer moves between page 1 and the last page, the read fails with `moving` and starts again from the first page, up to 3 times. A mixed snapshot is never saved.
+- **Cards (decision 5):** `verify: full` when the cards equal the footer. `verify: table` (Table Verified) when the cards are missing; this is saved with a warning and shown on the campperf status line.
+- **429 on live sources (TikTok/ASA/Salla/backend):** wait 16 s and retry once, then `RateLimited` (soft). A 429 is never counted as «ok» again.
+- **Failure reports carry no numbers, URLs or emails** (`kzScrub`). `kzShape` reports cell kinds only.
+- **Review package:** `gadlytics-design/review-1.9.14/` (tests: `tests/run-all.sh`, 53 tests + compatibility matrix).
+- **Deploy order:** extension ↻ → gad-api → live-push → site.
+- **Khzama's date filter works to the minute on the real donation time.** Reading the table per time window gives true paid-time windows, including retroactively after an outage (Dec 15: 6 windows summed to 11 / 1,820 exactly). This is the basis of the Donations P0 plan (`DONATIONS-REVIEW.md`).
+
+#### Review round 2 (Dec 15 2026 evening, local, not deployed): gad-api 1.2.3 + live-push 1.6.2 + reader halalas
+- **Security (applied on the server):** the backup tables `backup_khzama_link_daily_20261201` (RLS was OFF, anon could read/write), `bak_entries_3sa3k1k_20261129` and `camp_struct_bak_20261109` → RLS on + forced, all grants revoked from anon/authenticated/public. Service role only. Nothing dropped (migration `lock_backup_tables_20261215`). Stats show 0 updates and 0 deletes since creation; no API log references in the retained 24 h.
+- **rid proof:** the push sends `rids` (its own request + any merged ones). gad-api stores `days[date].answered["r"+at] = {read_at, at, complete, client, scope, merged, verify, match, stored}` (last 20). live-push `/kzdone` closes «done» only if that entry exists with `complete:true`, client ملبي, scope khzama and `read_at ≥ at`. Otherwise `no_proof` + `why` (`no_save_for_request`, `incomplete_snapshot`, `read_before_request` …). campreq.kz.proof records it. A request that arrives after the save is never answered by it, so it gets its own read.
+- **moving before match:** readTable checks that the totals are the same on every page BEFORE accepting a row-sum match (499 → 500 = `moving`). readDay makes 3 tries, then normal back-off. No loop.
+- **halalas:** amounts are compared as integer halalas. `kzDec` = the decimals Khzama displayed. `match` = `exact`, or `rounded` (the display had no decimals). Stored as `last_match`, and the site says «المبلغ مطابق بعد التقريب».
+- **one writer:** gad-api takes a compare-and-set lock `docs sys/khzama_push_lock` (UPDATE … WHERE until < now, 60 s TTL, 6 s wait, `busy` 409 → the extension retries once after 3 s). The stale check runs inside the lock. The mock-DB test interleaves 2 and 6 pushes; without the lock the older read wins (the control test reproduces the race).
+- **sys/pullreq expiry:** live-push `/req` marks pending > 2 h `expired` (`expired_reason: no_consumer_2h`), kept, not deleted. The site shows «انتهى بعد ساعتين».
+- Tests: reader 16, extension 20, site 12, server 23 (+ compat matrix). Donations design + `khzama_link_intervals` draft: `gadlytics-design/review-1.9.14/donations/`.
+
+## 48) أداء الحملات — تابات «الحملات | المجموعات الإعلانية | الإعلانات» + فلتر CBO / ABO (Dec 16 2026)
+Mahmoud wanted the same idea as Meta's tabs: see every ad set or ad from every campaign in one list.
+- **Tabs** above the list (`cpLvlSeg`, `localStorage gad.cpLvl` = c|s|a). They work in the «تفاصيل» view on the Mac, iPad and phone. The old «جدول» view is unchanged.
+- **CBO / ABO filter** (`cpBtSeg`, `gad.cpBt`).
+  - It reads `camp_struct.budget_mode` (`cpBtOf`); with no mode, `daily_budget` on the campaign means CBO.
+  - Campaigns with no structure row show only under «الكل».
+- **Selection like Meta.**
+  - A tick box on each campaign row puts it in `CP.pick`, and the ad-sets tab then lists only those campaigns' ad sets.
+  - A tick on an ad-set row puts it in `CP.pickS`, which filters the ads tab.
+  - A «N حملة محددة ✕» chip clears the selection. Selection lives in memory only.
+- **«تبع …» line** under every ad set («تبع MGG-… · TikTok · ABO») and ad («تبع <ad set> ← MGG-…»). Tapping it opens the campaign or the ad set (`maOpen`).
+- **Same numbers as the tree.**
+  - Spend comes from the platform; donations and revenue come from Khzama.
+  - Khzama links not tied to an ad set or ad show as a «تبرعات مش موزّعة …» row. They are never split by estimate.
+  - Smart+ stays one ad row.
+- **Same controls as the tree.**
+  - The on/off switch and the budget/bid chips stay on every row.
+  - Bulk edit works on ABO ad sets from several campaigns at once.
+- Search and sort (spend / ROAS / cost per donation / name) work in every tab (`cpFlatList`, `cpFlatSort`).
+- **Checked:** 390, 820 and 1440 (both «تفاصيل» and «جدول»), with no console errors, plus a logic test of 8 cases in `gadlytics-design/r4-integrations/site-dev/tests/cp-levels.test.mjs`.
