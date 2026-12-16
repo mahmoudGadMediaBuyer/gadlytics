@@ -90,6 +90,7 @@ Bulk edit / undo / pace / log / alerts history (Nov 10 2026, README §26):
 
 Mac (>1180): «أداء الحملات» renders the iPad two-pane app layout inside the desktop shell (html.ma-desk; maDesk()/maOn()/maPad()); «تفاصيل | جدول» switch (localStorage gad.cpView) restores the old table. Any campperf UI change must now be checked at desktop width in BOTH modes plus 820 and 390.
 Levels (Dec 16 2026, README §48): tabs «الحملات | المجموعات الإعلانية | الإعلانات» (gad.cpLvl c|s|a, cpFlatList) + CBO/ABO filter (gad.cpBt, cpBtOf from camp_struct) + Meta-style selection (CP.pick campaigns → ad-sets tab, CP.pickS ad sets → ads tab) + «تبع …» parent line (maRow o.par) that opens the parent. Unlinked Khzama money = «مش موزّعة» row, never split; Smart+ = one ad. Details view only; «جدول» unchanged.
+Dec 16 2026 v2 (README §49): campperf details = compact icon tools + one filter row (cpFiltRow); ad sets/ads grouped under a header per campaign/ad set (cpFlatGroups); «جدول» now shares the details top (maDesk for both views, body = cpTableBody → renderCampPerf(true)) with level tabs + CBO/ABO (cpFlatTable) and click-to-sort column headers (cpTs*, gad.cpTs); project fallback maps Airtable product→project when ≥90% (cpProdProj: مبنى → مبنى استثماري).
 Mac sizes (final, Nov 10): `html.ma-desk .ma{max-width:none;margin:0}`; `.ma-split` list `clamp(520px,42%,820px)` + detail `minmax(0,1fr)`, gap 24px; list text name 19px / numbers 21px / labels 13.5px.
 
 ## Server alerts engine (Nov 10 2026, README §28)
