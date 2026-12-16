@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261216161740">
+<meta name="gad-build" content="20261216192436">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261216161740", last=0;
+(function(){ var B="20261216192436", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -933,7 +933,7 @@ html.ma-desk .ma-ks .ma-k,html.ma-on .ma-ks .ma-k,.ma-ks .ma-k,.cp-tiles .cp-til
 .pc-card .pc-l{display:flex;align-items:baseline;gap:6px}.pc-card .pc-l small{color:#5E6382;font-size:12.5px}.pc-card .pc-l b{margin-inline-start:auto;font-size:16px;color:#14172E}.pc-card .pc-l em{font-style:normal;color:#5E6382;font-size:12px}
 .pc-card .pc-tot{display:flex;align-items:baseline;gap:4px;color:#5E6382;font-size:12px}.pc-card .pc-tot b{font-size:22px;color:#14172E}.pc-card .pc-tot small{margin-inline-start:auto;font-size:12.5px}
 .pc-card .pc-f{display:block;color:#5E6382;font-size:12px;border-top:1px solid #E6E6F0;padding-top:6px}
-@media (max-width:760px){.pc-row.pc-l2{flex-direction:column}.pc-l2 .pc-sec{border:0;margin:0;padding:0}.pc-grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.pc-grp>.pc-card{width:auto}}
+@media (max-width:760px){.pc-row.pc-l2{display:block}.pc-row.pc-l2>.pc-sec+.pc-sec{margin-top:14px}.pc-l2 .pc-sec{border:0;margin:0;padding:0}.pc-grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.pc-grp>.pc-card{width:auto}}
 .ma-ks{display:flex;gap:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*var(--ma-pad)) var(--g);padding:0 var(--ma-pad);scroll-padding-inline:var(--ma-pad)}
 .ma-ks::-webkit-scrollbar{display:none}
 .ma-ks .ma-k{flex:0 0 calc((100% - 2*var(--ma-pad) - var(--g))/2.25);min-height:76px;padding:10px 12px;gap:2px;scroll-snap-align:start}
