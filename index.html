@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261216192436">
+<meta name="gad-build" content="20261217082848">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261216192436", last=0;
+(function(){ var B="20261217082848", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -812,6 +812,7 @@ html.ma-on .toast{inset-inline:16px!important;bottom:calc(20px + env(safe-area-i
 .cp-tlv{gap:10px;align-items:center}.cp-tlv .cp-lvl{flex:1 1 360px}
 .cp-tbl tr.cp-fgr td{background:color-mix(in srgb,var(--accent,#7C78FF) 12%,transparent);border-top:2px solid var(--accent,#7C78FF)}
 .cp-tbl tr.cp-fgr td:first-child b{font-size:16px}
+.cp-tbl th{position:relative}.cp-rz{position:absolute;top:0;bottom:0;left:-5px;width:10px;cursor:col-resize;z-index:2;touch-action:none}.cp-rz::after{content:"";position:absolute;top:22%;bottom:22%;left:4px;width:2px;border-radius:2px;background:var(--line)}html[dir="ltr"] .cp-rz{left:auto;right:-5px}.cp-rz:hover::after,.cpl-drag .cp-rz::after{background:var(--accent,#7C78FF)}.cp-tbl.cp-rzd{max-width:none}.cp-tbl.cp-rzd td:first-child{white-space:nowrap}
 .ma .cp-inma{margin-top:14px}.cp-tbl th.cp-sth{cursor:pointer;user-select:none;white-space:nowrap}.cp-tbl th.cp-sth:hover{color:var(--ink)}.cp-tbl th.cp-sth.on{color:var(--accent,#7C78FF)}.cp-sar{font-style:normal;font-size:11px}.ma .cp-inma .tw{overflow-x:auto}
 @media (max-width:760px){.cp-fgt{display:none}}
 .ma-dot{width:8px;height:8px;border-radius:50%;flex:none;background:var(--ink-3)}.ma-dot.on{background:var(--good)}.ma-dot.off{background:var(--ink-3);opacity:.6}
@@ -9188,6 +9189,13 @@ const AI_RULES_GET=()=>EN()?AI_RULES_EN:AI_RULES_AR;
 function aiTier(){ const v=S.cfg.settings.aiTier; return v==="quick"||v==="complex"? v : "default"; }
 CHG.aiTier=v=>{ S.cfg.settings.aiTier=v; saveCfg(); render(); toast(L("اتغير موديل المساعد","Assistant model changed")); };
 
+/* Dec 17 2026 (Mahmoud): في النسخة المحلية بس (localhost) المساعد بيكلم Claude عن طريق Claude Code على الماك
+   (جسر محلي 127.0.0.1:4181 — gadlytics-design/r4-integrations/local-ai/ai_bridge.py) من غير مفتاح API. الموقع المرفوع زي ما هو. */
+const AI_LOCAL=typeof location!=="undefined"&&/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+async function aiLocalCall(body){ let r;
+  try{ r=await fetch("http://127.0.0.1:4181/ai",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify(body)}); }
+  catch(e){ throw {code:"api",message:L("جسر Claude المحلي مش شغال — شغّل «ai-bridge» الأول.","The local Claude bridge isn't running — start «ai-bridge» first.")}; }
+  return await r.json().catch(()=>({error:"bad response",code:"api"})); }
 /* على الموقع مفيش claude.use — بنعمل نفس الواجهة فوق دالة «ai» في Supabase (اللي بتكلم Claude بمفتاحك)،
    والأدوات بتشتغل هنا في المتصفح على أرقامك زي ما هي */
 async function siteSample(turns,opts){ opts=opts||{};
@@ -9195,9 +9203,13 @@ async function siteSample(turns,opts){ opts=opts||{};
   const msgs=(Array.isArray(turns)?turns:[{role:"user",content:String(turns)}]).map(t=>({role:t.role,content:t.content}));
   for(let round=0;round<8;round++){
     if(opts.signal&&opts.signal.aborted) throw {code:"cancelled",message:"cancelled"};
-    const r=await SUPA_DB.client.functions.invoke("ai",{body:{messages:msgs,tools:defs,tier:opts.modelTier||"default"}});
-    if(r.error) throw {code:"api",message:L("مقدرتش أوصل للمساعد: ","Couldn't reach the assistant: ")+(r.error.message||r.error)};
-    const d=r.data||{};
+    let d;
+    if(AI_LOCAL){ d=await aiLocalCall({messages:msgs,tools:defs,tier:opts.modelTier||"default"}); }
+    else { const r=await SUPA_DB.client.functions.invoke("ai",{body:{messages:msgs,tools:defs,tier:opts.modelTier||"default"}});
+      if(r.error) throw {code:"api",message:L("مقدرتش أوصل للمساعد: ","Couldn't reach the assistant: ")+(r.error.message||r.error)};
+      d=r.data||{}; }
+    if(d.error&&AI_LOCAL&&d.code!=="login") throw {code:d.code==="rate_limited"?"rate_limited":"api",message:L("Claude المحلي: ","Local Claude: ")+d.error};
+    if(d.error&&d.code==="login") throw {code:"login",message:L("Claude Code على الماك محتاج تسجيل دخول: افتح Terminal واكتب claude وبعدين ‎/login‎ وسجّل بنفسك، وارجع اسأل تاني.","Claude Code on the Mac needs a login: open Terminal, run claude, then /login, and ask again.")};
     if(d.error) throw {code:d.code||"api",message:d.code==="no_key"? L("المساعد محتاج مفتاح Claude API يتحط في Supabase الأول (Edge Functions ← Secrets ← ANTHROPIC_API_KEY).","The assistant needs a Claude API key in Supabase first (Edge Functions → Secrets → ANTHROPIC_API_KEY).")
       : d.code==="bad_key"? L("مفتاح Claude API اللي في Supabase مش شغال — راجعه.","The Claude API key in Supabase is invalid — check it.") : d.error};
     const content=d.content||[], text=content.filter(c=>c.type==="text").map(c=>c.text).join(""), uses=content.filter(c=>c.type==="tool_use");
@@ -9361,7 +9373,7 @@ function aiErrMsg(e){
   if(c==="empty_completion") return L("مطلعش رد — صيغ السؤال بشكل تاني.","No answer came back — rephrase the question.");
   if(c==="refused") return L("مقدرش أرد على السؤال ده.","I can't answer that question.");
   if(c==="tools_unavailable") return L("الوصول للأرقام مش متاح في العرض ده.","Access to the numbers isn't available in this view.");
-  if((c==="no_key"||c==="bad_key"||c==="api"||c==="loop")&&e.message) return e.message;   // رسائل نسخة الموقع
+  if((c==="no_key"||c==="bad_key"||c==="api"||c==="loop"||c==="login"||c==="timeout")&&e.message) return e.message;   // رسائل نسخة الموقع
   return L("حصلت مشكلة مؤقتة — جرب تاني.","A temporary problem occurred — try again.");
 }
 document.addEventListener("keydown",e=>{
@@ -14976,7 +14988,9 @@ function cpFlatList(m,camps,lvl,conv,q,top){ const tg=m.tg, cpaRef=m.cpaRef, plN
         rows.push({g:cG,nm:s.name,v:s.v,h:maRow({k:sk,bsel:s.st&&(mode==="ABO"||(mode!=="CBO"&&s.st.daily_budget!=null))?{k:cpBKey(pl,"adset",s.id),n:s.name,old:s.st.daily_budget}:null,
           pick:{k:sk,l:"s",on:CP.pickS.has(sk)},name:s.name,v:s.v,pv:conv?null:m.pvIdx["s|"+s.id],dot:cpDayState(s,"adset",pl,m.next),spendOnly:conv,pl:CP.plats.length===1?null:pl,
           verdict:conv?"":maVerdict(s.v,tg,cpaRef),sw:maSwitch(pl,"adset",s.id,s.name),chips:maSetChips(c,s)}),
-          tsw:cpSwitch(pl,"adset",s.id,s.name),bud:s.st&&s.st.daily_budget,pv:conv?null:m.pvIdx["s|"+s.id],
+          tsw:cpSwitch(pl,"adset",s.id,s.name),bud:s.st&&s.st.daily_budget,
+          /* Dec 17 2026 (Mahmoud): التارجت (bid) في عمود لوحده جنب الميزانية في جدول المجموعات */
+          tbid:s.st&&s.st.bid_type? '<div class="cp-bid">'+cpEd(pl,"adset",s.id,"bid",s.st.bid,s.st.bid_type,s.name)+"</div>" : s.st? '<div class="cp-bid hint">'+esc(L("أقل تكلفة","Lowest cost"))+"</div>" : "",pv:conv?null:m.pvIdx["s|"+s.id],
           tb:mode==="ABO"&&s.st? cpEd(pl,"adset",s.id,"budget",s.st.daily_budget,"",s.name) : mode==="CBO"? '<small class="hint">'+esc(L("ميزانية الحملة","Campaign budget"))+"</small>" : (s.st&&s.st.daily_budget!=null? cpEd(pl,"adset",s.id,"budget",s.st.daily_budget,"",s.name) : "—")
           .replace('class="ma-row ma-tap','class="ma-row ma-tap'+(top&&top.t==="set"&&String(top.sid)===String(s.id)?" sel":""))}); });
       const loose=cpZero(); Object.values(c.unmatched||{}).forEach(u=>cpAdd(loose,u.v)); cpAdd(loose,c.loose||cpZero());
@@ -15012,19 +15026,36 @@ function cpTsSort(bud){ const t=cpTs(), d=t.d||-1, nm=x=>String(x.nm!=null?x.nm:
   const val=x=>{ const v=x.v||{}; switch(t.k){ case "o": return v.o; case "r": return v.r; case "roas": return cpRoas(v); case "cpa": return cpCpa(v); case "bud": return bud?bud(x):null; default: return v.s; } };
   return (a,b)=>{ if(t.k==="name") return d*nm(a).localeCompare(nm(b),"ar");
     const x=val(a), y=val(b), xn=x==null||!isFinite(x), yn=y==null||!isFinite(y); if(xn||yn) return xn&&yn?0:xn?1:-1; return d*(x-y); }; }
-function cpTsHead(first){ const t=cpTs(), th=(k,lb,st)=>'<th class="'+(k==="name"?"":"num ")+'cp-sth'+(t.k===k?" on":"")+'" data-a="cpTs" data-k="'+k+'"'+(st?' style="'+st+'"':"")+' title="'+esc(L("رتّب بالعمود ده","Sort by this column"))+'">'+esc(lb)+(t.k===k?' <i class="cp-sar">'+(t.d>0?"▲":"▼")+"</i>":"")+"</th>";
-  return "<tr>"+th("name",first,"width:30%")+th("s",L("الصرف","Spend"))+th("o",L("التبرعات","Donations"))+th("r",L("الإيراد","Revenue"))+th("roas","ROAS")+th("cpa",L("تكلفة التبرع","Cost / don."))+th("bud",L("الميزانية الحالية","Current budget"),"width:19%")+"</tr>"; }
-ACT.cpTs=t=>{ const k=t.dataset.k, o=cpTs(); const n= o.k===k? {k:k,d:-(o.d||-1)} : {k:k,d:(k==="name"||k==="cpa")?1:-1}; try{ localStorage.setItem("gad.cpTs",JSON.stringify(n)); }catch(e){} render(); };
+function cpTsHead(first,bidCol){ const t=cpTs(), ks=["name","s","o","r","roas","cpa","bud"].concat(bidCol?["bid"]:[]), sig=ks.join(","), W=cpColW()[sig]||{};
+  CP._colSig=sig; CP._colKeys=ks;
+  /* Dec 17 2026 (Mahmoud): توسيع الأعمدة بالسحب من طرف العنوان (cp-rz) — بيتحفظ على الجهاز (gad.cpColW)، ودوسة مزدوجة ترجّع الافتراضي */
+  const rz=k=>'<i class="cp-rz" data-k="'+k+'" title="'+esc(L("اسحب عشان توسّع العمود · دوسة مزدوجة ترجّعه","Drag to resize · double-click to reset"))+'"></i>';
+  const th=(k,lb,st)=>{ const w=W[k]?"width:"+W[k]+"px":st; return '<th class="'+(k==="name"?"":"num ")+'cp-sth'+(t.k===k?" on":"")+'" data-a="cpTs" data-k="'+k+'"'+(w?' style="'+w+'"':"")+' title="'+esc(L("رتّب بالعمود ده","Sort by this column"))+'">'+esc(lb)+(t.k===k?' <i class="cp-sar">'+(t.d>0?"▲":"▼")+"</i>":"")+rz(k)+"</th>"; };
+  return "<tr>"+th("name",first,"width:30%")+th("s",L("الصرف","Spend"))+th("o",L("التبرعات","Donations"))+th("r",L("الإيراد","Revenue"))+th("roas","ROAS")+th("cpa",L("تكلفة التبرع","Cost / don."))+th("bud",L("الميزانية الحالية","Current budget"),bidCol?"width:13%":"width:19%")+(bidCol?'<th class="num" data-k="bid" style="width:'+(W.bid?W.bid+"px":"13%")+'">'+esc(L("التارجت","Target"))+rz("bid")+"</th>":"")+"</tr>"; }
+function cpColW(){ try{ return JSON.parse(localStorage.getItem("gad.cpColW")||"{}")||{}; }catch(e){ return {}; } }
+function cpTblTag(){ const sig=CP._colSig||"", W=cpColW()[sig]||{}, ks=CP._colKeys||[], tot=ks.length&&ks.every(k=>W[k])? ks.reduce((a,k)=>a+W[k],0) : 0;
+  return '<table class="cp-tbl'+(tot?" cp-rzd":"")+'" data-sig="'+esc(sig)+'"'+(tot?' style="width:'+tot+'px"':"")+">"; }
+if(typeof window!=="undefined"&&typeof document!=="undefined"&&!window.__cpRzOn){ window.__cpRzOn=1;
+  document.addEventListener("pointerdown",e=>{ const h=e.target&&e.target.closest&&e.target.closest(".cp-rz"); if(!h) return; e.preventDefault(); e.stopPropagation();
+    const th=h.closest("th"), tb=th.closest("table"), ths=[...th.parentElement.children], ws=ths.map(x=>x.getBoundingClientRect().width), i=ths.indexOf(th), x0=e.clientX, w0=ws[i], rtl=getComputedStyle(tb).direction==="rtl";
+    const sum=()=>ws.reduce((a,b)=>a+b,0); ths.forEach((x,j)=>x.style.width=ws[j]+"px"); tb.style.width=sum()+"px"; document.documentElement.classList.add("cpl-drag");
+    const mv=ev=>{ ws[i]=Math.max(56,w0+(rtl?x0-ev.clientX:ev.clientX-x0)); th.style.width=ws[i]+"px"; tb.style.width=sum()+"px"; };
+    const up=()=>{ document.removeEventListener("pointermove",mv); document.removeEventListener("pointerup",up); document.documentElement.classList.remove("cpl-drag"); window.__cpRzAt=Date.now();
+      const all=cpColW(), o={}; ths.forEach((x,j)=>{ if(x.dataset.k) o[x.dataset.k]=Math.round(ws[j]); }); all[tb.dataset.sig||""]=o; try{ localStorage.setItem("gad.cpColW",JSON.stringify(all)); }catch(e){} render(); };
+    document.addEventListener("pointermove",mv); document.addEventListener("pointerup",up); },true);
+  document.addEventListener("dblclick",e=>{ const h=e.target&&e.target.closest&&e.target.closest(".cp-rz"); if(!h) return; const tb=h.closest("table"), all=cpColW(); delete all[tb.dataset.sig||""];
+    try{ localStorage.setItem("gad.cpColW",JSON.stringify(all)); }catch(x){} window.__cpRzAt=Date.now(); render(); },true); }
+ACT.cpTs=t=>{ if(Date.now()-(window.__cpRzAt||0)<500) return; const k=t.dataset.k, o=cpTs(); const n= o.k===k? {k:k,d:-(o.d||-1)} : {k:k,d:(k==="name"||k==="cpa")?1:-1}; try{ localStorage.setItem("gad.cpTs",JSON.stringify(n)); }catch(e){} render(); };
 /* Dec 16 2026 (Mahmoud: «التقسيمة مش موجودة في نظام الجدول»): نفس تابات المجموعات/الإعلانات في وضع «جدول» —
    سطر عنوان لكل حملة (أو مجموعة) بالإجمالي، وتحته صفوفها بالسويتش والميزانية. */
-function cpFlatTable(rows,head,conv){ const G={}, order=[];
+function cpFlatTable(rows,head,conv,bidCol){ const G={}, order=[];
   rows.forEach(r=>{ const k=r.g?r.g.k:"~"; if(!G[k]){ G[k]={g:r.g,rows:[],v:cpZero()}; order.push(k); } G[k].rows.push(r); cpAdd(G[k].v,r.v); });
   const TS=cpTsSort(x=>x.bud), gs=order.map(k=>Object.assign(G[k],{nm:G[k].g?G[k].g.name:""})).sort(TS);
-  return '<div class="tw"><table class="cp-tbl">'+head+gs.map(x=>{ const g=x.g||{}, pf=platById(g.pl)||{}, body=x.rows.filter(r=>r.nm!=="~").sort(TS).concat(x.rows.filter(r=>r.nm==="~"));
+  return '<div class="tw">'+cpTblTag()+head+gs.map(x=>{ const g=x.g||{}, pf=platById(g.pl)||{}, body=x.rows.filter(r=>r.nm!=="~").sort(TS).concat(x.rows.filter(r=>r.nm==="~"));
     return '<tr class="cp-c cp-fgr"><td><i class="sw" style="background:'+(pf.color||"#888")+'"></i> <b>'+esc(g.name||"")+'</b> <small class="hint">'+esc(g.sub||"")+(g.tag?" · "+esc(g.tag):"")+"</small></td>"+
-      (conv?cpSpendOnly(x.v):cpCells(x.v,null))+"<td></td></tr>"+
+      (conv?cpSpendOnly(x.v):cpCells(x.v,null))+"<td></td>"+(bidCol?"<td></td>":"")+"</tr>"+
       body.map(r=>'<tr class="cp-s'+(r.nm==="~"?" cp-x":"")+'"><td title="'+esc(r.nm)+'">'+(r.tsw||"")+esc(r.nm==="~"?"⚠ "+L("تبرعات مش موزّعة","Not tied to a row"):r.nm)+"</td>"+
-        (conv&&r.nm!=="~"?cpSpendOnly(r.v):cpCells(r.v,r.pv||null))+"<td>"+(r.tb||"")+"</td></tr>").join(""); }).join("")+"</table></div>"; }
+        (conv&&r.nm!=="~"?cpSpendOnly(r.v):cpCells(r.v,r.pv||null))+"<td>"+(r.tb||"")+(bidCol?"</td><td>"+(r.tbid||""):"")+"</td></tr>").join(""); }).join("")+"</table></div>"; }
 function cpQfSeg(){ const q=cpQf(), b=(v,ar,en)=>'<button class="'+(q===v?"on":"")+'" data-a="cpQf" data-v="'+v+'">'+esc(L(ar,en))+"</button>";
   return '<div class="ma-seg cp-qfseg" role="group" aria-label="'+esc(L("فلتر سريع","Quick filter"))+'">'+b("","كل الحملات","All")+b("on","الشغالة بس","Active only")+b("spend","اللي صرفت بس","With spend")+"</div>"; }
 function cpGrpSeg(cls){ const g=cpGrp(), b=(v,ar,en)=>'<button class="'+(g===v?"on":"")+'" data-a="cpGrp" data-v="'+v+'">'+esc(L(ar,en))+"</button>";
@@ -15099,12 +15130,13 @@ function cpPlatCards(m){ if(!m||!m.M||convClient(m.cid)) return "";
     if(any) P.push({pl:pl,v:v}); });
   P.sort((x,y)=>y.v.s-x.v.s);
   const totS=P.reduce((a,x)=>a+(x.v.s||0),0), row=(lb,val)=>'<span class="pc-l"><small>'+esc(lb)+'</small><b class="num">'+val+"</b></span>";
+  /* Dec 17 2026 (Mahmoud): التبرعات قبل الإيراد ومتوسط التبرع بعده، وتكلفة التبرع آخر صف — صفوف عادية زي الباقي (من غير سطر تحت) */
+  const pcRows=v=>{ const ro=cpRoas(v), o=Math.round(v.o||0); return row(L("الصرف","Spend"),n0(v.s))+row(L("التبرعات","Donations"),fnum(o,0))+row(L("الإيراد","Revenue"),n0(v.r))+row(L("متوسط التبرع","Avg donation"),o?n0((v.r||0)/o):"—")+row("ROAS",ro==null?"—":ro.toFixed(2)+"x")+row(L("تكلفة التبرع","Cost / don."),cpCpa(v)==null?"—":n0(cpCpa(v))); };
   let h=P.map(x=>{ const pf=platById(x.pl)||{}, on=CP.plats.length===1&&CP.plats[0]===x.pl, ro=cpRoas(x.v), cp=cpCpa(x.v);
     return '<button class="pc-card'+(on?" on":"")+'" data-a="maPlat" data-v="'+(on?"":esc(x.pl))+'" title="'+esc(on?L("رجّع كل المنصات","Show all platforms"):L("اعرض حملات المنصة دي بس","Show only this platform"))+'">'+
       '<span class="pc-h"><i class="ma-pl" style="background:'+(pf.color||"#888")+'"></i><b>'+esc(pf.name||x.pl)+'</b></span>'+
       (totS?'<small class="pc-sh"><span class="num">'+fnum(x.v.s/totS*100,0)+"%</span> "+esc(L("من الصرف","of spend"))+"</small>":"")+
-      '<span class="pc-ls">'+row(L("الصرف","Spend"),n0(x.v.s))+row(L("الإيراد","Revenue"),n0(x.v.r))+row("ROAS",ro==null?"—":ro.toFixed(2)+"x")+"</span>"+
-      '<span class="pc-f"><span class="num">'+fnum(Math.round(x.v.o||0),0)+"</span> "+esc(L("تبرع","don."))+' · <span class="num">'+(cp==null?"—":n0(cp))+"</span> "+esc(C+L("/تبرع","/don."))+"</span></button>"; }).join("");
+      '<span class="pc-ls">'+pcRows(x.v)+"</span></button>"; }).join("");
   let og="", os="";
   if(!CP.proj){ const cur=exC(m.a,m.b), ORG=[["bio","البايو","Bio"],["com","الكومنتات","Comments"],["DM","الرسايل","DMs"]];
     const sum=(rows,code)=>(rows||[]).filter(k=>k.code===code).reduce((a,k)=>({n:a.n+(+k.donations||0),r:a.r+(+k.amount||0)}),{n:0,r:0});
@@ -15121,8 +15153,7 @@ function cpPlatCards(m){ if(!m||!m.M||convClient(m.cid)) return "";
   const ph=pj.map(x=>{ const on=!!x.k&&CP.proj===x.k, ro=cpRoas(x.v), nm=x.k||L("من غير مشروع","No project");
     return '<'+(x.k?'button data-a="cpProjSet" data-v="'+esc(on?"":x.k)+'" title="'+esc(on?L("رجّع كل المشاريع","Show all projects"):L("اعرض حملات المشروع ده بس","Show only this project"))+'"':"div")+' class="pc-card pc-pj'+(on?" on":"")+(x.k?"":" pc-nopj")+'">'+
       '<span class="pc-h"><b>'+esc(nm)+'</b></span><small class="pc-sh"><span class="num">'+fnum(x.n,0)+"</span> "+esc(x.n===1?L("حملة","campaign"):L("حملات","campaigns"))+"</small>"+
-      '<span class="pc-ls">'+row(L("الصرف","Spend"),n0(x.v.s))+row(L("الإيراد","Revenue"),n0(x.v.r))+row("ROAS",ro==null?"—":ro.toFixed(2)+"x")+"</span>"+
-      '<span class="pc-f"><span class="num">'+fnum(Math.round(x.v.o||0),0)+"</span> "+esc(L("تبرع","don."))+"</span></"+(x.k?"button":"div")+">"; }).join("");
+      '<span class="pc-ls">'+pcRows(x.v)+"</span></"+(x.k?"button":"div")+">"; }).join("");
   if(!h&&!ph&&!og) return "";
   /* تجربة Dec 15 (Mahmoud بيختار): ١ صفين بعناوين · ٢ نصين جنب بعض · ٣ صف واحد بتبويب — gad.pcLay */
   const lay=2, lbl=t=>'<div class="pc-lbl">'+esc(t)+"</div>", grp=x=>'<div class="pc-grp">'+x+"</div>";
@@ -15843,7 +15874,7 @@ function renderCampPerf(force){
   h+='<div class="cp-grpbar cp-tlv">'+cpLvlSeg()+cpBtSeg()+"</div>"+cpPickBar();
   h+='<div class="cp-grpbar">'+cpQfSeg()+(LV==="c"?cpGrpSeg("cp-grpseg"):"")+"</div>";
   if(LV!=="c"){ const FR=cpFlatList(m,campsL,LV,convClient(cid),"",null);
-    h+= FR.length? cpFlatTable(FR,cpTsHead(LV==="s"?L("المجموعة الإعلانية","Ad set"):L("الإعلان","Ad")),convClient(cid)) : '<div class="hint" style="padding:30px 0">'+esc(L("مفيش حاجة بالفلتر ده.","Nothing matches."))+"</div>";
+    h+= FR.length? cpFlatTable(FR,cpTsHead(LV==="s"?L("المجموعة الإعلانية","Ad set"):L("الإعلان","Ad"),LV==="s"),convClient(cid),LV==="s") : '<div class="hint" style="padding:30px 0">'+esc(L("مفيش حاجة بالفلتر ده.","Nothing matches."))+"</div>";
     return h+(CP._tblOnly?"":cpBulkBar())+"</div>"; }
   const GRPS= cpGrp()? cpTagGroups(campsL).map(g=>({cs:g.cs.sort(TS),
       hd:'<div class="cp-ph cp-pjh"><span class="cp-ptag big'+(g.tag?"":" none")+(g.cls||"")+'">'+esc(g.tag||cpGrpNone())+'</span> <small class="hint">'+g.cs.length+" "+esc(L("حملة","campaigns"))+"</small></div>",
@@ -15851,7 +15882,7 @@ function renderCampPerf(force){
     : PAIDP().map(pl=>{ const cs=campsL.filter(c=>c.pl===pl).sort(TS), pp=platById(pl)||{name:pl};
       return {cs:cs,hd:'<div class="cp-ph"><i class="sw" style="background:'+(pp.color||"#888")+'"></i>'+esc(pp.name)+' <small class="hint">'+cs.length+" "+esc(useActive?L("حملة شغالة","active campaigns"):L("حملة","campaigns"))+"</small></div>",tot:""}; });
   GRPS.forEach(G=>{ const cs=G.cs; if(!cs.length) return;
-    h+=G.hd+'<div class="tw"><table class="cp-tbl">'+head+G.tot;
+    h+=G.hd+'<div class="tw">'+cpTblTag()+head+G.tot;
     cs.forEach(c=>{ const pl=c.pl, st=c.st, ck="c:"+pl+":"+c.id, open=CP.open[ck], mode=st&&st.budget_mode||"";
       const sets=Object.values(c.sets).map(s=>{ s.st=cpStatus("adset",s.id,pl); return s; }).filter(s=>s.v.s||s.v.o||cpActive(s.st)).sort(cpTsSort(s=>s.st&&s.st.daily_budget));
       const bcell= !st? "—" : mode==="ABO"? fnum(campBudget(c)||0,0)+' <small class="hint">'+esc(L("مجموع","sum"))+"</small>" : cpEd(pl,"campaign",c.id,"budget",st.daily_budget,"",c.code);
