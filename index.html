@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261217095733">
+<meta name="gad-build" content="20261217104022">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261217095733", last=0;
+(function(){ var B="20261217104022", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -15990,7 +15990,8 @@ function cpChData(m){ const cf=cpChCfg(), cur=exC(m.a,m.b); if(!cur) return null
 const KF={rows:null,at:0,cid:null,day:null,p:null,all:false};
 function kfLoad(cid){ const T=todayISO(); if(KF.p) return; if(KF.cid===cid&&KF.day===T&&Date.now()-KF.at<60e3) return;
   KF.at=Date.now(); KF.p=(async()=>{ try{ const r=await SUPA_DB.client.from("kz_events").select("id,at,prev_at,camp_no,custom,platform,code,n,amount").eq("client_id",cid).eq("date",T).order("at",{ascending:false}).order("id",{ascending:false}).limit(500);
-      if(r.error) KF.err=r.error.message; else { KF.rows=r.data||[]; KF.err=null; } KF.cid=cid; KF.day=T; }catch(e){ KF.err=String(e.message||e); } KF.p=null; KF.at=Date.now(); render(); })(); }
+      /* Dec 17 2026 (Mahmoud: «مش عايز جوجل»): نفس أكواد صفحة التبرعات بس (ME/TT/SC/بايو/كومنتات/رسايل) — GG وأي كود تاني برا */
+      if(r.error) KF.err=r.error.message; else { KF.rows=(r.data||[]).filter(e=>/^(ME|TT|SC|bio|com|DM)$/i.test(e.code||"")); KF.err=null; } KF.cid=cid; KF.day=T; }catch(e){ KF.err=String(e.message||e); } KF.p=null; KF.at=Date.now(); render(); })(); }
 const kfHM=iso=>{ try{ return new Date(iso).toLocaleTimeString("en-GB",{timeZone:"Asia/Riyadh",hour:"2-digit",minute:"2-digit",hour12:false}); }catch(e){ return ""; } };
 function kfPlName(pl){ const p=platById(pl); return p&&p.name? p.name : ({bio:"Bio",com:L("كومنتات","Comments"),DM:"DM"})[pl]||pl||"—"; }
 /* الحملات بتاعة النهارده (الصفحة ممكن تكون على فترة تانية) → كود الحملة ← {pl,id,tagProj,tagWho} */
