@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261217082848">
+<meta name="gad-build" content="20261217095733">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261217082848", last=0;
+(function(){ var B="20261217095733", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -15915,12 +15915,14 @@ function renderCampPerf(force){
 /* ══ تطبيق الموبايل / الآيباد لـ «أداء الحملات» (≤1180px) — نفس الداتا (cpModel) ونفس أكشنز التعديل والتحديث؛ الديسكتوب زي ما هو ══ */
 const maMQ=window.matchMedia? matchMedia("(max-width:1180px)") : null, maPadMQ=window.matchMedia? matchMedia("(min-width:820px)") : null;
 /* الماك (>1180): «أداء الحملات» بقت بنفس شكل الآيباد (ليستة + تفاصيل جنبها) جوه شكل الديسكتوب — html.ma-desk. «جدول» = الجدول القديم (localStorage gad.cpView) */
-const cpDeskView=()=>{ try{ return localStorage.getItem("gad.cpView")==="t"?"t":"d"; }catch(e){ return "d"; } };
+/* Dec 17 2026 (Mahmoud): «تفاصيل | جدول» على الآيباد كمان (≥820) — اختيار الآيباد محفوظ لوحده (gad.cpViewPad) */
+const cpVKey=()=>maDesk()?"gad.cpView":"gad.cpViewPad";
+const cpDeskView=()=>{ try{ return localStorage.getItem(cpVKey())==="t"?"t":"d"; }catch(e){ return "d"; } };
 /* Dec 16 2026 (Mahmoud: «ليه الشكل مختلف بين التفاصيل والجدول» → «اعمل كده»): «جدول» بقى نفس الجزء اللي فوق بتاع «تفاصيل»
    (العنوان + ⟳ + الفترة + المنصة + الكروت + المنصات والمشاريع)، والفرق بس تحت: ليستة+تفاصيل أو الجدول (cpTableBody). */
 const maDesk=()=>S.view==="campperf"&&!(maMQ&&maMQ.matches);
 const maOn=()=>S.view==="campperf"&&(!!maMQ&&maMQ.matches||maDesk());
-ACT.cpView=t=>{ try{ localStorage.setItem("gad.cpView",t.dataset.v==="t"?"t":"d"); }catch(e){} CP.sheet=null; CP.mnav=[]; render(); };
+ACT.cpView=t=>{ try{ localStorage.setItem(cpVKey(),t.dataset.v==="t"?"t":"d"); }catch(e){} CP.sheet=null; CP.mnav=[]; render(); };
 /* تخصيص «أداء الحملات» (Dec 13 2026, طلب Mahmoud: «اوسع او اضيق جزء معين … اتحكم في ترتيب الصفحة وشكلها») — لكل جهاز في localStorage gad.cpLay:
    lw = عرض الليستة بالبكسل (يتسحب من الفاصل)، swap = الليستة شمال، kpi = إظهار كروت الأرقام، kcols = عدد الكروت في السطر، ord/hide = ترتيب وإخفاء أقسام تفاصيل الحملة */
 const CPLAY_B=[["metrics","الأرقام","Metrics"],["budget","الميزانية","Budget"],["conv","الطلبات (AppsFlyer + سلة)","Orders"],["cap","سقف الحملة","Capacity"],["sat","تشبّع الجمهور","Saturation"],["tools","سرعة الصرف + سجل التعديلات","Pacing + log"],["sets","المجموعات الإعلانية","Ad sets"]];
@@ -16828,7 +16830,7 @@ function renderCampApp(){
   const pill= cl.length>1&&!isClient()? '<label class="ma-pill"><select data-c="ws" aria-label="'+esc(L("العميل","Client"))+'">'+cl.map(c=>'<option value="'+c.id+'"'+(cid===c.id?" selected":"")+">"+esc(c.name)+"</option>").join("")+"</select>"+maIco.down+"</label>" : '<span class="ma-pill">'+esc((clientById(cid)||{}).name||"")+"</span>";
   if(!phoneDetail){
     h+='<div class="ma-nb ma-nb-main"><button class="ma-ib" data-a="maMenu" aria-label="'+esc(L("الشاشات","Screens"))+'">'+maIco.menu+'</button>'+
-      '<div class="ma-ttl"><b>'+esc(L("أداء الحملات","Campaigns"))+'</b><small>'+esc(maUpdTxt())+'</small></div>'+(maDesk()?cpViewSeg():"")+(pad?cpLayBtn():"")+maRefBtn()+pill+"</div>"+aplBar(cid)+(pad?cpLayPanel():"");
+      '<div class="ma-ttl"><b>'+esc(L("أداء الحملات","Campaigns"))+'</b><small>'+esc(maUpdTxt())+'</small></div>'+(pad?cpViewSeg():"")+(pad?cpLayBtn():"")+maRefBtn()+pill+"</div>"+aplBar(cid)+(pad?cpLayPanel():"");
     const per=CP.per;
     h+='<div class="ma-filters"><div class="ma-seg ma-dates">'+[["t","النهارده","Today"],["y","امبارح","Yest."],["d","يوم","Day"],["7","7 أيام","7 days"],["30","30 يوم","30 days"],["r","فترة","Range"]].map(x=>'<button class="'+(per===x[0]?"on":"")+'" data-a="maPer" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div>";
     if(per==="r"||per==="d") h+='<button class="ma-dchip" data-a="maDate"><span>'+(per==="d"?maDLabel(CP.day||m.a,CP.day||m.a):maDLabel(m.a,m.b))+"</span>"+maIco.down+"</button>";
@@ -16861,7 +16863,7 @@ function renderCampApp(){
     }
     if(conv) h+='<div class="ma-note">'+esc(L("الطلبات والإيراد الإجمالي من النظام + سلة — طلبات كل حملة من المنصة نفسها.","Total orders & revenue from System + Salla; each campaign's orders come from the platform."))+"</div>";
     const SC=SEC||{}; h+=secLayHTML(SC.k||"", SC.c||"", (tot.s||tot.r||tot.o)?cpChartHTML(m):"", kfHTML(m));
-    if(maDesk()&&cpDeskView()==="t") return h+cpTableBody()+'</div><div class="ma-ptr" id="maPtr">'+maIco.ref+"</div>"+cpBulkBar()+maSheet()+"</div>";
+    if(pad&&cpDeskView()==="t") return h+cpTableBody()+'</div><div class="ma-ptr" id="maPtr">'+maIco.ref+"</div>"+cpBulkBar()+maSheet()+"</div>";
     const q=(CP.mq||"").trim().toLowerCase();
     let camps=maSortCamps(m.camps); const LV=cpLvl(), BT=cpBt(); if(BT) camps=camps.filter(c=>cpBtOf(c)===BT); const all=camps.length; if(q&&LV==="c") camps=camps.filter(c=>String(c.code).toLowerCase().indexOf(q)>=0||String(c.tag||"").toLowerCase().indexOf(q)>=0);
     const sel=pad? (top&&maFind(m,top.k||(top.pl+"|"+top.cid))) || camps[0] : null;
