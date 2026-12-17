@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261217131215">
+<meta name="gad-build" content="20261217162133">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261217131215", last=0;
+(function(){ var B="20261217162133", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -720,7 +720,7 @@ html.ma-on .toast{inset-inline:16px!important;bottom:calc(20px + env(safe-area-i
 .ma-seg{display:flex;gap:2px;padding:2px;border-radius:12px;background:var(--ground-2)}
 .ma-seg button{flex:1 1 0;min-width:0;min-height:40px;border:0;border-radius:10px;background:transparent;font-size:var(--t-s);font-weight:700;color:var(--ink-2);cursor:pointer;white-space:nowrap;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;gap:6px}
 .ma-seg button.on{background:var(--ground-1);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.18)}
-.ma-dates{margin-bottom:var(--g)}
+.ma-dates{margin-bottom:var(--g)}.ma-dates button{font-size:13px;min-height:34px;padding:0 5px;gap:4px;flex:1 1 auto}.cp-tbl .cp-edit{flex-wrap:wrap;justify-content:flex-end;max-width:100%;row-gap:6px}.cp-tbl .cp-edit input{width:88px;height:32px;font-size:15px}.cp-tbl .cp-edit .btn{white-space:nowrap}
 .ma-range{display:grid;grid-template-columns:1fr 1fr;gap:var(--g);margin-bottom:var(--g)}
 .ma-range label{display:flex;flex-direction:column;gap:2px}.ma-range input{height:44px;border-radius:10px;border:1px solid var(--line-2);background:var(--ground-1);color:var(--ink);font-size:16px;padding:0 10px;width:100%;min-width:0;box-sizing:border-box}
 .ma-tabs{display:flex;gap:var(--g);align-items:center;margin-bottom:16px}
@@ -14795,6 +14795,7 @@ function cpPrefetch(){ try{ if(!(window.SUPA_DB&&SUPA_DB.client)||!S.cfg.clients
   exFetch(a,b,ws).catch(()=>{}); exFetch(c,d,ws).catch(()=>{}); CP.stPre={cid:ws,p:cpStructFetch(ws).catch(()=>[])}; }catch(e){} }
 function cpRange(){ const T=todayISO(), y=addDays(T,-1);
   if(CP.per==="t") return [T,T]; if(CP.per==="y") return [y,y]; if(CP.per==="7") return [addDays(T,-7),y]; if(CP.per==="30") return [addDays(T,-30),y];
+  if(CP.per==="m") return [T.slice(0,8)+"01",T];   /* Dec 17 2026: من أول الشهر لحد النهارده */
   if(CP.per==="r"){ const f=CP.from||addDays(T,-30), t=CP.to||y; return f<=t? [f,t] : [t,f]; }
   const d=CP.day||y; return [d,d]; }
 function cpPrevRange(a,b){ const n=Math.round((parseISO(b)-parseISO(a))/864e5)+1;
@@ -15860,7 +15861,7 @@ function renderCampPerf(force){
     esc((fr? L("آخر تحديث للصرف ","Spend updated ")+cpHM(fr.at)+(fr.ms?" ("+Math.max(1,Math.round(fr.ms/1000))+L(" ث)","s)"):"") : L("الصرف من المنصات في ثواني","Platform spend in seconds"))+
       (convClient(cid)? " · "+src+": "+(pend? L("بيتحدث (اتطلب ","updating (requested ")+cpHM(rq.at)+")" : (rq&&rq.done_at? L("آخر تحديث ","updated ")+cpHM(rq.done_at) : "—")) : ""))+(convClient(cid)||!CP.kzOk?"":" · "+cpKzHTML())+"</small></div></div>"+cpStaleHTML(cid)+cpHidHTML(m);
   h+='<div class="cp-bar"><span class="flab">'+esc(L("التاريخ","Date"))+'</span><select class="sel" data-c="cpPer">'+
-    [["t","النهارده","Today"],["y","امبارح","Yesterday"],["7","آخر 7 أيام","Last 7 days"],["30","آخر 30 يوم","Last 30 days"],["d","يوم معين…","Pick a day…"],["r","فترة من… لـ…","Date range…"]].map(x=>'<option value="'+x[0]+'"'+(CP.per===x[0]?" selected":"")+">"+esc(L(x[1],x[2]))+"</option>").join("")+"</select>"+
+    [["t","النهارده","Today"],["y","امبارح","Yesterday"],["7","آخر 7 أيام","Last 7 days"],["30","آخر 30 يوم","Last 30 days"],["m","من أول الشهر","This month"],["d","يوم معين…","Pick a day…"],["r","فترة من… لـ…","Date range…"]].map(x=>'<option value="'+x[0]+'"'+(CP.per===x[0]?" selected":"")+">"+esc(L(x[1],x[2]))+"</option>").join("")+"</select>"+
     (CP.per==="d"?'<input class="sel" type="date" data-c="cpDay" value="'+esc(CP.day||addDays(todayISO(),-1))+'" max="'+todayISO()+'">':"")+
     (CP.per==="r"?'<input class="sel" type="date" data-c="cpFrom" value="'+esc(a)+'" max="'+todayISO()+'"><span class="flab">'+esc(L("لـ","to"))+'</span><input class="sel" type="date" data-c="cpTo" value="'+esc(b)+'" max="'+todayISO()+'">':"")+
     '<span class="flab">'+esc(L("مقارنة بـ","Compare with"))+'</span><select class="sel" data-c="cpCmp"><option value="prev"'+(CP.cmp==="prev"?" selected":"")+">"+esc(L("الفترة اللي قبلها","Previous period"))+'</option><option value="week"'+(CP.cmp==="week"?" selected":"")+">"+esc(L("نفس الأيام الأسبوع اللي فات","Same days last week"))+"</option></select>"+
@@ -16751,7 +16752,7 @@ const MA_MON=["يناير","فبراير","مارس","أبريل","مايو","ي
 /* «13–19 أكتوبر» — الأرقام في span معزول عشان الترتيب يفضل صح في RTL */
 function maDLabel(a,b){ const p=x=>{ const d=new Date(x+"T00:00:00Z"); return [d.getUTCDate(),d.getUTCMonth()]; }; const x=p(a), y=p(b), n=v=>'<span class="num">'+v+"</span>";
   if(a===b) return n(x[0])+" "+MA_MON[x[1]]; if(x[1]===y[1]) return n(x[0]+"–"+y[0])+" "+MA_MON[y[1]]; return n(x[0])+" "+MA_MON[x[1]]+" – "+n(y[0])+" "+MA_MON[y[1]]; }
-function maPerLabel(){ return CP.per==="t"?L("النهارده","today"):CP.per==="y"?L("امبارح","yesterday"):CP.per==="7"?L("في آخر 7 أيام","in the last 7 days"):CP.per==="30"?L("في آخر 30 يوم","in the last 30 days"):L("في الفترة دي","in this period"); }
+function maPerLabel(){ return CP.per==="t"?L("النهارده","today"):CP.per==="y"?L("امبارح","yesterday"):CP.per==="7"?L("في آخر 7 أيام","in the last 7 days"):CP.per==="30"?L("في آخر 30 يوم","in the last 30 days"):CP.per==="m"?L("من أول الشهر","this month"):L("في الفترة دي","in this period"); }
 /* إعدادات الجهاز: الفترة والمنصة والترتيب بتتفتكر على كل جهاز لوحده (العميل محفوظ أصلاً في gad.ws). أول مرة: النهارده */
 function maPrefsInit(){ if(CP.mInit) return; CP.mInit=1; let p={}; try{ p=JSON.parse(localStorage.getItem("gad.ma")||"{}")||{}; }catch(e){}
   if(!CP.urlPer){ CP.per=p.per||"t"; if(CP.per==="r"){ if(p.from&&p.to){ CP.from=p.from; CP.to=p.to; } else CP.per="t"; } if(CP.per==="d"){ if(p.day) CP.day=p.day; else CP.per="t"; } CP.key=""; }
@@ -16849,7 +16850,7 @@ function renderCampApp(){
     h+='<div class="ma-nb ma-nb-main"><button class="ma-ib" data-a="maMenu" aria-label="'+esc(L("الشاشات","Screens"))+'">'+maIco.menu+'</button>'+
       '<div class="ma-ttl"><b>'+esc(L("أداء الحملات","Campaigns"))+'</b><small>'+esc(maUpdTxt())+'</small></div>'+(pad?cpViewSeg():"")+(pad?cpLayBtn():"")+maRefBtn()+pill+"</div>"+aplBar(cid)+(pad?cpLayPanel():"");
     const per=CP.per;
-    h+='<div class="ma-filters"><div class="ma-seg ma-dates">'+[["t","النهارده","Today"],["y","امبارح","Yest."],["d","يوم","Day"],["7","7 أيام","7 days"],["30","30 يوم","30 days"],["r","فترة","Range"]].map(x=>'<button class="'+(per===x[0]?"on":"")+'" data-a="maPer" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div>";
+    h+='<div class="ma-filters"><div class="ma-seg ma-dates">'+[["t","النهارده","Today"],["y","امبارح","Yest."],["d","يوم","Day"],["7","7 أيام","7 days"],["30","30 يوم","30 days"],["m","من أول الشهر","This month"],["r","فترة","Range"]].map(x=>'<button class="'+(per===x[0]?"on":"")+'" data-a="maPer" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div>";
     if(per==="r"||per==="d") h+='<button class="ma-dchip" data-a="maDate"><span>'+(per==="d"?maDLabel(CP.day||m.a,CP.day||m.a):maDLabel(m.a,m.b))+"</span>"+maIco.down+"</button>";
     const plats=PAIDP().filter(pl=>m.M&&m.M[pl]&&Object.keys(m.M[pl].camps||{}).length||CP.plats.indexOf(pl)>=0);
     const nf=(CP.stf?1:0)+(CP.proj?1:0)+(CP.cmp!=="prev"?1:0);
