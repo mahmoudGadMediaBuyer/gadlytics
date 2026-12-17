@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261217162133">
+<meta name="gad-build" content="20261217184632">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261217162133", last=0;
+(function(){ var B="20261217184632", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -2180,7 +2180,7 @@ function defaultConfig(){
 
 /* ── الوضع البسيط: نفس السيستم بشاشات وأقسام أقل — التبديل بيرجّع كل حاجة زي ما هي ── */
 const SIMPLE = () => ((S.cfg.settings&&S.cfg.settings.mode)||"simple")!=="pro";
-const SIMPLE_VIEWS={donations:1,prayer:1,launch:1,cppanel:1,push:1,campperf:1,snapboard:1,explorer:1,analyze:1,overview:1,live:1,entry:1,tasks:1,admin:1,me:1,chat:1,team:1,pending:1,plans:1,creatives:1,library:1,approvals:1,perf:1,reports:1,portal:1};
+const SIMPLE_VIEWS={donations:1,ttcomments:1,prayer:1,launch:1,cppanel:1,push:1,campperf:1,snapboard:1,explorer:1,analyze:1,overview:1,live:1,entry:1,tasks:1,admin:1,me:1,chat:1,team:1,pending:1,plans:1,creatives:1,library:1,approvals:1,perf:1,reports:1,portal:1};
 const SIMPLE_SEC_ID={s_kpi:1,s_health:1,s_trend:1,s_bspend:1,s_broas:1,s_sheet:1,s_lkpi:1,s_lcurve:1,s_lcmp:1};
 const SIMPLE_SEC_TYPE={brief:1,eod:1};
 let _defIds=null;   // أقسام السيستم الافتراضية — أي قسم تاني إنت اللي ضايفه فبيفضل ظاهر
@@ -3717,7 +3717,7 @@ const CMPS=[["prev","الفترة السابقة","Previous period"],["prevmonth
 function renderFBar(){
   const host=$("#fbar");
   if(isWelcome()){ host.innerHTML=""; return; }
-  if(["launch","cppanel","push","campperf","donations","entry","admin","actions","roster","creatives","changes","experiments","brief","me","chat","team","pending","tasks","plans","approvals","perf","reports","portal","library","site","prayer"].indexOf(S.view)>=0||isPending()||isClient()){ host.innerHTML=""; return; }
+  if(["launch","cppanel","push","campperf","donations","ttcomments","entry","admin","actions","roster","creatives","changes","experiments","brief","me","chat","team","pending","tasks","plans","approvals","perf","reports","portal","library","site","prayer"].indexOf(S.view)>=0||isPending()||isClient()){ host.innerHTML=""; return; }
   if(S.view==="live"){
     host.innerHTML='<div class="fbar"><div class="fgrp"><span class="flab">'+esc(L("اليوم","Day"))+'</span>'+
       '<input class="inp" type="date" data-c="liveDate" value="'+S.liveDate+'" max="'+todayISO()+'"></div>'+
@@ -13749,6 +13749,7 @@ function renderViewRaw(){
       case "explorer": return renderExplorer();
       case "campperf": return renderCampPerf();
       case "donations": return renderDonations();
+      case "ttcomments": return renderTtc();
       case "launch": return LC.view();
       case "push": return renderPushPage();
       case "cppanel": return renderCpPanelPage();
@@ -13815,6 +13816,7 @@ function headerFor(){
     cppanel:[L("أداء الحملات","Campaign performance"),""],
     push:[L("التنبيهات","Notifications"),L("إشعارات الحملات على الجهاز ده — وقتها وأنواعها","Campaign alerts on this device — when and which")],
     launch:[L("إطلاق الحملات","Launch campaigns"),L("املأ القالب واضغط «اطلق»: الحملة تبدأ على طول على الماك وتكمّل أنت على اللي بعدها. تقدر تطلق 6 أو 7 حملات ورا بعض وكلها تتبني مع بعض، وكل واحدة بتتساب درافت تراجعها بنفسك.","Fill the brief and press «اطلق»: the campaign starts building on the Mac right away, each one left as a draft for you to review.")],
+    ttcomments:[L("تعليقات تيك توك","TikTok comments"),L("كل تعليق على إعلانات تيك توك بحملته وفيديوه، وتقييمه، وزرار إخفاء/إظهار","Every TikTok ad comment with its campaign and video, its label, and hide/unhide")],
     donations:[L("التبرعات","Donations"),L("كل تبرع من خزامى بوقته وحملته ومنصته — فلتر وجمّع بالساعة وقارن الأيام","Every Khzama donation with its time, campaign and platform")],
     campperf:[L("أداء الحملات","Campaign performance"),L("كل حملة ← Ad Set ← إعلان: الصرف من المنصة والتبرعات من خزامى، والميزانية والمزايدة تتعدل من هنا","Campaign → ad set → ad: spend from the platform, donations from Khzama; edit budgets and bids here")],
     explorer:[L("المحلل","Analyzer"),L("كل إعلان وفيديو ومشهور على كل المنصات — قسّم وقارن ودوس على أي سطر للتفاصيل","Every ad, video and influencer across platforms — break down, compare, drill in")],
@@ -13865,6 +13867,7 @@ function navHTML(){
   const G=[
     [L("الإدارة والتحليل","Manage & analyze"),[["overview",it("overview",L("نظرة عامة","Overview"))],["campperf",it("campperf",L("أداء الحملات","Campaign performance"),"roster")],["donations",it("donations",L("التبرعات","Donations"),"coins")],
       ["roster",it("roster",L("إدارة الحملات","Campaign roster"))],["launch",it("launch",L("إطلاق الحملات","Launch campaigns"))],["creatives",I.media],["library",I.cr],["explorer",it("explorer",L("المحلل","Analyzer"),"insights")],["site",it("site",L("الموقع والقمع","Site & funnel"),"cart")]]],
+    [L("التعليقات","Comments"),[["ttcomments",it("ttcomments",L("تعليقات تيك توك","TikTok comments"),"chat")]]],
     [L("المتابعة","Monitor"),[["actions",it("actions",L("مركز الإجراءات","Action Center"))],["live",it("live",L("اليوم المباشر","Live Today"))],["prayer",it("prayer",L("مواقيت الصلاة","Prayer times"))],["reports",I.rep],["entry",I.entry]]],
     [L("أدوات إضافية","More tools"),[["plans",I.plans],["approvals",I.ap],["experiments",it("experiments",L("التجارب","Experiments"))],["changes",it("changes",L("سجل التغييرات","Change log"))]]]];
   const simple=SIMPLE(), member=isMember();
@@ -16323,6 +16326,366 @@ function dnGoTry(){ const g=DN.go; if(!g) return; if(Date.now()-g.t>25e3||S.view
   if(m&&m.ready&&m.a<=g.d&&m.b>=g.d){ const c=(m.all||[]).find(x=>x.code===g.code); if(c){ DN.go=null; ACT.maOpen({dataset:{k:c.pl+"|"+c.id}}); return; } }
   setTimeout(dnGoTry,400); }
 setInterval(()=>{ if(S.view==="donations"&&!document.hidden){ const c=cpCid(); if(c&&!convClient(c)) dnLoad(c); } },30e3);
+/* ══ F-tt-comments: ttc-core (نفس lib/ttc-core.js بالظبط) ══ */
+// GADLYTICS · تعليقات تيك توك — core (F-tt-comments, Dec 17 2026, DEV, not deployed).
+// One file used in three places: the extension (importScripts → globalThis.TTC), the site (inlined copy) and node tests (require).
+// Pure functions only: Arabic normalisation, the rule-based sentiment classifier, TikTok comment-row parsing, the comment key,
+// and the row matcher the hide/unhide executor uses. No network, no DOM access except what callers pass in.
+(function (root) {
+  'use strict';
+  const VERSION = 'ttc-core 0.1.0-dev';
+
+  // ───────── Arabic normalisation ─────────
+  // tashkeel + tatweel out; أإآٱ→ا, ى→ي, ة→ه, ؤ→و, ئ→ي; Arabic-Indic digits → 0-9; 3+ repeated letters → 1 («الحذررر» → «الحذر»).
+  function norm(s) {
+    return String(s == null ? '' : s)
+      .replace(/[ً-ٰٟۖ-ۭ]/g, '')
+      .replace(/ـ/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[٠-٩]/g, (d) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)))
+      .replace(/(\S)\1{2,}/gu, '$1')
+      .replace(/\s+/g, ' ').trim().toLowerCase();
+  }
+  const esc = (w) => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // a word list → one regex on normalised text; a term matches at word starts (Arabic prefixes و/ف/ب/ال allowed before it)
+  // Short terms (≤ 3 letters: كم، هل، وين…) must end at a word end and take only «و» before them, so «لكم» / «كما» / «بكم» never count.
+  const B = '(?:^|[\\s.,!؟?،:;"\'()\\-])';
+  const lex = (words) => {
+    const ws = words.map((w) => norm(w)).sort((a, b) => b.length - a.length);
+    const long = ws.filter((w) => w.length > 3).map(esc), short = ws.filter((w) => w.length <= 3).map(esc);
+    const parts = [];
+    if (long.length) parts.push(B + '(?:و|ف|ب|ل|وال|ال)?(' + long.join('|') + ')');
+    if (short.length) parts.push(B + 'و?(' + short.join('|') + ')(?=$|[^\\p{L}])');
+    const re = new RegExp(parts.join('|'), 'u');
+    return { exec: (s) => { const m = re.exec(s); return m ? [m[0], m.slice(1).find((x) => x)] : null; }, test: (s) => re.test(s) };
+  };
+
+  // Each rule: [kind, label shown in the reason, regex]. kind: neg | pos | q | lead. Order inside a kind = priority of the reason text.
+  const RULES = [
+    ['neg', 'شتيمة', lex(['غبي', 'غبيه', 'اغبي', 'غباء', 'غباوه', 'غباوت', 'غباوتك', 'ثقيل دم', 'ثقيل الدم', 'دمك ثقيل', 'سخيف', 'تافه', 'تفاهه', 'حقير', 'وقح', 'قليل ادب', 'زباله', 'كرهتنا', 'كرهتونا', 'كرهتني', 'مقرف', 'حمار', 'يا كلب', 'تبا لكم', 'اسكت', 'وجهك', 'منافق', 'منافقين', 'لعنه', 'الله يلعن'])],
+    ['neg', 'تشكيك / نصب', lex(['الحذر', 'احذروا', 'احذر', 'حذاري', 'انتبهوا', 'نصب', 'نصابين', 'نصاب', 'نصابه', 'احتيال', 'محتال', 'محتالين', 'حراميه', 'حرامي', 'لصوص', 'سرقه', 'يسرقون', 'وهمي', 'وهميه', 'كذب', 'كذاب', 'كذابين', 'مسرحيه', 'تمثيل', 'تمثيليه', 'فلوس الدعايه', 'الدعايه بفلوس', 'ولا بفلوس', 'بكم الاعلان', 'كم اخذ', 'كم ياخذ', 'كم دفعوا', 'كم قبضت', 'متاجره', 'يتاجرون', 'تتاجرون', 'تجاره بالدين', 'ضحك على الناس', 'تضحكون على', 'استغلال', 'يستغلون', 'وين تروح الفلوس', 'وين الفلوس', 'مين يضمن', 'ما نثق', 'ماحد يصدق', 'لا تصدقوا', 'لا تتبرعوا', 'لا تتبرع', 'مو موثوق', 'غير موثوق', 'مش موثوق', 'شحاته', 'شحاذه', 'تسول'])],
+    ['neg', 'تضايق', lex(['يا صبر', 'صبر الارض', 'زهقتونا', 'زهقتنا', 'ملينا', 'مليت', 'طفشتونا', 'طفشنا', 'ازعاج', 'مزعج', 'مزعجين', 'كثرتوا', 'خلاص بس', 'حظر', 'بلوك', 'اعلان سخيف', 'كل شوي اعلان'])],
+    ['pos', 'دعاء / ذكر', lex(['الله يجزا', 'الله يجزاك', 'الله يجزاكم', 'يجزاك', 'يجزاكم', 'جزاك الله', 'جزاكم الله', 'الحمد لله', 'الحمدلله', 'سبحان الله', 'اللهم', 'تقبل الله', 'الله يتقبل', 'بارك الله', 'الله يبارك', 'ماشاء الله', 'ما شاء الله', 'تبارك الله', 'الله يوفق', 'الله يوفقكم', 'وفقكم الله', 'الله يعطيكم العافيه', 'يعطيك العافيه', 'يعطيكم العافيه', 'الله يرحم', 'رحمه الله', 'امين', 'اللهم امين', 'صلى الله', 'الصلاه والسلام', 'استغفر الله', 'لا اله الا الله', 'الله اكبر', 'في ميزان', 'ميزان حسناتكم', 'ميزان حسناتك', 'صدقه جاريه', 'الله يكتب اجركم', 'الله يكتب اجرك', 'اجركم', 'الله يحفظكم', 'الله يحفظك', 'الله يسعدكم', 'الله يسعدك'])],
+    ['pos', 'مدح / شكر', lex(['شكرا', 'مشكورين', 'مشكور', 'احسنت', 'احسنتم', 'مبدع', 'مبدعين', 'رائع', 'روعه', 'جميل', 'كفو', 'ممتاز', 'عمل عظيم', 'عمل جميل', 'بالتوفيق', 'تستاهلون', 'فخر', 'نفع الله بكم'])],
+    ['pos', 'تبرع', lex(['تبرعت', 'ساهمت', 'تم التبرع', 'تبرعنا', 'دعمت'])],
+    ['lead', 'عرض تبرع عيني / عايز يتبرع', lex(['ابغى اتبرع', 'ابي اتبرع', 'ودي اتبرع', 'اريد التبرع', 'ابغى اساهم', 'ابي اساهم', 'كيف اتبرع', 'كيف اسلم', 'كيف اسلمها', 'كيف اسلمه', 'وين اسلم', 'كيف اوصلها', 'كيف اساهم', 'رقم الحساب', 'رقم التواصل', 'ارقام التواصل', 'تواصلوا معي', 'كلموني', 'اسمنت', 'كيس اسمنت', 'اكياس', 'حديد تسليح', 'مواد بناء', 'بلك', 'طوب', 'تبرع عيني'])],
+    ['q', 'سؤال', lex(['كيف', 'وين', 'هل', 'متى', 'ليش', 'ليه', 'كم', 'ايش', 'وش', 'شلون', 'شنو', 'فين', 'ازاي', 'اين', 'لماذا', 'ماذا', 'مين'])],
+  ];
+  const EMO_NEG = /[😡🤬👎🤮💩😒🙄😤]/u, EMO_POS = /[❤🤍💚💙👍🤲🌹😍🙏✨💯]/u;
+  // «هذا نجار مو بناء» — ridiculing the person in the video (X is a Y, not a Z)
+  const RIDICULE = /(?:^|\s)(?:هذا|هذي|ذا|هاذا)\s+\S+\s+(?:مو|مش|ماهو|ماهي|ليس)\s+\S+/u;
+  // «X ولا بفلوس / مجانا ولا» — an either-or question even without «؟»
+  const EITHER_OR = /(?:مجانا|مجاني|ببلاش)\s+ولا\s+\S+/u;
+
+  const LABELS = { neg: 'سيئ', neu: 'عادي', pos: 'إيجابي' };
+  // → { label: neg|neu|pos, q: bool, lead: bool, reason: string, hits: [[kind, word]], by: 'rules' }
+  function classify(text) {
+    const raw = String(text == null ? '' : text), n = norm(raw.replace(/^@\S*:\s*/, ''));  // «@.: …» = reply mention, not content
+    const hits = [];
+    for (const [kind, lab, re] of RULES) { const m = re.exec(n); if (m) hits.push([kind, lab, m[1]]); }
+    if (RIDICULE.test(n)) hits.push(['neg', 'تريقة على اللي في الفيديو', (RIDICULE.exec(n) || [''])[0].trim()]);
+    if (EMO_NEG.test(raw)) hits.push(['neg', 'إيموجي سلبي', (EMO_NEG.exec(raw) || [''])[0]]);
+    if (EMO_POS.test(raw)) hits.push(['pos', 'إيموجي إيجابي', (EMO_POS.exec(raw) || [''])[0]]);
+    const q = /[؟?]/.test(raw) || EITHER_OR.test(n) || hits.some((h) => h[0] === 'q');
+    if (/[؟?]/.test(raw) && !hits.some((h) => h[0] === 'q')) hits.push(['q', 'سؤال', '؟']);
+    if (EITHER_OR.test(n) && !hits.some((h) => h[0] === 'q')) hits.push(['q', 'سؤال', (EITHER_OR.exec(n) || [''])[0]]);
+    const lead = hits.some((h) => h[0] === 'lead') || /(?:^|\s)عند(?:ي|نا)?\s+\d+/.test(n);
+    if (lead && !hits.some((h) => h[0] === 'lead')) hits.push(['lead', 'عرض تبرع عيني / عايز يتبرع', (/(?:^|\s)عند(?:ي|نا)?\s+\d+/.exec(n) || [''])[0].trim()]);
+    const neg = hits.filter((h) => h[0] === 'neg'), pos = hits.filter((h) => h[0] === 'pos');
+    let label = 'neu';
+    // a doubt / insult beats a dua in the same comment (a hidden scam warning often ends with «الله يهديكم»)
+    if (neg.length) label = 'neg'; else if (pos.length) label = 'pos';
+    const why = [];
+    if (!n.replace(/[^\p{L}\p{N}]/gu, '')) why.push('مفيش كلام');
+    const first = (k) => hits.find((h) => h[0] === k);
+    if (label === 'neg') why.push(neg[0][1] + ': «' + neg[0][2] + '»' + (pos.length ? ' (فيه كمان ' + pos[0][1] + ' — السيئ بيكسب)' : ''));
+    if (label === 'pos') why.push(pos[0][1] + ': «' + pos[0][2] + '»');
+    if (label === 'neu' && why.length === 0) why.push('مفيش كلمة مدح أو هجوم');
+    if (lead) why.push('فرصة: ' + first('lead')[1] + ' «' + first('lead')[2] + '»');
+    if (q) why.push('استفسار: «' + first('q')[2] + '»');
+    return { label, label_ar: LABELS[label], q, lead, reason: why.join(' · '), hits: hits.map((h) => [h[0], h[2]]), by: 'rules' };
+  }
+
+  // ───────── row parsing (cells as innerText of `tbody tr` > td, index per the Ads Manager «TikTok Comments» table) ─────────
+  // [1]=content [2]=your response [3]=sentiment [4]=contains question [5]=ad type [6]=status [7]=type [8]=replies [9]=likes
+  // [10]=created on (page timezone) [11]=ad name+ID [12]=ad group name+ID [13]=campaign name+ID
+  const sp = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const idTail = (s) => { const m = /\bID:\s*(\d{5,}|None|0)\s*$/.exec(sp(s)); return m && /^\d{5,}$/.test(m[1]) ? m[1] : null; };
+  const nameOf = (s) => sp(s).replace(/\s*\bID:\s*(\d+|None)\s*$/, '').replace(/^-\s*$/, '').trim() || null;
+  const tagOf = (s, t) => { const m = new RegExp('(?:^|\\|)\\s*' + t + ':\\s*([^|]+?)\\s*(?=\\||$)').exec(sp(s).replace(/\s*\bID:\s*\d+\s*$/, '')); return m ? m[1].trim() : null; };
+  function parseAd(s) {
+    const name = nameOf(s), ids = tagOf(s, 'ID');
+    return { ad_id: idTail(s), ad_name: name, creative_ids: ids ? ids.split(/[~,]/).map((x) => x.trim()).filter((x) => /^\d{14}$/.test(x)) : [],
+      project: tagOf(s, 'PR'), variant: tagOf(s, 'VR'), influencer: tagOf(s, 'IN') };
+  }
+  function parseCamp(s) { const name = nameOf(s); const m = /^([A-Z]{2,5}-\d{3,6})\b/.exec(name || ''); return { campaign_id: idTail(s), campaign_name: name, campaign_code: m ? m[1] : null }; }
+  function parseAdgroup(s) { return { adgroup_id: idTail(s), adgroup_name: nameOf(s) }; }
+  function statusOf(s) { const t = sp(s).toLowerCase(); if (/^hidden/.test(t)) return /blocked word/.test(t) ? 'hidden_blocked' : 'hidden'; if (/^public/.test(t)) return 'public'; return t ? 'other:' + t.slice(0, 30) : null; }
+  const intOf = (s) => { const x = Number(sp(s).replace(/[,\s]/g, '')); return Number.isFinite(x) ? x : null; };
+  // «2026-12-17 13:55:49» shown in the page's timezone → ISO with the offset. tzOffset = '+03:00' for Asia/Riyadh.
+  function createdIso(s, tzOffset) { const m = /^(\d{4}-\d{2}-\d{2})\s+(\d{2}:\d{2}:\d{2})$/.exec(sp(s)); return m ? m[1] + 'T' + m[2] + (tzOffset || '+03:00') : null; }
+  // FNV-1a 32-bit over the UTF-16 code units of the normalised content → 8 hex chars (stable across extension / server / site)
+  function hash(s) { let h = 0x811c9dc5; const t = String(s); for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; } return ('0000000' + h.toString(16)).slice(-8); }
+  // comment key = created_at + ad_id + hash(content). No TikTok comment id is visible in the table, so this is the identity.
+  function commentKey(created_at, ad_id, content) { return (created_at || 'na').replace(/[^0-9]/g, '').slice(0, 14) + '_' + (ad_id || 'noad') + '_' + hash(sp(content)); }
+  function parseRow(cells, opt = {}) {
+    if (!Array.isArray(cells) || cells.length < 14) return null;
+    const content = sp(cells[1]); const ad = parseAd(cells[11]), ag = parseAdgroup(cells[12]), cp = parseCamp(cells[13]);
+    const created_at = createdIso(cells[10], opt.tz || '+03:00');
+    if (!created_at) return null;
+    const cls = classify(content);
+    const resp = sp(cells[2]);
+    return {
+      key: commentKey(created_at, ad.ad_id, content), client: opt.client || null, advertiser_id: opt.acc || null,
+      content, created_at, status: statusOf(cells[6]), likes: intOf(cells[9]) || 0, replies: intOf(cells[8]) || 0,
+      replied: !!resp && !/^didn'?t reply/i.test(resp) && resp !== '-', tt_sentiment: sp(cells[3]) === '-' ? null : sp(cells[3]) || null,
+      tt_question: sp(cells[4]) === '-' ? null : sp(cells[4]) || null, ad_type: sp(cells[5]) || null, type: sp(cells[7]) || null,
+      ...ad, ...ag, ...cp,
+      label: cls.label, q: cls.q, lead: cls.lead, reason: cls.reason, label_by: 'rules',
+    };
+  }
+  // the hide/unhide executor finds THE row: same content + same created time (+ same ad id when the comment has one)
+  function rowMatches(c, cells) {
+    if (!c || !Array.isArray(cells) || cells.length < 14) return false;
+    if (sp(cells[1]) !== sp(c.content)) return false;
+    if (createdIso(cells[10], c.tz || '+03:00') !== c.created_at) return false;
+    const ad = idTail(cells[11]);
+    return (c.ad_id || null) === (ad || null);
+  }
+  const api = { VERSION, norm, classify, LABELS, parseRow, parseAd, parseCamp, parseAdgroup, statusOf, createdIso, hash, commentKey, rowMatches };
+  if (typeof module === 'object' && module.exports) module.exports = api; else root.TTC = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+
+/* ── «تعليقات تيك توك» (F-tt-comments, live Dec 17 2026; edge fn tt-comments, ext 1.9.15.3). كل تعليق على إعلانات تيك توك من أي حملة وأي فيديو، وجنبه
+   تقييمه (سيئ / عادي / إيجابي + استفسار / فرصة) وزرار «إخفاء / إظهار». المصدر: جدول tt_comments (الإضافة بتقراه من Ads Manager
+   لأن الـ API مبيرجعش تعليقات Smart+). الإخفاء = طلب في tt_comment_req والإضافة بتنفّذه بزرار تيك توك نفسه وبتتأكد إن الحالة اتغيرت.
+   ملبي بيتقري لوحده كل ربع ساعة، ديمان بالدوس بس. وضع المعاينة المحلية (window.__TTC_FIXTURE) بيقرا الـ fixture ويحفظ في localStorage. ── */
+const TTCS={cid:"",k:"",rows:null,req:{},at:0,err:null,p:null,sel:new Set(),f:{},lim:150,lite:{},miss:false};
+const TTC_LBL={neg:["سيئ","Negative"],neu:["عادي","Neutral"],pos:["إيجابي","Positive"]};
+function ttcO(){ if(!TTCS._o){ let o={}; try{ o=JSON.parse(localStorage.getItem("gad.ttc")||"{}")||{}; }catch(e){} TTCS._o=Object.assign({per:"7"},o); } return TTCS._o; }
+function ttcSave(){ try{ localStorage.setItem("gad.ttc",JSON.stringify(TTCS._o||{})); }catch(e){} }
+const ttcFx=()=>!!window.__TTC_FIXTURE;
+function ttcPer(){ const o=ttcO(), T=todayISO();
+  if(o.per==="t") return {a:T,b:T}; if(o.per==="y"){ const y=addDays(T,-1); return {a:y,b:y}; }
+  if(o.per==="m") return {a:T.slice(0,8)+"01",b:T};
+  if(o.per==="r"&&o.ra&&o.rb) return o.ra<=o.rb? {a:o.ra,b:o.rb} : {a:o.rb,b:o.ra};
+  return {a:addDays(T,-6),b:T}; }
+const ttcLs=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k)||"null")||d; }catch(e){ return d; } };
+const ttcLsSet=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
+/* التحميل: الـ fixture (معاينة محلية) أو Supabase */
+async function ttcFetch(cid,a,b){
+  if(ttcFx()){ const F=window.__TTC_FIXTURE; if(F.client&&F.client!==cid) return {rows:[],req:{}};
+    const ov=ttcLs("gad.ttcFx.ov",{}), rq=ttcLs("gad.ttcFx.req",{});
+    const rows=F.rows.map(r=>TTC.parseRow(r.cells,{client:cid,acc:F.acc})).filter(Boolean).map(r=>Object.assign(r,{label_override:ov[r.key]||null}))
+      .filter(r=>r.created_at.slice(0,10)>=a&&r.created_at.slice(0,10)<=b);
+    return {rows:rows,req:rq,at:F.read_at||null}; }
+  const sb=SUPA_DB&&SUPA_DB.client; if(!sb) throw new Error(L("مفيش اتصال بقاعدة البيانات","No database"));
+  const r=await sb.from("tt_comments").select("*").eq("client_id",cid).gte("created_at",a+"T00:00:00+03:00").lte("created_at",b+"T23:59:59+03:00").order("created_at",{ascending:false}).limit(5000);
+  if(r.error){ if(/tt_comments|relation|schema cache/i.test(r.error.message||"")) TTCS.miss=true; throw new Error(r.error.message); }
+  const riy=t=>new Date(Date.parse(t)+3*3600e3).toISOString().slice(0,19)+"+03:00";
+  const rows=(r.data||[]).map(x=>Object.assign(x,{created_at:riy(x.created_at)}));
+  const q=await sb.from("tt_comment_req").select("id,key,action,state,reason,requested_at,done_at,status_after").eq("client_id",cid).gte("requested_at",new Date(Date.now()-3*864e5).toISOString()).order("requested_at");
+  const req={}; (q.data||[]).forEach(x=>{ if(x.key) req[x.key]=x; else req["~read"]=x; });
+  const h=await sb.from("docs").select("data").eq("path","sys/ttc_live").maybeSingle();
+  return {rows:rows,req:req,at:h.data&&h.data.data&&h.data.data[cid]&&h.data.data[cid].at||null}; }
+function ttcLoad(cid,force){ const P=ttcPer(), k=cid+"|"+P.a+"|"+P.b;
+  if(!force&&(TTCS.p||(TTCS.k===k&&Date.now()-TTCS.at<60e3))) return;
+  TTCS.p=(async()=>{ try{ const d=await ttcFetch(cid,P.a,P.b); TTCS.rows=d.rows; TTCS.req=d.req||{}; TTCS.readAt=d.at; TTCS.err=null; TTCS.miss=false; TTCS.lite[cid]={at:Date.now(),rows:d.rows}; }
+    catch(e){ TTCS.err=String(e&&e.message||e).slice(0,160); TTCS.rows=TTCS.rows&&TTCS.k===k?TTCS.rows:null; }
+    TTCS.k=k; TTCS.cid=cid; TTCS.at=Date.now(); TTCS.p=null; if(S.view==="ttcomments") render(); })(); }
+const ttcLab=r=>r.label_override||r.label;
+const ttcVidK=r=>(r.creative_ids&&r.creative_ids.length? r.creative_ids.join("~") : r.ad_id||"~");
+function ttcVidL(r){ const ids=r.creative_ids||[]; return (ids.length? ids[0]+(ids.length>1?" +"+(ids.length-1):"") : r.ad_id? "Ad "+r.ad_id : L("من غير فيديو","No video"))+(r.influencer?" · "+r.influencer.replace(/-/g," "):""); }
+function ttcTm(iso){ const d=iso.slice(8,10).replace(/^0/,"")+"/"+iso.slice(5,7).replace(/^0/,""), h=+iso.slice(11,13), m=iso.slice(14,16);
+  return {d:d,t:((h%12)||12)+":"+m+" "+(h<12?"AM":"PM")}; }
+function ttcStatus(r){ return r.status==="public"? ["pub",L("ظاهر","Public")] : r.status==="hidden"? ["hid",L("مخفي","Hidden")] : r.status==="hidden_blocked"? ["hid",L("مخفي · كلمة محظورة","Hidden · blocked word")] : r.status==="gone"? ["gone",L("اختفى من تيك توك","Gone")] : ["oth",r.status||"—"]; }
+function ttcFilt(rows,f,skip){ const q=(f.q||"").trim(), qn=q? TTC.norm(q) : "";
+  return (rows||[]).filter(r=>{ const lb=ttcLab(r);
+    if(f.camp&&(r.campaign_code||"~")!==f.camp) return false;
+    if(f.vid&&ttcVidK(r)!==f.vid) return false;
+    if(skip!=="s"&&f.sent){ if(f.sent==="q"? !r.q : f.sent==="lead"? !r.lead : lb!==f.sent) return false; }
+    if(skip!=="s"&&f.st){ if(f.st==="pub"&&r.status!=="public") return false; if(f.st==="hid"&&!/^hidden/.test(r.status)) return false; if(f.st==="norep"&&r.replied) return false; }
+    if(qn&&TTC.norm(r.content).indexOf(qn)<0&&String(r.campaign_code||"").indexOf(q)<0&&String(r.influencer||"").toLowerCase().indexOf(q.toLowerCase())<0) return false;
+    return true; }); }
+function ttcSel(c,val,all,opts){ return '<select class="sel dn-sel" data-c="'+c+'"><option value="">'+esc(all)+"</option>"+opts.map(o=>'<option value="'+esc(o[0])+'"'+(String(val||"")===String(o[0])?" selected":"")+">"+esc(o[1])+"</option>").join("")+"</select>"; }
+function ttcBtn(r){ const q=TTCS.req[r.key], st=r.status;
+  if(q&&(q.state==="pending"||q.state==="running")) return '<span class="ttc-act is-wait">'+esc(q.state==="running"?L("بيتنفذ في تيك توك…","Running in TikTok…"):L("⏳ مستني الإضافة","⏳ Waiting for the extension"))+"</span>"+
+    (q.state==="pending"?'<button class="ttc-x" data-a="ttcCancel" data-k="'+esc(r.key)+'" aria-label="'+esc(L("إلغاء الطلب","Cancel request"))+'">✕</button>':"");
+  let note="";
+  if(q&&q.state==="done") note='<span class="ttc-done">✓ '+esc(q.action==="hide"?L("اتخفى","Hidden"):L("اتظهر","Shown"))+"</span>";
+  if(q&&q.state==="failed") note='<span class="ttc-fail" title="'+esc(q.reason||"")+'">✕ '+esc(L("ماتنفذش: ","Failed: ")+ttcWhy(q.reason))+"</span>";
+  if(st==="hidden_blocked") return note+'<span class="ttc-act is-off" title="'+esc(L("تيك توك خبّاه لوحده عشان فيه كلمة محظورة — مفيش زرار إظهار ليه","TikTok hid it for a blocked word — it has no Unhide"))+'">'+esc(L("مخفي تلقائي","Auto-hidden"))+"</span>";
+  if(st==="gone") return note;
+  const hide=st==="public";
+  return note+'<button class="ttc-act'+(hide?" is-hide":"")+'" data-a="ttcAct" data-k="'+esc(r.key)+'" data-v="'+(hide?"hide":"unhide")+'">'+esc(hide?L("إخفاء","Hide"):L("إظهار","Unhide"))+"</button>"; }
+function ttcWhy(r){ const M={"status-unchanged":L("الحالة ماتغيرتش في تيك توك","status didn't change"),"not-found":L("ملقيتش التعليق في الصفحة","comment not found"),"blocked-word-no-unhide":L("مخفي بكلمة محظورة","blocked word"),login:L("محتاج تسجيل دخول","login needed")};
+  return M[r]||(/^ambiguous/.test(r||"")?L("فيه أكتر من تعليق بنفس النص والوقت","duplicate rows"):r||"—"); }
+function ttcChipLab(r){ const lb=ttcLab(r);
+  return '<button class="ttc-sen ttc-'+lb+(r.label_override?" is-ov":"")+'" data-a="ttcLab" data-k="'+esc(r.key)+'" title="'+esc((r.label_override?L("اتغيّر بإيدك · التقييم الأصلي: ","Changed by you · rules said: ")+L(TTC_LBL[r.label][0],TTC_LBL[r.label][1])+" — ":"")+(r.reason||""))+'" aria-label="'+esc(L("غيّر التقييم","Change label"))+'">'+esc(L(TTC_LBL[lb][0],TTC_LBL[lb][1]))+(r.label_override?" ✎":"")+"</button>"; }
+function renderTtc(){ const cid=cpCid();
+  if(!cid) return '<div class="card dn-card"><div class="kf-empty">'+esc(L("اختار عميل الأول.","Pick a client first."))+"</div></div>";
+  const manual=cid==="dm1n4an";
+  ttcLoad(cid);
+  const o=ttcO(), f=TTCS.f, P=ttcPer(), T=todayISO(), ok=TTCS.k===cid+"|"+P.a+"|"+P.b&&TTCS.rows;
+  const per=[["t","النهارده","Today"],["y","امبارح","Yesterday"],["7","7 أيام","7 days"],["m","من أول الشهر","Month to date"],["r","فترة","Range"]];
+  let h='<div class="dn ttc">';
+  const rq=TTCS.req["~read"], busy=rq&&rq.state==="pending";
+  h+='<div class="card dn-bar"><div class="dn-row"><div class="dn-seg ttc-per" role="group">'+per.map(x=>'<button class="'+(o.per===x[0]?"on":"")+'" data-a="ttcPer" data-v="'+x[0]+'">'+esc(L(x[1],x[2]))+"</button>").join("")+"</div>"+
+    (o.per==="r"?'<span class="dn-rg"><input type="date" class="inp dn-d" data-c="ttcRa" value="'+esc(o.ra||addDays(T,-6))+'"><span>→</span><input type="date" class="inp dn-d" data-c="ttcRb" value="'+esc(o.rb||T)+'"></span>':"")+
+    '<span class="dn-sp"></span><span class="ttc-src">'+esc(manual?L("ديمان بيتقري لما تدوس «حدّث» بس","ديمان reads only when you press Refresh"):L("ملبي بيتقري لوحده كل ربع ساعة","ملبي is read every 15 min"))+
+    (TTCS.readAt?' · '+esc(L("آخر قراية ","Last read "))+'<span dir="ltr">'+esc(ttcTm(new Date(TTCS.readAt+3*3600e3).toISOString()).t)+"</span>":"")+"</span>"+
+    '<button class="btn dn-rf'+(busy?" is-busy":"")+'" data-a="ttcRead"'+(busy?" disabled":"")+'>'+(busy?esc(L("مستني الإضافة…","Waiting for the extension…")):"⟳ "+esc(L("حدّث التعليقات","Refresh comments")))+"</button></div>";
+  const base=ok? TTCS.rows : [];
+  const cO={}, vO={}; base.forEach(r=>{ const c=r.campaign_code||"~"; cO[c]=(cO[c]||0)+1; if(!f.camp||c===f.camp){ const v=ttcVidK(r); if(!vO[v]) vO[v]=[ttcVidL(r),0]; vO[v][1]++; } });
+  const nf=["camp","vid","sent","st","q"].filter(x=>f[x]).length;
+  h+='<div class="dn-row dn-fl">'+ttcSel("ttcCamp",f.camp,L("كل الحملات","All campaigns"),Object.keys(cO).sort((a,b)=>cO[b]-cO[a]).map(c=>[c,(c==="~"?L("من غير حملة","No campaign"):c)+" ("+cO[c]+")"]))+
+    ttcSel("ttcVid",f.vid,L("كل الفيديوهات","All videos"),Object.keys(vO).sort((a,b)=>vO[b][1]-vO[a][1]).map(v=>[v,vO[v][0]+" ("+vO[v][1]+")"]))+
+    ttcSel("ttcSent",f.sent,L("كل التقييمات","All labels"),[["neg",L("سيئ","Negative")],["neu",L("عادي","Neutral")],["pos",L("إيجابي","Positive")],["q",L("استفسار","Question")],["lead",L("فرصة","Lead")]])+
+    ttcSel("ttcSt",f.st,L("كل الحالات","All statuses"),[["pub",L("ظاهر","Public")],["hid",L("مخفي","Hidden")],["norep",L("بدون رد","No reply")]])+
+    '<input type="search" class="inp dn-q" data-c="ttcQ" placeholder="'+esc(L("دوّر في التعليقات…","Search comments…"))+'" value="'+esc(f.q||"")+'">'+
+    (nf?'<button class="btn dn-clr" data-a="ttcClr">'+esc(L("امسح الفلاتر","Clear filters"))+" ("+nf+")</button>":"")+"</div></div>";
+  if(!ok) return h+'<div class="card dn-card"><div class="kf-empty">'+esc(TTCS.miss?L("القسم ده لسه ماتفعّلش على السيرفر (جدول tt_comments مش موجود) — محتاج «موافق» و«ارفع».","Not enabled on the server yet (no tt_comments table)."):TTCS.err?L("ماقدرتش أقرا التعليقات: ","Couldn't load: ")+TTCS.err:L("بيحمّل التعليقات…","Loading comments…"))+"</div></div></div>";
+  /* البلاطات: بالفترة + الحملة + الفيديو (من غير فلتر التقييم/الحالة)، والدوس عليها بيفلتر */
+  const tb=ttcFilt(base,f,"s"), cnt=x=>tb.filter(x).length;
+  const tiles=[["all",L("الإجمالي","Total"),tb.length,""],["neg",L("سيئ","Negative"),cnt(r=>ttcLab(r)==="neg"),"neg"],["neu",L("عادي","Neutral"),cnt(r=>ttcLab(r)==="neu"),"neu"],
+    ["pos",L("إيجابي","Positive"),cnt(r=>ttcLab(r)==="pos"),"pos"],["hid",L("مخفي","Hidden"),cnt(r=>/^hidden/.test(r.status)),"hid"],["norep",L("بدون رد","No reply"),cnt(r=>!r.replied),"norep"]];
+  const tOn=x=>x[0]==="all"? !f.sent&&!f.st : (x[0]==="hid"||x[0]==="norep")? f.st===x[0] : f.sent===x[0];
+  h+='<div class="ttc-kpis">'+tiles.map(x=>'<button class="dn-k ttc-k ttc-k-'+x[0]+(tOn(x)?" on":"")+'" data-a="ttcTile" data-v="'+x[0]+'"><small>'+esc(x[1])+"</small><b>"+fnum(x[2],0)+"</b>"+
+    (x[0]==="all"?'<em>'+esc(dnPL({a:P.a,b:P.b}))+"</em>":x[0]==="neg"?'<em>'+esc(L("استفسار ","Questions ")+cnt(r=>r.q)+L(" · فرصة "," · Leads ")+cnt(r=>r.lead))+"</em>":"")+"</button>").join("")+"</div>";
+  const rows=ttcFilt(base,f).sort((a,b)=>a.created_at<b.created_at?1:-1);
+  /* إخفاء جماعي للسيئ */
+  const negPub=rows.filter(r=>ttcLab(r)==="neg"&&r.status==="public"&&!(TTCS.req[r.key]&&/pending|running/.test(TTCS.req[r.key].state)));
+  const nSel=[...TTCS.sel].filter(k=>rows.some(r=>r.key===k)).length;
+  h+='<div class="ttc-bulk"><span>'+esc(L("السيئ الظاهر في القايمة: ","Visible negatives in this list: "))+"<b>"+negPub.length+"</b></span>"+
+    (negPub.length?'<button class="btn" data-a="ttcSelNeg">'+esc(L("اختار السيئ الظاهر","Select visible negatives"))+"</button>":"")+
+    (nSel?'<button class="btn btn-p" data-a="ttcBulkHide">'+esc(L("إخفاء المختار","Hide selected"))+" ("+nSel+")</button><button class=\"btn\" data-a=\"ttcSelClr\">"+esc(L("إلغاء الاختيار","Clear selection"))+"</button>":"")+"</div>";
+  if(!rows.length){ h+='<div class="card dn-card"><div class="kf-empty">'+esc(nf?L("مفيش تعليقات بالفلاتر دي.","No comments match these filters."):L("مفيش تعليقات في الفترة دي.","No comments in this period."))+"</div></div>"; return h+"</div>"; }
+  /* التجميع: حملة ← فيديو */
+  const G={}; rows.slice(0,TTCS.lim).forEach(r=>{ const c=r.campaign_code||"~", g=G[c]||(G[c]={c:c,n:0,neg:0,name:r.campaign_name,v:{}}); g.n++; if(ttcLab(r)==="neg") g.neg++;
+    const vk=ttcVidK(r), v=g.v[vk]||(g.v[vk]={l:ttcVidL(r),ag:r.adgroup_name,rs:[]}); v.rs.push(r); });
+  Object.values(G).sort((a,b)=>(a.c==="~")-(b.c==="~")||b.n-a.n).forEach(g=>{
+    h+='<div class="card dn-card ttc-g"><div class="ttc-gh"><b class="ttc-code" dir="ltr">'+esc(g.c==="~"?L("من غير حملة","No campaign"):g.c)+"</b>"+
+      (g.c==="~"?'<small class="kf-sub">'+esc(L("تيك توك مابيقولش الإعلان (Diversion ads)","TikTok shows no ad for these (Diversion ads)"))+"</small>":(g.name?'<small class="kf-sub ttc-cn" dir="ltr">'+esc(String(g.name).split("|").slice(1,4).join("·").replace(/\s+/g," "))+"</small>":""))+
+      '<span class="dn-sp"></span><span class="ttc-n">'+g.n+" "+esc(L("تعليق","comments"))+(g.neg?' · <i class="ttc-negn">'+g.neg+" "+esc(L("سيئ","neg."))+"</i>":"")+"</span></div>";
+    Object.values(g.v).forEach(v=>{
+      h+='<div class="ttc-vh"><span class="ttc-vid" dir="ltr">'+esc(v.l)+"</span>"+(v.ag?'<small dir="ltr">'+esc(v.ag)+"</small>":"")+"</div>";
+      h+=v.rs.map(r=>{ const S2=ttcStatus(r), tm=ttcTm(r.created_at), sel=TTCS.sel.has(r.key);
+        return '<div class="ttc-r'+(/^hidden/.test(r.status)?" is-hid":"")+'">'+
+          '<label class="ttc-ck"><input type="checkbox" data-c="ttcCk" data-k="'+esc(r.key)+'"'+(sel?" checked":"")+(r.status!=="public"?" disabled":"")+' aria-label="'+esc(L("اختار","Select"))+'"></label>'+
+          '<div class="ttc-body"><p class="ttc-txt" dir="auto">'+esc(r.content||"—")+"</p>"+
+          '<div class="ttc-meta">'+ttcChipLab(r)+(r.q?'<span class="ttc-flag">'+esc(L("استفسار","Question"))+"</span>":"")+(r.lead?'<span class="ttc-flag is-lead">'+esc(L("فرصة","Lead"))+"</span>":"")+
+          '<span class="ttc-st ttc-st-'+S2[0]+'">'+esc(S2[1])+"</span>"+'<span class="ttc-lk">♥ '+fnum(r.likes||0,0)+"</span>"+(r.replies?'<span class="ttc-lk">↩ '+r.replies+"</span>":"")+
+          '<span class="ttc-tm" dir="ltr">'+esc(tm.t+" · "+tm.d)+"</span></div>"+
+          (r.reason?'<div class="ttc-why">'+esc(r.reason)+"</div>":"")+"</div>"+
+          '<div class="ttc-ac">'+ttcBtn(r)+"</div></div>"; }).join(""); });
+    h+="</div>"; });
+  if(rows.length>TTCS.lim) h+='<button class="kf-more" data-a="ttcMore">'+esc(L("اعرض أكتر","Show more"))+" ("+fnum(rows.length-TTCS.lim,0)+")</button>";
+  return h+"</div>"; }
+/* الأوامر */
+ACT.ttcPer=t=>{ const o=ttcO(); o.per=t.dataset.v; if(o.per==="r"&&!o.ra){ o.ra=addDays(todayISO(),-6); o.rb=todayISO(); } ttcSave(); TTCS.lim=150; render(); };
+CHG.ttcRa=v=>{ ttcO().ra=v; ttcSave(); render(); }; CHG.ttcRb=v=>{ ttcO().rb=v; ttcSave(); render(); };
+const ttcF=(k,v)=>{ if(v) TTCS.f[k]=v; else delete TTCS.f[k]; if(k==="camp") delete TTCS.f.vid; TTCS.lim=150; render(); };
+CHG.ttcCamp=v=>ttcF("camp",v); CHG.ttcVid=v=>ttcF("vid",v); CHG.ttcSent=v=>ttcF("sent",v); CHG.ttcSt=v=>ttcF("st",v); CHG.ttcQ=v=>ttcF("q",v);
+CHG.ttcCk=(v,t)=>{ const k=t.dataset.k; if(t.checked) TTCS.sel.add(k); else TTCS.sel.delete(k); render(); };
+ACT.ttcClr=()=>{ TTCS.f={}; render(); };
+ACT.ttcMore=()=>{ TTCS.lim+=150; render(); };
+ACT.ttcTile=t=>{ const v=t.dataset.v, f=TTCS.f; if(v==="all"){ delete f.sent; delete f.st; } else if(v==="hid"||v==="norep"){ f.st=f.st===v?"":v; delete f.sent; } else { f.sent=f.sent===v?"":v; delete f.st; } render(); };
+ACT.ttcSelNeg=()=>{ const rows=ttcFilt(TTCS.rows,TTCS.f); rows.filter(r=>ttcLab(r)==="neg"&&r.status==="public").forEach(r=>TTCS.sel.add(r.key)); render(); };
+ACT.ttcSelClr=()=>{ TTCS.sel.clear(); render(); };
+/* طلب (قراية / إخفاء / إظهار) — مفيش مسح أبداً */
+async function ttcReq(cid,key,action){
+  if(action!=="read"&&action!=="hide"&&action!=="unhide") throw new Error("bad action");
+  const now=new Date().toISOString();
+  if(ttcFx()){ const rq=ttcLs("gad.ttcFx.req",{}), id="fx"+Date.now()+Math.random().toString(36).slice(2,5); rq[key||"~read"]={id:id,key:key,action:action,state:"pending",requested_at:now}; ttcLsSet("gad.ttcFx.req",rq); TTCS.req=rq; return; }
+  const sb=SUPA_DB.client; const r=await sb.from("tt_comment_req").insert({client_id:cid,key:key||null,action:action}).select("id,key,action,state,requested_at").single();
+  if(r.error){ if(/duplicate|unique/i.test(r.error.message||"")) return; throw new Error(r.error.message); }
+  TTCS.req[key||"~read"]=r.data;
+  try{ window.postMessage({gadlytics:"ttc-req"},location.origin); }catch(e){} }
+ACT.ttcRead=async()=>{ const cid=cpCid(); try{ await ttcReq(cid,null,"read"); toast(L("اتطلب — الإضافة هتقرا التعليقات خلال دقيقة","Requested — the extension reads within a minute")); }catch(e){ toast(L("ماتطلبش: ","Not requested: ")+(e.message||e),true); } render(); };
+ACT.ttcAct=async t=>{ const cid=cpCid(), k=t.dataset.k, a=t.dataset.v; try{ await ttcReq(cid,k,a); toast(a==="hide"?L("طلب الإخفاء اتسجل — هيتنفّذ أول ما الإخفاء يتفعّل (بعد «موافق»)، والإضافة بتتأكد إن الحالة اتغيرت","Hide requested — runs once hiding is switched on"):L("طلب الإظهار اتسجل","Unhide requested")); }catch(e){ toast(L("ماتسجلش: ","Failed: ")+(e.message||e),true); } render(); };
+ACT.ttcCancel=async t=>{ const k=t.dataset.k, q=TTCS.req[k]; if(!q) return;
+  if(ttcFx()){ const rq=ttcLs("gad.ttcFx.req",{}); delete rq[k]; ttcLsSet("gad.ttcFx.req",rq); TTCS.req=rq; render(); return; }
+  const r=await SUPA_DB.client.from("tt_comment_req").update({state:"cancelled"}).eq("id",q.id).eq("state","pending"); if(r.error) toast(r.error.message,true); else { q.state="cancelled"; delete TTCS.req[k]; } render(); };
+ACT.ttcBulkHide=()=>{ const rows=ttcFilt(TTCS.rows,TTCS.f).filter(r=>TTCS.sel.has(r.key)&&r.status==="public"), n=rows.length; if(!n) return;
+  modal(L("إخفاء ","Hide ")+n+L(" تعليق؟"," comments?"),'<p class="ttc-mp">'+esc(L("الإضافة هتدوس «Hide» في تيك توك على كل تعليق فيهم وتتأكد إن حالته بقت «مخفي». مفيش حاجة بتتمسح، وتقدر تظهرهم تاني من هنا.","The extension presses TikTok's own Hide on each one and checks the status changed. Nothing is deleted; you can unhide from here."))+"</p>"+
+    '<ul class="ttc-ml">'+rows.slice(0,6).map(r=>"<li dir=\"auto\">"+esc(r.content.slice(0,80))+"</li>").join("")+(n>6?"<li>…+"+(n-6)+"</li>":"")+"</ul>",
+    '<button class="btn" data-a="mclose">'+esc(L("رجوع","Back"))+'</button><button class="btn btn-p" data-a="ttcBulkGo">'+esc(L("أيوه، اخفيهم","Yes, hide them"))+" ("+n+")</button>"); };
+ACT.ttcBulkGo=async()=>{ closeModal(); const cid=cpCid(), rows=ttcFilt(TTCS.rows,TTCS.f).filter(r=>TTCS.sel.has(r.key)&&r.status==="public"); let ok=0, bad=0;
+  for(const r of rows){ try{ await ttcReq(cid,r.key,"hide"); ok++; }catch(e){ bad++; } }
+  TTCS.sel.clear(); toast(L("اتطلب إخفاء ","Hide requested for ")+ok+(bad?L(" · فشل "," · failed ")+bad:""),!!bad); render(); };
+/* تغيير التقييم: سيئ ← عادي ← إيجابي ← (رجوع للأصلي) */
+ACT.ttcLab=async t=>{ const k=t.dataset.k, r=(TTCS.rows||[]).find(x=>x.key===k); if(!r) return;
+  modal(L("تقييم التعليق","Comment label"),'<p class="ttc-txt" dir="auto">'+esc(r.content)+'</p><p class="ttc-why">'+esc(L("التقييم التلقائي: ","Rules: ")+L(TTC_LBL[r.label][0],TTC_LBL[r.label][1])+" — "+(r.reason||""))+"</p>",
+    ["neg","neu","pos"].map(x=>'<button class="btn ttc-sen ttc-'+x+(ttcLab(r)===x?" on":"")+'" data-a="ttcLabSet" data-k="'+esc(k)+'" data-v="'+x+'">'+esc(L(TTC_LBL[x][0],TTC_LBL[x][1]))+"</button>").join("")+
+    (r.label_override?'<button class="btn" data-a="ttcLabSet" data-k="'+esc(k)+'" data-v="">'+esc(L("رجّع التلقائي","Back to automatic"))+"</button>":"")); };
+ACT.ttcLabSet=async t=>{ const k=t.dataset.k, v=t.dataset.v||null, r=(TTCS.rows||[]).find(x=>x.key===k); closeModal(); if(!r) return;
+  const old=r.label_override; r.label_override=v;
+  try{ if(ttcFx()){ const ov=ttcLs("gad.ttcFx.ov",{}); if(v) ov[k]=v; else delete ov[k]; ttcLsSet("gad.ttcFx.ov",ov); }
+    else { const x=await SUPA_DB.client.rpc("tt_comment_set_label",{p_key:k,p_label:v}); if(x.error) throw new Error(x.error.message); } }
+  catch(e){ r.label_override=old; toast(L("ماتحفظش: ","Not saved: ")+(e.message||e),true); }
+  render(); };
+/* أداء الحملات: شريحة عدد التعليقات على حملات تيك توك + كارت صغير يودّي للصفحة */
+function ttcLite(cid){ const x=TTCS.lite[cid]; if(x&&Date.now()-x.at<5*60e3) return x.rows; if(!TTCS.liteP&&!TTCS.miss){ TTCS.liteP=1; const T=todayISO();
+  ttcFetch(cid,addDays(T,-29),T).then(d=>{ TTCS.lite[cid]={at:Date.now(),rows:d.rows}; }).catch(()=>{ TTCS.lite[cid]={at:Date.now(),rows:null}; }).finally(()=>{ TTCS.liteP=0; if(S.view==="campperf") render(); }); } return x?x.rows:null; }
+function ttcChip(cid,c){ if(!c||c.pl!=="tiktok"||!c.code) return ""; const rs=ttcLite(cid); if(!rs) return ""; const m=rs.filter(r=>r.campaign_code===c.code); if(!m.length) return "";
+  const neg=m.filter(r=>ttcLab(r)==="neg"&&r.status==="public").length;
+  return '<button class="ttc-cchip'+(neg?" has-neg":"")+'" data-a="ttcGoCamp" data-v="'+esc(c.code)+'" title="'+esc(L("تعليقات تيك توك آخر 30 يوم","TikTok comments, last 30 days"))+'">💬 '+m.length+(neg?" · "+neg+" "+esc(L("سيئ ظاهر","neg. visible")):"")+"</button>"; }
+function ttcMiniHTML(m){ if(!m||!m.cid) return ""; const rs=ttcLite(m.cid); if(!rs||!rs.length) return "";
+  const T=todayISO(), t7=rs.filter(r=>r.created_at.slice(0,10)>=addDays(T,-6)), neg=t7.filter(r=>ttcLab(r)==="neg"&&r.status==="public").length;
+  return '<div class="cpch ttc-mini"><div class="cpch-h"><b>'+esc(L("تعليقات تيك توك","TikTok comments"))+'</b><small class="kf-sub">'+esc(L("آخر 7 أيام: ","Last 7 days: ")+t7.length+L(" تعليق"," comments")+(neg?L(" · "," · ")+neg+L(" سيئ ظاهر"," negative visible"):""))+"</small>"+
+    '<button class="kf-x kf-go" data-a="go" data-v="ttcomments">'+esc(L("كل التعليقات ←","All comments →"))+"</button></div></div>"; }
+ACT.ttcGoCamp=t=>{ TTCS.f={camp:t.dataset.v}; const o=ttcO(); o.per="m"; S.view="ttcomments"; render(); try{ window.scrollTo(0,0); }catch(e){} };
+setInterval(()=>{ if(S.view==="ttcomments"&&!document.hidden){ const c=cpCid(); if(c) ttcLoad(c,true); } },60e3);
+document.head.insertAdjacentHTML("beforeend",`<style id="ttc-css">
+.ttc-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.ttc-k{font:inherit;color:inherit;text-align:start;cursor:pointer}
+.ttc-k.on{border-color:var(--accent,#7B74FF);box-shadow:0 0 0 1px var(--accent,#7B74FF) inset}
+.ttc-k-neg b{color:var(--bad)}.ttc-k-pos b{color:var(--good)}
+.ttc-src{color:var(--ink-3,#9CA2CC);font-size:12.5px}
+.ttc-bulk{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:13px;color:var(--ink-2,inherit)}
+.ttc-g{padding:0;overflow:hidden}
+.ttc-gh{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.ttc-code{font-size:15px;font-variant-numeric:tabular-nums}
+.ttc-cn{max-width:420px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ttc-n{font-size:12.5px;color:var(--ink-3,#9CA2CC)}.ttc-negn{font-style:normal;color:var(--bad)}
+.ttc-vh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px 14px;background:var(--ground-2,rgba(255,255,255,.03));font-size:12.5px}
+.ttc-vid{font-weight:600;font-variant-numeric:tabular-nums}.ttc-vh small{color:var(--ink-3,#9CA2CC)}
+.ttc-r{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:start;padding:10px 14px;border-top:1px solid var(--line)}
+.ttc-r.is-hid .ttc-txt{color:var(--ink-3,#9CA2CC)}
+.ttc-ck{padding-top:3px}.ttc-ck input{width:16px;height:16px;accent-color:var(--accent,#7B74FF)}
+.ttc-txt{margin:0 0 6px;font-size:14.5px;line-height:1.7;overflow-wrap:anywhere;letter-spacing:normal}
+.ttc-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font-size:12.5px}
+.ttc-why{margin-top:4px;font-size:12px;color:var(--ink-3,#9CA2CC);line-height:1.6}
+.ttc-sen{border:1px solid currentColor;border-radius:999px;padding:2px 10px;background:none;font:inherit;font-size:12.5px;cursor:pointer;min-height:26px}
+.ttc-sen.ttc-neg{color:var(--bad)}.ttc-sen.ttc-pos{color:var(--good)}.ttc-sen.ttc-neu{color:var(--ink-2,#C9CDEA)}
+.ttc-sen.is-ov{border-style:dashed}.btn.ttc-sen.on{background:color-mix(in srgb,currentColor 16%,transparent)}
+.ttc-flag{border-radius:999px;padding:2px 9px;background:rgba(123,116,255,.14);font-size:12px}
+.ttc-flag.is-lead{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.ttc-st{font-size:12px;color:var(--ink-3,#9CA2CC)}.ttc-st-hid{color:var(--warn,#E5B567)}.ttc-st-gone{text-decoration:line-through}
+.ttc-lk{color:var(--ink-3,#9CA2CC);font-variant-numeric:tabular-nums}
+.ttc-tm{color:var(--ink-3,#9CA2CC);font-variant-numeric:tabular-nums;margin-inline-start:auto}
+.ttc-ac{display:flex;flex-direction:column;align-items:flex-end;gap:4px;min-width:96px}
+.ttc-act{border:1px solid var(--line);border-radius:10px;background:none;color:inherit;font:inherit;font-size:13px;padding:6px 12px;cursor:pointer;min-height:34px;white-space:nowrap}
+.ttc-act.is-hide{border-color:color-mix(in srgb,var(--bad) 55%,var(--line));color:var(--bad)}
+.ttc-act.is-wait,.ttc-act.is-off{cursor:default;color:var(--ink-3,#9CA2CC);border-style:dashed;font-size:12px}
+.ttc-x{background:none;border:0;color:var(--ink-3,#9CA2CC);cursor:pointer;font-size:12px;padding:2px 6px}
+.ttc-done{font-size:12px;color:var(--good)}.ttc-fail{font-size:12px;color:var(--bad);max-width:180px;text-align:end}
+.ttc-cchip{border:1px solid var(--line);border-radius:999px;background:none;color:var(--ink-2,inherit);font:inherit;font-size:12px;padding:2px 9px;cursor:pointer}
+.ttc-cchip.has-neg{border-color:color-mix(in srgb,var(--bad) 60%,var(--line))}
+.ttc-mp{margin:0 0 10px;line-height:1.7}.ttc-ml{margin:0;padding-inline-start:18px;font-size:13px;color:var(--ink-2,inherit);line-height:1.8}
+.ttc-mini{margin-top:12px}
+@media (max-width:1100px){.ttc-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:620px){
+  .ttc-kpis{gap:8px}.ttc-k{padding:10px 11px}.ttc-k b{font-size:19px}
+  .ttc-per{display:flex;width:100%;overflow-x:auto}.ttc-per button{flex:1 0 auto;padding:6px 10px}
+  .ttc-r{grid-template-columns:auto minmax(0,1fr);padding:10px 12px}
+  .ttc-ac{grid-column:2;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;min-width:0}
+  .ttc-tm{margin-inline-start:0}
+  .ttc .dn-fl select.dn-sel,.ttc .dn-q{max-width:none;flex:1 1 45%}
+  .ttc-cn{max-width:100%}
+}
+</style>`);
+
 
 function cpChartHTML(m){ if(!m||!m.ready||!m.all||!m.all.length) return ""; const o=cpLay(); if(o.chOff) return ""; const cf=cpChCfg();
   const sel=(c,arr,v)=>'<label class="cpch-s"><select data-c="'+c+'">'+arr.map(x=>'<option value="'+x[0]+'"'+(v===x[0]?" selected":"")+">"+esc(L(x[1],x[2]))+"</option>").join("")+"</select>"+maIco.down+"</label>";
@@ -18339,6 +18702,7 @@ function render(){
     if(q.get("p")==="campperf"){ S.view="campperf"; const f=q.get("from"), t=q.get("to"), d=q.get("day");
       if(f&&t){ CP.per="r"; CP.from=f; CP.to=t; CP.urlPer=1; } else if(d){ CP.per="d"; CP.day=d; CP.urlPer=1; } if(q.get("act")==="all") CP.act="all"; }
     else if(q.get("p")==="donations"){ S.view="donations"; }
+    else if(q.get("p")==="ttcomments"){ S.view="ttcomments"; }
     else if(q.get("p")==="launch"){ S.view="launch"; LC.focus(q.get("lc")||""); }   /* التنبيه «جاهزة درافت / وقفت» بيفتح صفحة الإطلاق على الحملة دي */
     else if(!q.get("p")&&(maMQ&&maMQ.matches||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone)) S.view="campperf"; }catch(e){} }
   /* أكتر من عميل: السيستم بيفتح على آخر عميل اخترته (أو أول عميل) بدل ما يجمع أرقام العملا مع بعض. «كل العملاء» بتتحفظ برضه. */
