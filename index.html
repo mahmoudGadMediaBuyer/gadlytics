@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261217130150">
+<meta name="gad-build" content="20261217131215">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261217130150", last=0;
+(function(){ var B="20261217131215", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -15124,7 +15124,7 @@ function cpModel(){
    التبرعات · تكلفة التبرع، والسهم مقابل الفترة اللي قبلها) + كارت «مصادر من غير صرف» (البايو · الكومنتات · الرسايل من خزامى).
    الأرقام نفس أرقام الحملات (الصرف من المنصة، التبرعات والإيراد من خزامى) وبتحترم فلتر المشروع. الدوس على كارت منصة = فلتر المنصة دي
    (ودوسة تانية ترجّع الكل). المصادر اللي من غير صرف مش داخلة في الإجمالي اللي فوق — مكتوب على الكارت. ديمان (convSource) مالهوش الصف ده. */
-const CP_MERGE=true;   /* Dec 17 2026: false = يرجّع الكروت اللي فوق زي الأول */
+const CP_MERGE=false;   /* Dec 17 2026: false = يرجّع الكروت اللي فوق زي الأول */
 function cpPlatCards(m){ if(!m||!m.M||convClient(m.cid)) return "";
   /* Dec 15 2026 (Mahmoud): كروت بيضا مربعة صغيرة، من غير أسهم — عشان تبان مميزة ويكفّي ميتا كمان في نفس الصف. */
   const C=CURR[S.cfg.settings.currency]||"", n0=v=>fnum(v,0), P=[];
