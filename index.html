@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261217114923">
+<meta name="gad-build" content="20261217130150">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261217114923", last=0;
+(function(){ var B="20261217130150", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -933,6 +933,8 @@ html.ma-desk .ma-ks .ma-k,html.ma-on .ma-ks .ma-k,.ma-ks .ma-k,.cp-tiles .cp-til
 .pc-card .pc-ls{display:flex;flex-direction:column;gap:3px;margin-top:auto}
 .pc-card .pc-l{display:flex;align-items:baseline;gap:6px}.pc-card .pc-l small{color:#5E6382;font-size:12.5px}.pc-card .pc-l b{margin-inline-start:auto;font-size:16px;color:#14172E}.pc-card .pc-l em{font-style:normal;color:#5E6382;font-size:12px}
 .pc-card .pc-tot{display:flex;align-items:baseline;gap:4px;color:#5E6382;font-size:12px}.pc-card .pc-tot b{font-size:22px;color:#14172E}.pc-card .pc-tot small{margin-inline-start:auto;font-size:12.5px}
+.pc-card.pc-total{background:#EEF0FF;cursor:default;border-color:#6D66F2}.pc-card.pc-total:hover{border-color:#6D66F2}
+/* Dec 17 2026 (Mahmoud: «خلي مقاسات الكروت كلها واحد»): لما كارت الإجمالي موجود كل الكروت (منصات + من غير صرف + مشاريع) نفس العرض ونفس الطول */.pc-row:has(.pc-total){align-items:stretch}.pc-row:has(.pc-total)>.pc-sec{display:flex;flex-direction:column}.pc-row:has(.pc-total) .pc-grp{flex:1;align-items:stretch}.pc-row:has(.pc-total) .pc-grp>.pc-card{width:214px;aspect-ratio:auto;min-height:283px}@media (max-width:760px){.pc-row:has(.pc-total) .pc-grp>.pc-card{width:auto;grid-column:1/-1}}.pc-card .pc-d{font-style:normal;flex:0 0 46px;text-align:end;font-size:11.5px;line-height:1}.pc-card .pc-d .cp-ar{font-size:11.5px;white-space:nowrap}
 .pc-card .pc-f{display:block;color:#5E6382;font-size:12px;border-top:1px solid #E6E6F0;padding-top:6px}
 @media (max-width:760px){.pc-row.pc-l2{display:block}.pc-row.pc-l2>.pc-sec+.pc-sec{margin-top:14px}.pc-l2 .pc-sec{border:0;margin:0;padding:0}.pc-grp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%}.pc-grp>.pc-card{width:auto}}
 .ma-ks{display:flex;gap:var(--g);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;margin:0 calc(-1*var(--ma-pad)) var(--g);padding:0 var(--ma-pad);scroll-padding-inline:var(--ma-pad)}
@@ -15122,6 +15124,7 @@ function cpModel(){
    التبرعات · تكلفة التبرع، والسهم مقابل الفترة اللي قبلها) + كارت «مصادر من غير صرف» (البايو · الكومنتات · الرسايل من خزامى).
    الأرقام نفس أرقام الحملات (الصرف من المنصة، التبرعات والإيراد من خزامى) وبتحترم فلتر المشروع. الدوس على كارت منصة = فلتر المنصة دي
    (ودوسة تانية ترجّع الكل). المصادر اللي من غير صرف مش داخلة في الإجمالي اللي فوق — مكتوب على الكارت. ديمان (convSource) مالهوش الصف ده. */
+const CP_MERGE=true;   /* Dec 17 2026: false = يرجّع الكروت اللي فوق زي الأول */
 function cpPlatCards(m){ if(!m||!m.M||convClient(m.cid)) return "";
   /* Dec 15 2026 (Mahmoud): كروت بيضا مربعة صغيرة، من غير أسهم — عشان تبان مميزة ويكفّي ميتا كمان في نفس الصف. */
   const C=CURR[S.cfg.settings.currency]||"", n0=v=>fnum(v,0), P=[];
@@ -15129,14 +15132,27 @@ function cpPlatCards(m){ if(!m||!m.M||convClient(m.cid)) return "";
     Object.values(m.M[pl].camps).forEach(c=>{ if(CP.proj&&c.tagProj!==CP.proj) return; if(!c.v.s&&!c.v.o&&!c.v.r) return; any=true; cpAdd(v,c.v); });
     if(any) P.push({pl:pl,v:v}); });
   P.sort((x,y)=>y.v.s-x.v.s);
-  const totS=P.reduce((a,x)=>a+(x.v.s||0),0), row=(lb,val)=>'<span class="pc-l"><small>'+esc(lb)+'</small><b class="num">'+val+"</b></span>";
+  /* Dec 17 2026 (Mahmoud: «الكروت اللي تحت بدل الإجمالي اللي فوق»): كارت «الإجمالي» أول واحد + كل منصة عليها عدد الحملات والميزانية
+     والسهم مقابل الفترة اللي قبلها (نفس pvIdx بتاع الإجمالي). الكروت اللي فوق اتشالت لملبي (CP_MERGE) — ديمان زي ما هو. */
+  const MG=CP_MERGE, pvOf=pl=>{ const p=cpZero(); Object.values(m.M[pl].camps).forEach(c=>{ if(CP.proj&&c.tagProj!==CP.proj) return; const pv=m.pvIdx["c|"+pl+"|"+c.code]; if(pv) cpAdd(p,pv); }); return p; };
+  const cmOf=pl=>{ const L2=(m.all||[]).filter(c=>c.pl===pl); let b=0, hb=false; L2.forEach(c=>{ const bb=cpActive(c.st)? m.campBudget(c) : null; if(bb){ b+=+bb; hb=true; } });
+    return {n:L2.length,on:L2.filter(c=>c.ds==="on").length,off:L2.filter(c=>c.ds==="off").length,b:hb?b:null}; };
+  const dl=(cur,old,low)=>MG? '<i class="pc-d">'+cpArrow(cur,old,low)+"</i>" : "";
+  const totS=P.reduce((a,x)=>a+(x.v.s||0),0), row=(lb,val,d)=>'<span class="pc-l"><small>'+esc(lb)+'</small><b class="num">'+val+"</b>"+(d||"")+"</span>";
   /* Dec 17 2026 (Mahmoud): التبرعات قبل الإيراد ومتوسط التبرع بعده، وتكلفة التبرع آخر صف — صفوف عادية زي الباقي (من غير سطر تحت) */
-  const pcRows=v=>{ const ro=cpRoas(v), o=Math.round(v.o||0); return row(L("الصرف","Spend"),n0(v.s))+row(L("التبرعات","Donations"),fnum(o,0))+row(L("الإيراد","Revenue"),n0(v.r))+row(L("متوسط التبرع","Avg donation"),o?n0((v.r||0)/o):"—")+row("ROAS",ro==null?"—":ro.toFixed(2)+"x")+row(L("تكلفة التبرع","Cost / don."),cpCpa(v)==null?"—":n0(cpCpa(v))); };
+  const pcRows=(v,p,cm)=>{ const ro=cpRoas(v), o=Math.round(v.o||0), av=x=>x&&x.o? (x.r||0)/x.o : null, P0=p||null;
+    return row(L("الصرف","Spend"),n0(v.s),P0&&dl(v.s,P0.s))+row(L("التبرعات","Donations"),fnum(o,0),P0&&dl(v.o,P0.o))+row(L("الإيراد","Revenue"),n0(v.r),P0&&dl(v.r,P0.r))+
+      row(L("متوسط التبرع","Avg donation"),o?n0((v.r||0)/o):"—",P0&&dl(av(v),av(P0)))+row("ROAS",ro==null?"—":ro.toFixed(2)+"x",P0&&dl(ro,cpRoas(P0)))+row(L("تكلفة التبرع","Cost / don."),cpCpa(v)==null?"—":n0(cpCpa(v)),P0&&dl(cpCpa(v),cpCpa(P0),1))+
+      (cm? row(L("الحملات","Campaigns"),fnum(cm.n,0),'<i class="pc-d"><small class="cp-ar" style="color:#5E6382">'+fnum(cm.on,0)+" "+esc(L("شغالة","on"))+"</small></i>")+row(L("الميزانية","Budget"),cm.b==null?"—":n0(cm.b),'<i class="pc-d"></i>') : ""); };
   let h=P.map(x=>{ const pf=platById(x.pl)||{}, on=CP.plats.length===1&&CP.plats[0]===x.pl, ro=cpRoas(x.v), cp=cpCpa(x.v);
     return '<button class="pc-card'+(on?" on":"")+'" data-a="maPlat" data-v="'+(on?"":esc(x.pl))+'" title="'+esc(on?L("رجّع كل المنصات","Show all platforms"):L("اعرض حملات المنصة دي بس","Show only this platform"))+'">'+
       '<span class="pc-h"><i class="ma-pl" style="background:'+(pf.color||"#888")+'"></i><b>'+esc(pf.name||x.pl)+'</b></span>'+
       (totS?'<small class="pc-sh"><span class="num">'+fnum(x.v.s/totS*100,0)+"%</span> "+esc(L("من الصرف","of spend"))+"</small>":"")+
-      '<span class="pc-ls">'+pcRows(x.v)+"</span></button>"; }).join("");
+      '<span class="pc-ls">'+(MG? pcRows(x.v,pvOf(x.pl),cmOf(x.pl)) : pcRows(x.v))+"</span></button>"; }).join("");
+  if(MG&&h){ const tt=m.tot, pt=m.ptot; let tb=0, htb=false; (m.all||[]).forEach(c=>{ const bb=cpActive(c.st)? m.campBudget(c) : null; if(bb){ tb+=+bb; htb=true; } });
+    const all=m.all||[], cmT={n:all.length,on:all.filter(c=>c.ds==="on").length,off:all.filter(c=>c.ds==="off").length,b:m.haveStruct&&htb?tb:(m.haveStruct?0:null)};
+    h='<div class="pc-card pc-total"><span class="pc-h"><b>'+esc(L("الإجمالي","Total"))+'</b></span><small class="pc-sh">'+esc(CP.plats.length?L("المنصات المختارة","selected platforms"):L("كل المنصات","all platforms"))+(CP.proj?" · "+esc(CP.proj):"")+"</small>"+
+      '<span class="pc-ls">'+pcRows(tt,pt,cmT)+"</span></div>"+h; }
   let og="", os="";
   if(!CP.proj){ const cur=exC(m.a,m.b), ORG=[["bio","البايو","Bio"],["com","الكومنتات","Comments"],["DM","الرسايل","DMs"]];
     const sum=(rows,code)=>(rows||[]).filter(k=>k.code===code).reduce((a,k)=>({n:a.n+(+k.donations||0),r:a.r+(+k.amount||0)}),{n:0,r:0});
@@ -15860,7 +15876,7 @@ function renderCampPerf(force){
   const camps=m.camps, tot=m.tot, ptot=m.ptot, bud=m.bud, campBudget=m.campBudget; cpFocusApply(m);
   const tile=(lb,val,ar)=>'<div class="cp-tile"><small>'+esc(lb)+"</small><b>"+val+"</b>"+(ar||"")+"</div>";
   const tr=m.tr, tc=m.tc, cpaRef=m.cpaRef, nOn=m.nOn, nOff=m.nOff;
-  { const KS=cpKpis(Object.assign({},m,{tot:tot,ptot:ptot,tr:tr,tc:tc,camps:camps,nOn:nOn,nOff:nOff,bud:bud,haveStruct:haveStruct}));
+  if(!(CP_MERGE&&!convClient(cid))){ const KS=cpKpis(Object.assign({},m,{tot:tot,ptot:ptot,tr:tr,tc:tc,camps:camps,nOn:nOn,nOff:nOff,bud:bud,haveStruct:haveStruct}));
   h+='<div class="cp-tiles '+(KS.length===12?"cp-t12":KS.length===10?"cp-t10":"cp-t8")+'">'+KS.map(x=>
     tile(x.lb, x.cur==null?"—":x.fmt(x.cur)+(x.cur$?" <small>"+esc(C)+"</small>":""), (x.sub?'<small class="cp-ar" style="color:var(--ink-3)">'+esc(x.sub)+"</small>":(x.prev!==undefined&&x.prev!==null?cpArrow(x.cur,x.prev,!!x.low):""))+
       (x.src?'<small class="cp-src">'+esc(x.src)+"</small>":""))).join("")+"</div>"; }
@@ -15967,12 +15983,12 @@ CHG.cpLayCh=(v,t)=>{ cpLay().chOff=!t.checked; cpLaySave(); render(); };
    أعلى 6 + «الباقي». الاختيارات محفوظة على الجهاز في gad.cpLay.ch. Chart.js 4.4.1 بيتحمّل أول مرة بس. */
 const CPCH_COL=["#4A8FE7","#F47230","#00B894","#F2A600","#EE7FAC","#2BB24C","#9887EF"], CPCH_REST="#8A8FB0";
 const CPCH_DASH=[[],[6,4],[2,3],[10,4],[4,4,1,4],[12,3,3,3],[1,3]];
-const CPCH_G=[["camp","الحملة","Campaign"],["pl","المنصة","Platform"],["proj","المشروع","Project"],["who","الشخص","Person"]];
+const CPCH_G=[["day","اليوم (الإجمالي بس)","Day (total only)"],["camp","الحملة","Campaign"],["pl","المنصة","Platform"],["proj","المشروع","Project"],["who","الشخص","Person"]];
 const CPCH_M=[["s","الصرف","Spend"],["r","الإيراد","Revenue"],["roas","ROAS","ROAS"],["o","التبرعات","Donations"],["all","الصرف + الإيراد + ROAS","Spend + revenue + ROAS"]];
 const CPCH_T=[["line","خطوط","Lines"],["area","مساحة","Area"],["col","أعمدة بالطول","Columns"],["bar","أعمدة بالعرض","Horizontal bars"],["stack","أعمدة متراكمة","Stacked bars"],["pie","دائرة","Pie"],["doughnut","حلقة","Doughnut"]];
 const CPCH_MC={s:"#4A8FE7",r:"#00B894",roas:"#F2A600"};
 function cpChCfg(){ const o=cpLay(); o.ch=Object.assign({g:"camp",m:"s",t:"line"},o.ch||{}); return o.ch; }
-function cpChEnt(c,g){ if(g==="pl") return (platById(c.pl)||{}).name||c.pl; if(g==="proj") return c.tagProj||L("من غير مشروع","No project"); if(g==="who") return c.tagWho||L("من غير شخص","No person"); return c.code; }
+function cpChEnt(c,g){ if(g==="day") return L("الإجمالي","Total"); /* Dec 17 2026 (Mahmoud): تجميع باليوم بس من غير أسماء الحملات */ if(g==="pl") return (platById(c.pl)||{}).name||c.pl; if(g==="proj") return c.tagProj||L("من غير مشروع","No project"); if(g==="who") return c.tagWho||L("من غير شخص","No person"); return c.code; }
 function cpChData(m){ const cf=cpChCfg(), cur=exC(m.a,m.b); if(!cur) return null;
   const k=[m.cid,m.a,m.b,cf.g,CP.plats.join(","),CP.proj||"",cur.length,(cur.kz||[]).length,m.all.length].join("|"); if(CP._chC&&CP._chC.k===k) return CP._chC.d;
   const days=[]; for(let d=m.a;d<=m.b&&days.length<400;d=addDays(d,1)) days.push(d);
@@ -16329,7 +16345,7 @@ function cpChDraw(){ const cv=document.getElementById("cpChCv"); if(!cv) return;
   const lg=document.getElementById("cpChLeg"); if(lg){ lg.innerHTML=(cf.m==="all"? [["s","الصرف","Spend"],["r","الإيراد","Revenue"],["roas","ROAS (خط)","ROAS (line)"]].map(x=>'<span class="cpch-key"><i style="background:'+CPCH_MC[x[0]]+'"></i>'+esc(L(x[1],x[2]))+"</span>").join("")+'<span class="cpch-sep"></span>' : "")+ents.map(e=>'<button class="cpch-li'+(hid[e.n]?" off":"")+'" data-n="'+esc(e.n)+'"><i style="background:'+e.col+'"></i>'+esc(e.n)+" · "+esc(cf.m==="all"? fnum(Math.round(e.s),0)+" / "+fnum(Math.round(e.r),0)+" · "+(e.s?(e.r/e.s).toFixed(2)+"x":"—") : F(V(e)))+(round&&!hid[e.n]&&sumAll&&cf.m!=="roas"?" ("+Math.round((V(e)||0)/sumAll*100)+"%)":"")+"</button>").join("");
     lg.querySelectorAll(".cpch-li").forEach(b=>b.onclick=()=>{ const n=b.dataset.n; if(hid[n]) delete hid[n]; else hid[n]=1; cpChDraw(); }); }
   const cs=getComputedStyle(document.documentElement), tick=(cs.getPropertyValue("--ink-3")||"").trim()||"#9CA2CC", grid=(cs.getPropertyValue("--line")||"").trim()||"rgba(255,255,255,.08)", surf=(cs.getPropertyValue("--ground-0")||"").trim()||"#090C1C";
-  const dLab=D.days.map(d=>{ const x=parseISO(d); return x.getDate()+" "+(x.getMonth()+1)+"/"; }).map(s=>s.replace(/\/$/,"")).map((s,i)=>{ const x=parseISO(D.days[i]); return x.getDate()+"/"+(x.getMonth()+1); });
+  const dLab=D.days.map(d=>{ const x=parseISO(d); return x.getDate()+" "+(x.getMonth()+1)+"/"; }).map(s=>s.replace(/\/$/,"")).map((s,i)=>{ const x=parseISO(D.days[i]); /* Dec 17 2026 (Mahmoud): التاريخ + اليوم في الأسبوع */ return [x.getDate()+"/"+(x.getMonth()+1), EN()?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()]:["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"][x.getDay()]]; });
   const click=n=>{ const e=ents.find(x=>x.n===n); if(!e||e.rest) return; if(cf.g==="camp"){ ACT.maOpen({dataset:{k:e.keys[0]}}); return; }
     if(cf.g==="pl"){ CP.plats=[e.pl]; render(); return; } if(cf.g==="proj"){ CP.proj=n===L("من غير مشروع","No project")?"":n; render(); return; } };
   const base={responsive:true,maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{rtl:true,textDirection:"rtl"}}};
@@ -16856,7 +16872,7 @@ function renderCampApp(){
       h+='<div class="ma-nospend">'+esc(L("مفيش صرف","No spend")+(plName?L(" على "," on ")+plName:"")+" "+maPerLabel())+"</div>";
     } else {
       var SEC={k:"",c:""}, h0=h; h="";
-      { const KS=cpKpis(m), LY=pad?cpLay():{}; if(LY.kpi!==false){
+      { const KS=cpKpis(m), LY=pad?cpLay():{}; if(LY.kpi!==false&&!(CP_MERGE&&!conv)){
       h+='<div class="ma-ks ma-k8'+(KS.length===12?" ma-k12":KS.length===10?" ma-k10":"")+(LY.kcols?' cpl-kc" style="--cpl-kc:'+LY.kcols:"")+'">'+KS.map(x=>'<div class="ma-k"><small>'+esc(pad?x.lb:(x.lbS||x.lb))+"</small><b>"+maN(x.cur==null?"—":x.fmt(x.cur))+(x.cur$&&x.cur!=null?"<small>"+esc(C)+"</small>":"")+"</b>"+
         (x.sub?'<em class="ma-ksub">'+esc(pad?x.sub:(x.subS||x.sub))+"</em>":(x.prev!==undefined&&x.prev!==null?maDelta(x.cur,x.prev,!!x.low):""))+
         (x.src?'<em class="ma-ksub ma-src">'+esc(x.src)+"</em>":"")+"</div>").join("")+"</div>"; } }
