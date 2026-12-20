@@ -283,3 +283,7 @@ Dec 15 2026 — أداء الحملات: platform cards (white) + «من غير 
 
 ## TikTok comments (Dec 17 2026, README §50)
 Sidebar «التعليقات» → view `ttcomments`. Data = `tt_comments` (+ requests `tt_comment_req`) written by extension 1.9.15.3 through edge fn `tt-comments` (key scope `ttc`; gad-api untouched). ملبي read every 15 min, ديمان on press; first read backfills from 2026-01-01. Hide/unhide via TikTok's own button, verified by re-read; switch `docs config/ttc acts_on` (on since Dec 17). Never delete or reply. Any extension change → Mahmoud presses ↻.
+
+**Chart drill-down (Dec 20 2026, README §51):** in «أداء الحملات» a click on any day / campaign / person / project / platform in «التشارت» opens a «تفاصيل» panel under the chart (`cpChDetDraw`, state `CP._chSel`, per-day campaign rows `cpChData().dc`): day → every campaign that day; entity → its campaigns + day-by-day table; column inside a split → day × entity with «كل اليوم» / «كل الفترة». Rows open the campaign. Spend from platforms, revenue/donations from Khzama.
+
+**Last change per campaign (Dec 19 2026, README §50b):** under each campaign row in «أداء الحملات» a «آخر تعديل» line (budget / status / Target cost, old ← new, elapsed time, source: platform via camp_struct «اتلقط» or GADLYTICS campchg done/pending/failed) + before/after impact over equal hours (2–6 h; spend camp_hourly, revenue kz_events) + a «تعديلات النهارده» card. Code: `cx*` block.
