@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261217184632">
+<meta name="gad-build" content="20261220153557">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261217184632", last=0;
+(function(){ var B="20261220153557", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -1127,6 +1127,14 @@ html[data-theme="light"] .dn-d,html[data-theme="light"] .dn-n,html[data-theme="l
 .cpch-li i,.cpch-key i{width:10px;height:10px;border-radius:2px;flex:none}
 .cpch-key{display:inline-flex;align-items:center;gap:6px;font-size:max(var(--fs-min,12px),12.5px);color:var(--ink-1,inherit)}.cpch-sep{width:1px;height:14px;background:var(--line);align-self:center}.cpch-li.off{opacity:.4;text-decoration:line-through}
 .cpch-box{position:relative;height:280px}
+.cpch-hint{font-size:max(var(--fs-min,12px),12px);color:var(--ink-3,#9CA2CC);margin-top:6px}
+.cpd{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:12px}
+.cpd-h{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}.cpd-h b{font-size:15px}.cpd-h small{color:var(--ink-3,#9CA2CC);font-size:12.5px}
+.cpd-x{background:none;border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}.cpd-x[data-cpd="x"]{margin-inline-start:auto}
+.cpd-k{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px;margin:10px 0}.cpd-k div{background:var(--ground-2,rgba(255,255,255,.04));border-radius:10px;padding:8px 10px}.cpd-k span{display:block;font-size:12px;color:var(--ink-3,#9CA2CC)}.cpd-k b{font-size:18px;font-variant-numeric:tabular-nums}
+.cpd-t{overflow-x:auto;margin-top:8px}.cpd-t table{width:100%;border-collapse:collapse;font-size:13px}.cpd-t th{text-align:start;font-weight:500;color:var(--ink-3,#9CA2CC);padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+.cpd-t td{padding:7px 8px;border-bottom:1px solid var(--line);white-space:nowrap}.cpd-t td.n{font-variant-numeric:tabular-nums;direction:ltr;text-align:end}.cpd-t td.bad{color:#F2706B}.cpd-t tbody tr{cursor:pointer}.cpd-t tbody tr:hover{background:var(--ground-2,rgba(255,255,255,.04))}
+.cpd-f,.cpd-e{font-size:12px;color:var(--ink-3,#9CA2CC);margin-top:6px}
 @media (max-width:760px){.cpch-box{height:230px}.cpch-ctl>span{display:none}}
 /* تخصيص الصفحة (Dec 13 2026): فاصل يتسحب + ترتيب/إخفاء الأقسام */
 .ma-split.cpl-split{grid-template-columns:min(var(--ma-lw,380px),calc(100% - 400px)) 20px minmax(0,1fr);gap:0}
@@ -1320,6 +1328,27 @@ tr.cp-flash>td{background:color-mix(in srgb,var(--cyan) 14%,transparent);transit
 html.ma-on .cp-bbar{bottom:calc(10px + env(safe-area-inset-bottom));inset-inline:10px;border-radius:16px}
 html.ma-on #maRoot{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 @media (max-width:400px){.ma-tbtn,.ma-xbtn{font-size:12.5px;padding:0 6px}}
+/* Dec 19 2026 — آخر تعديل (ميزانية/حالة/Target cost) في صف الحملة + أثره قبل/بعد + كارت «تعديلات النهارده» */
+.cx-line{display:block;font-size:max(var(--fs-min,12px),12.5px);line-height:1.55;color:var(--ink-3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:3px;max-width:100%;font-weight:500}
+.cx-line.cx-wrap{white-space:normal;overflow:visible}.cx-line b{font-weight:700}
+.cx-wait{color:var(--warn,#b7791f)}.cx-bad{color:var(--bad,#d23)}.cx-up{color:var(--good,#12a150)}.cx-dn{color:var(--bad,#d23)}
+.ma-row .cx-line{padding:0 2px}
+.cx-det{background:var(--ground-1);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:10px 0}
+.cp-cx .cx-det{margin:4px 0}
+.cx-h{font-weight:800;font-size:14px;margin-bottom:4px}
+.cx-sub{font-size:12.5px;font-weight:700;margin-top:8px;color:var(--ink-2)}
+.cx-imp{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:5px 10px;margin-top:8px;font-size:13.5px;align-items:baseline;max-width:520px}
+.cx-imp i{font-style:normal;font-weight:700;font-size:12.5px;color:var(--ink-2)}.cx-imp i small{display:block;font-weight:500;color:var(--ink-3);font-size:12px}
+.cx-imp b{font-variant-numeric:tabular-nums;font-weight:700}.cx-imp span{color:var(--ink-2)}
+.cx-d{font-style:normal;font-size:12px;margin-inline-start:4px}
+.cx-note{margin-top:6px;font-size:12.5px;line-height:1.6}
+.cx-card{display:block;width:100%;text-align:start;background:var(--ground-1);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:10px 0;cursor:pointer;color:var(--ink);font:inherit}
+.cx-card:hover{border-color:var(--cyan)}
+.cx-ch{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px}.cx-ch b{font-size:15px;font-weight:800}.cx-ch small{color:var(--ink-3);font-size:12.5px}
+.cx-cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}
+.cx-cs{display:flex;flex-direction:column;gap:2px;min-width:0}.cx-cs small{color:var(--ink-3);font-size:12px}.cx-cs b{font-size:17px;font-weight:800}.cx-cs em{font-style:normal;font-size:12px;color:var(--ink-3)}
+.cx-cn{display:block;margin-top:8px;font-size:12.5px;color:var(--ink-3)}.cx-cn.cx-wait{color:var(--warn,#b7791f)}
+@media (max-width:600px){.cx-cg{grid-template-columns:1fr 1fr}.cx-cs b{font-size:15px}}
 </style>
 <style id="sr-css">
 /* «مساعد سناب» (Dec 3 2026) */
@@ -14988,13 +15017,13 @@ function cpFlatList(m,camps,lvl,conv,q,top){ const tg=m.tg, cpaRef=m.cpaRef, plN
   const cs=CP.pick.size? camps.filter(c=>CP.pick.has(c.pl+"|"+c.id)) : camps;
   cs.forEach(c=>{ const pl=c.pl, mode=c.st&&c.st.budget_mode||"", bt=cpBtOf(c), cK=pl+"|"+c.id;
     const sets=m.setsOf(c,pl);
-    const cG={k:cK,open:cK,pl:pl,name:c.code,tag:c.tag||"",sub:plN(pl)+(bt?" · "+bt:"")};
+    const cG={k:cK,open:cK,pl:pl,name:c.code,tag:c.tag||"",sub:plN(pl)+(bt?" · "+bt:""),cx:cxRowCamp(c)};
     if(lvl==="s"){
       sets.forEach(s=>{ const sk="s|"+pl+"|"+c.id+"|"+s.id; if(q&&String(s.name).toLowerCase().indexOf(q)<0&&String(c.code).toLowerCase().indexOf(q)<0) return;
         rows.push({g:cG,nm:s.name,v:s.v,h:maRow({k:sk,bsel:s.st&&(mode==="ABO"||(mode!=="CBO"&&s.st.daily_budget!=null))?{k:cpBKey(pl,"adset",s.id),n:s.name,old:s.st.daily_budget}:null,
           pick:{k:sk,l:"s",on:CP.pickS.has(sk)},name:s.name,v:s.v,pv:conv?null:m.pvIdx["s|"+s.id],dot:cpDayState(s,"adset",pl,m.next),spendOnly:conv,pl:CP.plats.length===1?null:pl,
-          verdict:conv?"":maVerdict(s.v,tg,cpaRef),sw:maSwitch(pl,"adset",s.id,s.name),chips:maSetChips(c,s)}),
-          tsw:cpSwitch(pl,"adset",s.id,s.name),bud:s.st&&s.st.daily_budget,
+          verdict:conv?"":maVerdict(s.v,tg,cpaRef),sw:maSwitch(pl,"adset",s.id,s.name),chips:maSetChips(c,s),cx:cxRowSet(pl,s)}),
+          tsw:cpSwitch(pl,"adset",s.id,s.name),cx:cxRowSet(pl,s),bud:s.st&&s.st.daily_budget,
           /* Dec 17 2026 (Mahmoud): التارجت (bid) في عمود لوحده جنب الميزانية في جدول المجموعات */
           tbid:s.st&&s.st.bid_type? '<div class="cp-bid">'+cpEd(pl,"adset",s.id,"bid",s.st.bid,s.st.bid_type,s.name)+"</div>" : s.st? '<div class="cp-bid hint">'+esc(L("أقل تكلفة","Lowest cost"))+"</div>" : "",pv:conv?null:m.pvIdx["s|"+s.id],
           tb:mode==="ABO"&&s.st? cpEd(pl,"adset",s.id,"budget",s.st.daily_budget,"",s.name) : mode==="CBO"? '<small class="hint">'+esc(L("ميزانية الحملة","Campaign budget"))+"</small>" : (s.st&&s.st.daily_budget!=null? cpEd(pl,"adset",s.id,"budget",s.st.daily_budget,"",s.name) : "—")
@@ -15004,7 +15033,7 @@ function cpFlatList(m,camps,lvl,conv,q,top){ const tg=m.tg, cpaRef=m.cpaRef, plN
         sub:L("لينك خزامى من غير Custom مطابق — محسوبة على الحملة بس","Khzama link without a matching Custom — counted on the campaign only")})});
     } else {
       sets.forEach(s=>{ const sk="s|"+pl+"|"+c.id+"|"+s.id; if(CP.pickS.size&&!CP.pickS.has(sk)) return;
-        const par=null, sG={k:sk,open:sk,pl:pl,name:s.name,tag:"",sub:c.code+" · "+plN(pl)+(bt?" · "+bt:"")};
+        const par=null, sG={k:sk,open:sk,pl:pl,name:s.name,tag:"",sub:c.code+" · "+plN(pl)+(bt?" · "+bt:""),cx:cxRowSet(pl,s)};
         const all=Object.values(s.ads), hit=x=>!q||String(x).toLowerCase().indexOf(q)>=0;
         if(s.smart&&(s.smart.o||s.smart.r)){ const vids=all.filter(a=>!a.v.o&&!a.v.r), infs=[...new Set(vids.map(a=>a.inf).filter(Boolean))];
           const sv=Object.assign(cpZero(),{s:vids.reduce((u,a)=>u+a.v.s,0),o:s.smart.o,r:s.smart.r,approx:s.smart.approx}), nm=L("إعلان Smart+ · ","Smart+ ad · ")+vids.length+L(" فيديو"," videos");
@@ -15022,7 +15051,7 @@ function cpFlatGroups(rows){ const G={}, order=[];
   const gs=cpFlatSort(order.map(k=>Object.assign(G[k],{nm:G[k].g?G[k].g.name:""})));
   return gs.map(x=>{ const g=x.g||{}, ro=cpRoas(x.v), pf=platById(g.pl)||{}, body=cpFlatSort(x.rows.filter(r=>r.nm!=="~")).concat(x.rows.filter(r=>r.nm==="~"));
     return '<div class="cp-fg"><button class="cp-fgh" data-a="maOpen" data-k="'+esc(g.open||"")+'"><i class="ma-pl" style="background:'+(pf.color||"#888")+'"></i>'+
-      '<span class="cp-fgn"><b>'+esc(g.name||"")+"</b><small>"+esc(g.sub||"")+(g.tag?" · "+esc(g.tag):"")+"</small></span>"+
+      '<span class="cp-fgn"><b>'+esc(g.name||"")+"</b><small>"+esc(g.sub||"")+(g.tag?" · "+esc(g.tag):"")+"</small>"+(g.cx||"")+"</span>"+
       '<span class="cp-fgt">'+maN(fnum(x.v.s,0))+" · "+maN(fnum(Math.round(x.v.o||0),0))+esc(L(" تبرع"," don."))+" · ROAS "+maN(ro==null?"—":ro.toFixed(2)+"x")+'</span><i class="ma-chv">'+maIco.chev+"</i></button>"+
       '<div class="ma-list">'+body.map(r=>r.h).join("")+"</div></div>"; }).join(""); }
 /* Dec 16 2026 (Mahmoud: «عايز في القايمة اللي فوق دي يكون فيه sort»): دوسة على عنوان أي عمود في «جدول» بترتّب بيه،
@@ -15058,9 +15087,9 @@ function cpFlatTable(rows,head,conv,bidCol){ const G={}, order=[];
   rows.forEach(r=>{ const k=r.g?r.g.k:"~"; if(!G[k]){ G[k]={g:r.g,rows:[],v:cpZero()}; order.push(k); } G[k].rows.push(r); cpAdd(G[k].v,r.v); });
   const TS=cpTsSort(x=>x.bud), gs=order.map(k=>Object.assign(G[k],{nm:G[k].g?G[k].g.name:""})).sort(TS);
   return '<div class="tw">'+cpTblTag()+head+gs.map(x=>{ const g=x.g||{}, pf=platById(g.pl)||{}, body=x.rows.filter(r=>r.nm!=="~").sort(TS).concat(x.rows.filter(r=>r.nm==="~"));
-    return '<tr class="cp-c cp-fgr"><td><i class="sw" style="background:'+(pf.color||"#888")+'"></i> <b>'+esc(g.name||"")+'</b> <small class="hint">'+esc(g.sub||"")+(g.tag?" · "+esc(g.tag):"")+"</small></td>"+
+    return '<tr class="cp-c cp-fgr"><td><i class="sw" style="background:'+(pf.color||"#888")+'"></i> <b>'+esc(g.name||"")+'</b> <small class="hint">'+esc(g.sub||"")+(g.tag?" · "+esc(g.tag):"")+"</small>"+(g.cx||"")+"</td>"+
       (conv?cpSpendOnly(x.v):cpCells(x.v,null))+"<td></td>"+(bidCol?"<td></td>":"")+"</tr>"+
-      body.map(r=>'<tr class="cp-s'+(r.nm==="~"?" cp-x":"")+'"><td title="'+esc(r.nm)+'">'+(r.tsw||"")+esc(r.nm==="~"?"⚠ "+L("تبرعات مش موزّعة","Not tied to a row"):r.nm)+"</td>"+
+      body.map(r=>'<tr class="cp-s'+(r.nm==="~"?" cp-x":"")+'"><td title="'+esc(r.nm)+'">'+(r.tsw||"")+esc(r.nm==="~"?"⚠ "+L("تبرعات مش موزّعة","Not tied to a row"):r.nm)+(r.cx||"")+"</td>"+
         (conv&&r.nm!=="~"?cpSpendOnly(r.v):cpCells(r.v,r.pv||null))+"<td>"+(r.tb||"")+(bidCol?"</td><td>"+(r.tbid||""):"")+"</td></tr>").join(""); }).join("")+"</table></div>"; }
 function cpQfSeg(){ const q=cpQf(), b=(v,ar,en)=>'<button class="'+(q===v?"on":"")+'" data-a="cpQf" data-v="'+v+'">'+esc(L(ar,en))+"</button>";
   return '<div class="ma-seg cp-qfseg" role="group" aria-label="'+esc(L("فلتر سريع","Quick filter"))+'">'+b("","كل الحملات","All")+b("on","الشغالة بس","Active only")+b("spend","اللي صرفت بس","With spend")+"</div>"; }
@@ -15654,13 +15683,14 @@ async function cpLogLoad(tg){ const p=tg||CP.panel; if(!p||(!tg&&p.type!=="log")
 ACT.cpLog=t=>{ const k=String(t.dataset.k), [pl,id]=k.split("|"); if(CP.logCamp&&CP.logCamp.k===k){ CP.logCamp=null; render(); return; }
   CP.logCamp={k:k,pl:pl,id:id,code:t.dataset.code||"",items:null}; render(); cpLogLoad(CP.logCamp); };
 function cpLogInHTML(p){ const b=cpLogHTML(p).b; return '<div class="cp-login"><div class="cp-loginh"><b>'+esc(L("سجل التعديلات · ","Change log · ")+(p.code||""))+'</b><button class="btn btn-s" data-a="cpLog" data-k="'+esc(p.k)+'" data-code="'+esc(p.code||"")+'">'+esc(L("قفل","Close"))+"</button></div>"+b+"</div>"; }
-ACT.cpLogAll=()=>{ CP.logAll=!CP.logAll; render(); };
+ACT.cpLogAll=()=>{ CP.logAll=!CP.logAll; if(!CP.logAll) CP.logDay=null; render(); };
 ACT.cpLogPl=t=>{ CP.logPl=t.dataset.v||""; render(); };
 function cpLogAllHTML(){ const cid=cpCid(), all=(CP.chg||[]).filter(c=>!c.client||c.client===cid).sort((a,b)=>(b.at||0)-(a.at||0));
   const pls=[...new Set(all.map(c=>c.platform))].filter(Boolean), f=CP.logPl&&pls.indexOf(CP.logPl)>=0? CP.logPl : "";
   const list=all.filter(c=>!f||c.platform===f).slice(0,60);
   let h='<div class="cp-login cp-logall"><div class="cp-loginh"><b>'+esc(L("سجل التعديلات","Change log"))+'</b><small class="hint">'+esc(L("كل تعديلات العميل ده من الصفحة — بتتسجل برضه في «سجل التغييرات»","All edits for this client — also logged in the change log"))+'</small><button class="btn btn-s" data-a="cpLogAll">'+esc(L("قفل","Close"))+"</button></div>";
   if(pls.length>1) h+='<div class="cp-logf">'+[["",L("الكل","All")]].concat(pls.map(x=>[x,(platById(x)||{}).name||x])).map(x=>'<button class="chip'+(f===x[0]?" on":"")+'" data-a="cpLogPl" data-v="'+esc(x[0])+'">'+esc(x[1])+"</button>").join("")+"</div>";
+  if(CP.logDay){ h+='<div class="cp-logf"><button class="chip on" data-a="cxLogDayOff" title="'+esc(L("اعرض كل التعديلات","Show all changes"))+'">'+esc(L("النهارده بس (جادليتكس + المنصات) ✕","Today only (GADLYTICS + platforms) ✕"))+"</button></div>"+cxLogDayHTML(CP.logDay); return h+"</div>"; }   /* Dec 19: من كارت «تعديلات النهارده» */
   h+= list.length? '<div class="cp-ll">'+list.map(c=>cpChgRow(c,true)).join("")+"</div>" : '<div class="hint">'+esc(L("لسه مفيش تعديلات من الصفحة دي.","No changes yet."))+"</div>";
   return h+"</div>"; }
 function cpLogHTML(p){ let b;
@@ -15723,6 +15753,207 @@ function cpPaceHTML(p){ const C=CURR[S.cfg.settings.currency]||"";
     esc(L(" · خزامى بيتسجل باليوم بس، فمقارنة التبرعات مع امبارح كله.",""))+"</div>";
   return {t:L("النهارده لحد دلوقتي · ","Today so far · ")+(p.code||""),b:b,f:'<button class="btn" data-a="cpPanelClose">'+esc(L("قفل","Close"))+"</button>"}; }
 function cpRowTools(pl,id,code){ return '<span class="cp-tools"><button class="cp-ib" data-a="cpPace" data-k="'+esc(pl+"|"+id)+'" data-code="'+esc(code)+'" title="'+esc(L("النهارده لحد دلوقتي + الإحصائيات","Today so far + stats"))+'">'+cpIco.chart+'</button><button class="cp-ib" data-a="cpLog" data-k="'+esc(pl+"|"+id)+'" data-code="'+esc(code)+'" title="'+esc(L("سجل التعديلات","Change log"))+'">'+cpIco.clock+"</button></span>"; }
+/* ═══ Dec 19 2026 (Mahmoud: «في صف الحملات: آخر تعديل على البادجيت منذ كذا كانت كذا وبقت كذا، وبعد التعديل ايه اللي حصل الروز رفع كام
+   والريفينيو رفع كام، وحالة الحملات والبادجيت اللي اتغيرت سواء من المنصات او من جادليتكس … وكارت على الإجمالي») ═══
+   التعديلات من مصدرين:
+   · changes/* src=struct — اتعملت على المنصة واتلقطت من camp_struct. الوقت = وقت ما جادليتكس لقطها (التعديل نفسه حصل قبلها،
+     بين القراية اللي قبلها والوقت ده — تيك توك ممكن يبقى بينهم ساعات لو الماك نايم). بنكتب «اتلقط» دايماً.
+   · campchg/* — طلبات من جادليتكس: done = اتنفذت (الوقت = done_at)، pending/not_configured = لسه ما اتنفذتش، failed = فشلت،
+     cancelled = بتتجاهل. طلب pending بعده تعديل على نفس الحاجة = مش معلّق (اتنفذ على المنصة أو اتعدّى عليه).
+   · src=campperf في changes/* = نسخة من campchg (نفس الـ id) → بتتشال. ونسخة struct لنفس تعديل جادليتكس (نفس القيمة خلال 45 د) → بتتشال.
+   الأثر: نفس عدد الساعات قبل وبعد التعديل (الساعات من التعديل لحد آخر داتا موجودة، أقصى 6 وأقل 2).
+   الصرف من camp_hourly (تراكمي كل ~15 د، على مستوى الحملة — مفيش قراية بالساعة للمجموعة)، الإيراد والتبرعات من kz_events (خزامى بوقت التبرع)
+   بكود الحملة. ديمان مالوش kz_events → صرف بس. مفيش أي purchases من المنصات. */
+const CX={cid:"",at:0,busy:false,docs:null,hr:{},hrq:{},hrMax:{},kz:null,kzFrom:0,ver:0};
+const CX_PL={tiktok:["تيك توك","TikTok"],snap:["سناب","Snapchat"],meta:["ميتا","Meta"],google:["جوجل","Google"]};
+const cxPl=pl=>{ const x=CX_PL[pl]; return x? L(x[0],x[1]) : ((platById(pl)||{}).name||pl); };
+const cxDay=t=>new Date(+t+3*3600e3).toISOString().slice(0,10);
+const cxWhen=t=>{ const d=cxDay(t); return (d===cpRiy().day? "" : d.slice(8,10)+"/"+d.slice(5,7)+" ")+cpHM(t); };
+const cxAgo=t=>{ const m=Math.max(0,Math.round((Date.now()-t)/60e3)); if(m<1) return L("دلوقتي","just now");   /* Dec 19: صيغة Mahmoud (لسه مستنية موافقته) */
+  if(m<60) return L("من "+m+" دقيقة",m+" min ago");
+  if(m<1440){ const h=Math.floor(m/60), mm=m%60; return L("من "+h+" س"+(mm?" و "+mm+" د":""),h+" h"+(mm?" "+mm+" min":"")+" ago"); }
+  const d=Math.floor(m/1440), h=Math.floor((m%1440)/60); if(d>=3) return L("من "+d+" أيام",d+" d ago");
+  return L("من "+(d===1?"يوم":"يومين")+(h?" و "+h+" س":""),d+" d"+(h?" "+h+" h":"")+" ago"); };
+const cxSt=v=>{ const s=String(v==null?"":v).toUpperCase(); return s==="ACTIVE"||s==="ENABLE"?"ACTIVE":s==="PAUSED"||s==="DISABLE"?"PAUSED":s; };
+function cxField(x){ const f=String(x.field||""), t=String(x.type||""); if(t==="budget"||f.indexOf("ميزانية")>=0) return "budget";
+  if(t==="bid"||/target|bid|cost/i.test(f)) return "bid"; if(/pause|resume|status|active|enable|disable/i.test(t)||f.indexOf("الحالة")>=0) return "status"; return ""; }
+const cxRev=()=>!convClient(cpCid());
+/* ── التحميل: changes (آخر 7 أيام) + آخر قراية camp_hourly لكل منصة + kz_events. الصرف بالساعة بيتجاب على حسب الحاجة (cxNeedDays) ── */
+async function cxLoad(force){ const cid=cpCid(); if(!(window.SUPA_DB&&SUPA_DB.client)||!cid) return; if(CX.busy) return;
+  if(!force&&CX.cid===cid&&Date.now()-CX.at<120e3) return; CX.busy=true;
+  const sb=SUPA_DB.client, since=Date.now()-7*864e5, rev=cxRev();
+  try{ const [dr,hm,kz]=await Promise.all([
+      sb.from("docs").select("data").eq("coll","changes").eq("data->>clientId",cid).gte("data->>ts",String(since)).limit(2000).then(r=>r.error?null:(r.data||[]).map(x=>x.data)),
+      Promise.all(PAIDP().map(pl=>sb.from("camp_hourly").select("ts").eq("client_id",cid).eq("platform",pl).order("ts",{ascending:false}).limit(1).then(r=>[pl,r.data&&r.data[0]?Date.parse(r.data[0].ts):0]))),
+      rev? (async()=>{ const out=[]; for(let i=0;i<20000;i+=1000){ const r=await sb.from("kz_events").select("at,camp_no,n,amount").eq("client_id",cid).gte("at",new Date(since-6*3600e3).toISOString()).order("at",{ascending:true}).range(i,i+999);
+          if(r.error) return null; out.push(...(r.data||[])); if((r.data||[]).length<1000) break; } return out; })() : Promise.resolve([])]);
+    if(CX.cid!==cid){ CX.hr={}; CX.hrq={}; }
+    if(dr) CX.docs=dr; CX.hrMax={}; hm.forEach(([pl,t])=>{ CX.hrMax[pl]=t; });
+    CX.kz=kz? kz.map(e=>({t:Date.parse(e.at),c:e.camp_no,n:+e.n||0,a:+e.amount||0})) : (CX.cid===cid?CX.kz:null); CX.kzFrom=since-6*3600e3;
+    /* الصرف بالساعة لليوم الحالي بيتغير — يتجاب تاني */ const td=cpRiy().day; Object.keys(CX.hr).forEach(k=>{ if(k.slice(-10)>=addDays(td,-1)){ delete CX.hr[k]; delete CX.hrq[k]; } });
+    CX.cid=cid; CX.at=Date.now(); CX.ver++; }
+  catch(e){ CX.err=(e&&e.message)||String(e); }
+  CX.busy=false; if(S.view==="campperf") render(); }
+let cxQT=null;
+function cxNeedDays(keys){ const todo=keys.filter(k=>!CX.hr[k]&&!CX.hrq[k]); if(!todo.length) return; todo.forEach(k=>{ CX.hrq[k]=1; });
+  clearTimeout(cxQT); cxQT=setTimeout(async()=>{ const sb=SUPA_DB.client, cid=CX.cid, G={};
+    Object.keys(CX.hrq).filter(k=>CX.hrq[k]===1&&!CX.hr[k]).forEach(k=>{ CX.hrq[k]=2; const p=k.split("|"); (G[p[0]+"|"+p[1]]=G[p[0]+"|"+p[1]]||[]).push(p[2]); });
+    await Promise.all(Object.keys(G).map(async g=>{ const [pl,id]=g.split("|"), days=G[g];
+      const r=await sb.from("camp_hourly").select("date,ts,spend").eq("client_id",cid).eq("platform",pl).eq("campaign_id",id).in("date",days).order("ts",{ascending:true}).limit(3000);
+      days.forEach(d=>{ CX.hr[pl+"|"+id+"|"+d]=(r.data||[]).filter(x=>x.date===d).map(x=>({t:Date.parse(x.ts),s:+x.spend||0})); }); }));
+    CX.ver++; if(S.view==="campperf") render(); },30); }
+/* الصرف التراكمي لحد لحظة t في يومه (خطي بين القرايات، ومن صفر أول اليوم) */
+function cxCumDay(S0,dayStart,t){ if(!S0.length) return {v:0,gap:0}; if(t<=S0[0].t){ const f=(t-dayStart)/Math.max(1,S0[0].t-dayStart); return {v:S0[0].s*Math.max(0,f),gap:S0[0].t-dayStart}; }
+  for(let i=1;i<S0.length;i++) if(t<=S0[i].t){ const a=S0[i-1], b=S0[i], f=(t-a.t)/Math.max(1,b.t-a.t); return {v:a.s+(b.s-a.s)*f,gap:b.t-a.t}; }
+  return {v:S0[S0.length-1].s,gap:0}; }
+/* الصرف بين t0 و t1 لحملة (pl|id) — بيقسم على أيام الرياض. null = لسه بيحمّل */
+function cxSpend(pl,id,t0,t1){ let tot=0, gap=0, miss=[]; let x=t0;
+  while(x<t1){ const d=cxDay(x), ds=Date.parse(d+"T00:00:00+03:00"), de=ds+864e5, y=Math.min(t1,de), k=pl+"|"+id+"|"+d;
+    if(!CX.hr[k]){ miss.push(k); x=y; continue; }
+    const S0=CX.hr[k], A=cxCumDay(S0,ds,x), B=cxCumDay(S0,ds,y); tot+=Math.max(0,B.v-A.v); gap=Math.max(gap,A.gap,B.gap); x=y; }
+  if(miss.length){ cxNeedDays(miss); return null; } return {s:tot,gap:gap}; }
+function cxKz(code,t0,t1){ const o={o:0,r:0}; if(!CX.kz||!code) return o; CX.kz.forEach(e=>{ if(e.c===code&&e.t>t0&&e.t<=t1){ o.o+=e.n; o.r+=e.a; } }); return o; }
+function cxKzCov(){ let t=0; const d=(CP.kzl||{}).days||{}; Object.keys(d).forEach(k=>{ if(d[k]&&+d[k].at>t) t=+d[k].at; }); (CX.kz||[]).forEach(e=>{ if(e.t>t) t=e.t; }); return t; }
+/* ── الفيد: كل التعديلات مرتبة (الأحدث الأول)، وكل واحد عارف حملته (ck) ── */
+function cxIdx(){ if(CX._sref!==CP.struct){ CX._sref=CP.struct; const I={}; (CP.struct||[]).forEach(r=>{ I[r.platform+"|"+r.id]=r; }); CX._idx=I; } return CX._idx; }
+function cxCampOf(pl,lvl,obj){ const I=cxIdx(); if(lvl==="campaign") return obj; let r=I[pl+"|"+obj]; if(!r) return "";
+  if(r.level==="adset") return String(r.parent_id||""); if(r.level==="ad"){ const s=I[pl+"|"+r.parent_id]; return s? String(s.parent_id||"") : ""; } return r.level==="campaign"? String(r.id) : ""; }
+function cxCode(pl,cid,e){ if(e&&e.code) return e.code; const M=CP._m&&CP._m.M; const c=M&&M[pl]&&M[pl].camps[cid]; if(c) return c.code;
+  const r=cxIdx()[pl+"|"+cid]; const mm=r&&String(r.name||"").match(PM_CAMP); return mm? mm[1] : ""; }
+function cxFeed(){ const cid=cpCid(); if(CX.cid!==cid) return null;
+  const sig=[CX.ver,CP.chg,CP.struct,cid].map(x=>typeof x==="object"?(x?x.length:0):x).join("|")+"|"+(CP.chg===CX._chg?1:0);
+  if(CX._feed&&CX._sig===sig&&CX._chg===CP.chg&&CX._st===CP.struct) return CX._feed;
+  const ev=[];
+  (CP.chg||[]).forEach(c=>{ if(c.client&&c.client!==cid) return; const st=c.status||"pending"; if(st==="cancelled") return;
+    const f=c.field==="status"?"status":c.field==="bid"?"bid":"budget", done=st==="done", req=+c.at||0, at=done?(+c.done_at||req):req;
+    const nv=done&&c.applied!=null? c.applied : c.to;
+    ev.push({src:"gad",st:done?"done":st==="failed"?"failed":"pending",pl:c.platform,lvl:c.level||"adset",obj:String(c.objId),name:c.name||"",f:f,bt:c.bidType||"",
+      old:f==="status"?cxSt(c.from):+c.from,nw:f==="status"?cxSt(nv):+nv,at:at,req:req,err:c.error||"",id:c._id,by:c.by||""}); });
+  (CX.docs||[]).forEach(x=>{ if(!x||x.clientId!==cid||x.src!=="struct") return; const f=cxField(x); if(!f) return; const e=(x.edits||[])[0]||{};
+    ev.push({src:"plat",st:"done",pl:x.platformId,lvl:x.level||"adset",obj:String(x.objectId),name:x.note||"",f:f,bt:f==="bid"?(x.field||""):"",
+      old:f==="status"?cxSt(e.old):+e.old,nw:f==="status"?cxSt(e["new"]):+e["new"],at:+x.ts||0,req:+x.ts||0,code:x.campaign||"",id:x.id}); });
+  const same=(a,b)=>a.pl===b.pl&&a.obj===b.obj&&a.f===b.f, eqv=(a,b)=>a.f==="status"? a===b||String(a)===String(b) : Math.abs((+a)-(+b))<0.01;
+  /* نسخة struct لتعديل جادليتكس نفذه = تتشال */
+  const gd=ev.filter(e=>e.src==="gad"&&e.st==="done");
+  const out=ev.filter(e=>!(e.src==="plat"&&gd.some(g=>same(g,e)&&eqv(g.nw,e.nw)&&e.at>=g.at-5*60e3&&e.at<=g.at+45*60e3)));
+  /* طلب لسه pending وبعده تعديل على نفس الحاجة = مش معلّق */
+  out.forEach(e=>{ if(e.st!=="pending"&&e.st!=="failed") return; const nx=out.filter(o=>o!==e&&same(o,e)&&o.st==="done"&&o.at>e.req).sort((a,b)=>a.at-b.at)[0];
+    if(nx){ e.sup=true; if(e.st==="pending"&&eqv(nx.nw,e.nw)) nx.fromReq=e; } });
+  out.forEach(e=>{ e.cid=cxCampOf(e.pl,e.lvl,e.obj)||""; e.ck=e.pl+"|"+e.cid; e.sk=e.pl+"|"+e.obj; if(!e.code&&e.cid) e.code=cxCode(e.pl,e.cid,null); });
+  const live=out.filter(e=>!e.sup).sort((a,b)=>(b.st==="done"?b.at:b.req)-(a.st==="done"?a.at:a.req));
+  const byC={}, byS={}; live.forEach(e=>{ (byC[e.ck]=byC[e.ck]||[]).push(e); if(e.lvl!=="campaign") (byS[e.sk]=byS[e.sk]||[]).push(e); });
+  CX._feed={all:live,byC:byC,byS:byS}; CX._sig=sig; CX._chg=CP.chg; CX._st=CP.struct; return CX._feed; }
+/* ── الأثر: نفس عدد الساعات قبل وبعد ── */
+function cxImpact(e){ if(!e||e.st!=="done"||!e.cid) return {k:"na"}; const now=Date.now(), rev=cxRev(), sp=CX.hrMax[e.pl]||0;
+  if(!sp) return {k:"nohr"};
+  const since=now-e.at; if(since<2*3600e3) return {k:"early",left:Math.ceil((2*3600e3-since)/60e3)};
+  const kzc=rev? cxKzCov() : now, end=Math.min(now,sp+15*60e3,rev?kzc+5*60e3:now), W=Math.min(end-e.at,6*3600e3);
+  if(W<2*3600e3) return {k:"stale",sp:sp,kz:rev?kzc:0,end:Math.min(sp,rev?kzc:now)};
+  const t0=e.at-W, t1=e.at+W, B=cxSpend(e.pl,e.cid,t0,e.at), A=cxSpend(e.pl,e.cid,e.at,t1); if(!B||!A) return {k:"loading"};
+  const code=e.code||cxCode(e.pl,e.cid,e), kb=rev?cxKz(code,t0,e.at):null, ka=rev?cxKz(code,e.at,t1):null;
+  return {k:"ok",W:W,t0:t0,t1:t1,rev:rev,code:code,b:{s:B.s,o:kb&&kb.o,r:kb&&kb.r},a:{s:A.s,o:ka&&ka.o,r:ka&&ka.r},gap:Math.max(B.gap,A.gap),lim:end<now-20*60e3?end:0}; }
+const cxRo=v=>v&&v.r!=null&&v.s>0? v.r/v.s : null;
+const cxH=W=>{ const h=Math.round(W/3600e3*2)/2; return String(h).replace(".5","½"); };
+/* آخر قراية قبل ما التعديل يتلقط (= آخر نقطة في camp_hourly للحملة قبلها) → «التعديل حصل بين القراية اللي قبلها ووقت ما اتلقط» */
+function cxPrevRead(e){ if(!e.cid) return 0; const d=cxDay(e.at), ks=[e.pl+"|"+e.cid+"|"+d,e.pl+"|"+e.cid+"|"+addDays(d,-1)]; let t=0, miss=[];
+  ks.forEach(k=>{ const S0=CX.hr[k]; if(!S0){ miss.push(k); return; } S0.forEach(x=>{ if(x.t<e.at-60e3&&x.t>t) t=x.t; }); });
+  if(miss.length&&CX.cid) cxNeedDays(miss); return t; }
+/* تيك توك بيتقري من إضافة كروم بس (والماك صاحي) — آخر قراية ناجحة من sys/live_sync → sources.tiktok_<client>.ok_at */
+function cxTt(){ const x=((CP.lsync||{}).sources||{})["tiktok_"+cpCid()]||{}, ok=+x.ok_at||0; return {ok:ok,stale:!ok||Date.now()-ok>15*60e3}; }
+function cxTtWarn(pl){ if(pl!=="tiktok") return ""; const T=cxTt(); if(!T.stale) return "";
+  return '<div class="cx-line cx-wait">⚠ '+esc(L("تيك توك: آخر قراية ","TikTok: last read ")+(T.ok? cxAgo(T.ok)+" ("+cxWhen(T.ok)+")" : L("مفيش","never"))+L(" — الحالة والميزانية والصرف ممكن يكونوا قديمين"," — status, budget and spend may be old"))+"</div>"; }
+/* ── السطر اللي في الصف ── */
+function cxDesc(e,withName){ const C=CURR[S.cfg.settings.currency]||"", fl=e.f==="budget"?L("ميزانية","budget"):(e.bt||"Target cost");
+  const val= e.f==="status"? "" : fnum(e.old,0)+" ← "+fnum(e.nw,0)+(e.f==="budget"?" "+C:"");
+  const nm= withName&&e.lvl!=="campaign"&&e.name? " · "+e.name : "";
+  if(e.st==="pending"||e.st==="failed"){
+    const what= e.f==="status"? (e.nw==="PAUSED"?L("يقفل","pause"):L("يشغّل","resume")) : fl+" "+val;
+    return {cls:e.st==="failed"?"cx-bad":"cx-wait",t:L("طلب من جادليتكس ","GADLYTICS request ")+what+" · "+(e.st==="failed"? L("فشل على ","failed on ")+cxPl(e.pl) : L("لسه ما اتنفذش على ","not applied yet on ")+cxPl(e.pl))+" · "+cxAgo(e.req)+nm}; }
+  const pr= e.src==="plat"? cxPrevRead(e) : 0;
+  /* Dec 19: القيمة الأول وبعدها «اتلقط … حصل بين …» في الآخر، عشان لو السطر اتقص يفضل الرقم باين */
+  const det= e.src==="plat"? L("اتلقط ","detected ")+cxWhen(e.at)+(pr? L(" (حصل بين "," (changed between ")+cxWhen(pr)+L(" و"," and ")+cpHM(e.at)+")" : L(" (حصل قبلها)"," (happened earlier)")) : cxWhen(e.at);
+  const who= e.src==="gad"? L("من جادليتكس","from GADLYTICS") : e.fromReq? L("من ","on ")+cxPl(e.pl)+L(" (طلب جادليتكس اتنفذ هناك)"," (GADLYTICS request applied there)") : L("من ","on ")+cxPl(e.pl);
+  if(e.f==="status"){ const sub= withName&&e.lvl!=="campaign"&&e.name? L("المجموعة «","Ad set «")+e.name+L("» ","» ") : "";
+    return {cls:"",t:sub+(e.nw==="PAUSED"?L("اتقفلت ","paused "):e.nw==="ACTIVE"?L("اتشغلت ","turned on "):L("الحالة بقت ","status → ")+e.nw+" ")+who+" "+cxAgo(e.at)+" · "+det}; }
+  return {cls:"",t:L("آخر تعديل ","Last ")+fl+": "+cxAgo(e.at)+" · "+val+" · "+who+nm+" · "+det}; }
+function cxRoasArrow(I){ if(!I||I.k!=="ok"||!I.rev) return ""; const a=cxRo(I.b), b=cxRo(I.a); if(a==null&&b==null) return "";
+  const cls=a!=null&&b!=null? (b>a*1.03?"cx-up":b<a*0.97?"cx-dn":"") : "";
+  return ' · <b class="'+cls+'">ROAS <bdi dir="rtl">'+(a==null?"—":a.toFixed(2))+" ← "+(b==null?"—":b.toFixed(2))+"</bdi></b>"; }
+/* list = تعديلات الحملة أو المجموعة (الأحدث الأول). بيرجّع سطر واحد قصير */
+function cxLineHTML(list,isCamp){ if(!list||!list.length) return ""; const e=list[0], D=cxDesc(e,isCamp), I=e.st==="done"? cxImpact(e) : null;
+  const more= list.slice(1).some(x=>(x.st==="pending"||x.st==="failed")&&!x.sup)? " · "+L("فيه طلب من جادليتكس لسه ما اتنفذش","a GADLYTICS request is still pending") : "";
+  const ro=cxRoasArrow(I);
+  return '<div class="cx-line '+D.cls+'" title="'+esc(D.t+more)+'">'+esc(D.t)+ro+(more?'<span class="cx-wait">'+esc(more)+"</span>":"")+"</div>"; }
+function cxRowCamp(c){ const F=cxFeed(); return (F? cxLineHTML(F.byC[c.pl+"|"+c.id],true) : "")+cxTtWarn(c.pl); }
+function cxRowSet(pl,s){ const F=cxFeed(); if(!F) return ""; return cxLineHTML(F.byS[pl+"|"+s.id],false); }
+/* ── التفاصيل (لوحة الحملة / المجموعة / الجدول لما الحملة تتفتح) ── */
+function cxImpHTML(e){ const I=cxImpact(e), C=CURR[S.cfg.settings.currency]||"", n=v=>v==null?"—":fnum(v,0);
+  if(I.k==="early") return '<div class="hint cx-note">'+esc(L("لسه بدري (محتاج ساعتين بعد التعديل) — فاضل ","Too early (needs 2 h after the change) — ")+I.left+L(" د"," min left"))+"</div>";
+  if(I.k==="loading") return '<div class="hint cx-note">'+esc(L("بيحمّل الصرف بالساعة…","Loading hourly spend…"))+"</div>";
+  if(I.k==="nohr") return '<div class="hint cx-note">'+esc(L("مفيش قراية صرف بالساعة لـ ","No hourly spend for ")+cxPl(e.pl)+L(" — مقدرش أقارن قبل وبعد"," — can't compare"))+"</div>";
+  if(I.k==="stale") return '<div class="hint cx-note">'+esc(L("الداتا واقفة عند ","Data stops at ")+cxWhen(I.end)+L(" — محتاج ساعتين داتا بعد التعديل"," — need 2 h of data after the change"))+"</div>";
+  if(I.k!=="ok") return "";
+  const h=cxH(I.W), rb=cxRo(I.b), ra=cxRo(I.a), dl=(x,y,low)=>{ if(x==null||y==null||!x) return ""; const p=(y-x)/x*100; if(Math.abs(p)<3) return ' <em class="cx-d">≈</em>'; const g=low?p<0:p>0; return ' <em class="cx-d '+(g?"cx-up":"cx-dn")+'">'+(p>0?"▲":"▼")+fnum(Math.abs(p),0)+"%</em>"; };
+  const row=(lb,a,b,d)=>'<span>'+esc(lb)+"</span><b>"+a+"</b><b>"+b+(d||"")+"</b>";
+  let g='<div class="cx-imp"><span></span><i>'+esc(L(h+" س قبل",h+" h before"))+'<small>'+cpHM(I.t0)+" – "+cpHM(e.at)+"</small></i><i>"+esc(L(h+" س بعد",h+" h after"))+'<small>'+cpHM(e.at)+" – "+cpHM(I.t1)+"</small></i>"+
+    row(L("الصرف","Spend"),n(I.b.s)+" <small>"+esc(C)+"</small>",n(I.a.s)+" <small>"+esc(C)+"</small>",dl(I.b.s,I.a.s));
+  if(I.rev) g+=row(L("الإيراد (خزامى)","Revenue (Khzama)"),n(I.b.r),n(I.a.r),dl(I.b.r,I.a.r))+row(L("التبرعات","Donations"),n(I.b.o),n(I.a.o),"")+
+    row("ROAS",rb==null?"—":rb.toFixed(2)+"x",ra==null?"—":ra.toFixed(2)+"x",dl(rb,ra));
+  g+="</div>";
+  const notes=[];
+  if(!I.rev) notes.push(L("الإيراد بالساعة مش متاح لديمان — الصرف بس","Hourly revenue isn't available for Deiman — spend only"));
+  if(e.src==="plat") notes.push(L("الفاصل = وقت ما جادليتكس لقط التعديل (","Split = when GADLYTICS detected it (")+cpHM(e.at)+L(") — التعديل نفسه حصل قبلها، فجزء من «قبل» ممكن يكون بعد التعديل",") — the change itself happened earlier"));
+  if(e.lvl!=="campaign") notes.push(L("الصرف والإيراد للحملة كلها ","Spend & revenue for the whole campaign ")+(I.code||"")+L(" (مفيش قراية بالساعة للمجموعة لوحدها)"," (no hourly read per ad set)"));
+  if(I.lim) notes.push(L("الداتا لحد ","Data up to ")+cxWhen(I.lim)+L(" — عشان كده الفترة "," — so the window is ")+h+L(" س"," h"));
+  if(I.gap>90*60e3) notes.push(L("فيه فجوة في قراية الصرف (أكتر من ساعة ونص) — الصرف تقريبي","Gap in spend reads (>1.5 h) — spend is approximate"));
+  return g+(notes.length?'<div class="hint cx-note">'+notes.map(esc).join(" · ")+"</div>":""); }
+function cxDetailHTML(list,title){ if(!list||!list.length) return ""; const e0=list.find(x=>x.st==="done");
+  const today=cpRiy().day, rest=list.filter(x=>x!==list[0]&&(cxDay(x.st==="done"?x.at:x.req)===today)).slice(0,5);
+  let h='<div class="cx-det"><div class="cx-h">'+esc(title||L("آخر تعديل وأثره","Last change & its impact"))+"</div>"+cxLineHTML([list[0]],true).replace('class="cx-line','class="cx-line cx-wrap');
+  if(list[0].st!=="done"&&e0) h+='<div class="cx-sub">'+esc(L("آخر تعديل اتنفذ:","Last applied change:"))+"</div>"+cxLineHTML([e0],true).replace('class="cx-line','class="cx-line cx-wrap');
+  if(e0) h+=cxImpHTML(e0);
+  /* لو آخر تعديل لسه بدري — أثر آخر تعديل قبله عدّى عليه ساعتين */
+  if(e0&&cxImpact(e0).k==="early"){ const e1=list.find(x=>x.st==="done"&&x.at<e0.at-2*3600e3&&Date.now()-x.at>=2*3600e3);
+    if(e1) h+='<div class="cx-sub">'+esc(L("آخر تعديل قبله عدّى عليه ساعتين:","Previous change with 2 h+ of data:"))+"</div>"+cxLineHTML([e1],true).replace('class="cx-line','class="cx-line cx-wrap')+cxImpHTML(e1); }
+  if(rest.length) h+='<div class="cx-sub">'+esc(L("تعديلات تانية النهارده","Other changes today"))+"</div>"+rest.map(x=>cxLineHTML([x],true).replace('class="cx-line','class="cx-line cx-wrap')).join("");
+  return h+"</div>"; }
+function cxCampDet(c){ const F=cxFeed(); return F? cxDetailHTML(F.byC[c.pl+"|"+c.id]) : ""; }
+function cxSetDet(pl,s){ const F=cxFeed(); return F? cxDetailHTML(F.byS[pl+"|"+s.id]) : ""; }
+/* ── كارت «تعديلات النهارده» (بعد كروت الأرقام) ── */
+function cxCardHTML(m){ const F=cxFeed(); if(!F) return ""; const today=cpRiy().day, C=CURR[S.cfg.settings.currency]||"", pf=CP.plats.length? CP.plats : null;
+  const inP=e=>!pf||pf.indexOf(e.pl)>=0;
+  const done=F.all.filter(e=>e.st==="done"&&cxDay(e.at)===today&&inP(e)), pend=F.all.filter(e=>(e.st==="pending"||e.st==="failed")&&!e.sup&&cxDay(e.req)===today&&inP(e));
+  const nG=done.filter(e=>e.src==="gad").length, nP=done.length-nG;
+  const bud=done.filter(e=>e.f==="budget"), net=bud.reduce((a,e)=>a+((+e.nw||0)-(+e.old||0)),0);
+  const nOff=done.filter(e=>e.f==="status"&&e.nw==="PAUSED").length, nOn=done.filter(e=>e.f==="status"&&e.nw==="ACTIVE").length;
+  /* الأثر المجمّع: لكل حملة اتعدلت النهارده — آخر تعديل فيها */
+  const seen={}, B={s:0,r:0,o:0}, A={s:0,r:0,o:0}; let nI=0, nE=0, nL=0, rev=cxRev();
+  done.forEach(e=>{ if(seen[e.ck]) return; seen[e.ck]=1; const I=cxImpact(e); if(I.k==="ok"){ nI++; B.s+=I.b.s; A.s+=I.a.s; if(I.rev){ B.r+=I.b.r; B.o+=I.b.o; A.r+=I.a.r; A.o+=I.a.o; } } else if(I.k==="early") nE++; else if(I.k==="loading") nL++; });
+  const nC=Object.keys(seen).length, n=v=>fnum(v,0), rb=rev&&B.s?B.r/B.s:null, ra=rev&&A.s?A.r/A.s:null;
+  const st=(lb,v,sub)=>'<span class="cx-cs"><small>'+esc(lb)+'</small><b class="num">'+v+"</b>"+(sub?'<em>'+esc(sub)+"</em>":"")+"</span>";
+  let h='<button class="cx-card" data-a="cxLogToday" title="'+esc(L("افتح سجل التعديلات بتاع النهارده","Open today's change log"))+'"><span class="cx-ch"><b>'+esc(L("تعديلات النهارده","Today's changes"))+"</b>"+
+    '<small>'+esc(L("الميزانية والحالة والـ Target cost — من جادليتكس ومن المنصات","Budget, status & target cost — from GADLYTICS and the platforms"))+(pf?" · "+esc(pf.map(cxPl).join("، ")):"")+"</small></span>"+
+    '<span class="cx-cg">'+st(L("عدد التعديلات","Changes"),n(done.length),L("جادليتكس ","GADLYTICS ")+nG+L(" · المنصة "," · platform ")+nP)+
+    st(L("صافي تغيير الميزانية","Net budget change"),(net>0?"+":net<0?"−":"")+n(Math.abs(net))+" <small>"+esc(C)+"</small>",bud.length+L(" تعديل ميزانية"," budget edits")+(nOff||nOn?" · "+L("اتقفل ","paused ")+nOff+L(" · اتشغل "," · on ")+nOn:""))+
+    st(L("طلبات لسه ما اتنفذتش","Requests not applied"),n(pend.length),pend.length?pend.map(e=>cxPl(e.pl)).filter((x,i,a)=>a.indexOf(x)===i).join("، "):L("مفيش","none"));
+  if(nI) h+=st(L("الصرف قبل ← بعد","Spend before → after"),n(B.s)+" ← "+n(A.s),L("نفس الساعات قبل وبعد · ","equal hours · ")+nI+L(" حملة"," campaigns"))+
+    (rev? st(L("الإيراد قبل ← بعد","Revenue before → after"),n(B.r)+" ← "+n(A.r),L("خزامى · ","Khzama · ")+n(B.o)+" ← "+n(A.o)+L(" تبرع"," donations"))+st("ROAS",(rb==null?"—":rb.toFixed(2))+" ← "+(ra==null?"—":ra.toFixed(2)),"") : st(L("الإيراد","Revenue"),"—",L("الإيراد بالساعة مش متاح لديمان","Hourly revenue isn't available for Deiman")));
+  else if(nC) h+=st(L("الأثر","Impact"),"—",nL?L("بيحمّل…","Loading…"):nE?L("لسه بدري (محتاج ساعتين)","Too early (needs 2 h)"):L("مفيش داتا كفاية","Not enough data"));
+  const TT=cxTt(), hasTt=(m.all||[]).some(c=>c.pl==="tiktok")||F.all.some(e=>e.pl==="tiktok");
+  const ttl= hasTt&&(!pf||pf.indexOf("tiktok")>=0)? '<small class="cx-cn '+(TT.stale?"cx-wait":"")+'">'+esc((TT.stale?"⚠ ":"")+L("تيك توك: ","TikTok: ")+(TT.ok? (TT.stale?L("آخر قراية ","last read "):L("اتقرا ","read "))+cxAgo(TT.ok)+" ("+cxWhen(TT.ok)+")" : L("لسه ماتقراش","never read"))+(TT.stale?L(" — تعديلات تيك توك اللي بعدها لسه ما اتلقطتش"," — later TikTok changes aren't detected yet"):""))+"</small>" : "";
+  h+="</span>"+ttl+((nE&&nI)?'<small class="cx-cn">'+esc(nE+L(" حملة لسه بدري عليها ومش داخلة في قبل/بعد"," campaign(s) too recent, not in before/after"))+"</small>":"")+"</button>";
+  return h; }
+ACT.cxLogToday=()=>{ CP.logAll=true; CP.logDay=cpRiy().day; render(); setTimeout(()=>{ const x=document.querySelector(".cp-logall"); if(x) x.scrollIntoView({behavior:"smooth",block:"start"}); },60); };
+ACT.cxLogDayOff=()=>{ CP.logDay=null; render(); };
+/* سجل النهارده (من الكارت): طلبات جادليتكس + اللي اتلقط من المنصات */
+function cxLogDayHTML(day){ const F=cxFeed(); if(!F) return '<div class="hint">'+esc(L("بيحمّل…","Loading…"))+"</div>";
+  const list=F.all.filter(e=>cxDay(e.st==="done"?e.at:e.req)===day&&(!CP.logPl||e.pl===CP.logPl));
+  /* الطلبات اللي اتعدّى عليها برضه تبان في السجل */
+  const sup=[]; (CP.chg||[]).forEach(c=>{ if(c.status==="cancelled"||cxDay(+c.at||0)!==day) return; if(!list.some(e=>e.src==="gad"&&e.id===c._id)&&(!CP.logPl||c.platform===CP.logPl)) sup.push(c); });
+  if(!list.length&&!sup.length) return '<div class="hint">'+esc(L("مفيش تعديلات النهارده.","No changes today."))+"</div>";
+  return '<div class="cp-ll">'+list.map(e=>'<div class="cp-lr"><div class="cp-lt"><b>'+esc((e.code?e.code+" · ":"")+(e.name||e.obj))+"</b><small>"+esc(cxWhen(e.st==="done"?e.at:e.req))+" · "+esc(e.src==="gad"?L("جادليتكس","GADLYTICS")+((e.by||"")?" · "+String(e.by).split("@")[0]:""):L("اتلقط من ","detected on ")+cxPl(e.pl))+"</small></div>"+
+    '<div class="cp-lv">'+esc(cxDesc(e,false).t)+"</div></div>").join("")+sup.map(c=>cpChgRow(c,false)).join("")+"</div>"; }
+setInterval(()=>{ if(S.view!=="campperf"||document.hidden) return; const ae=document.activeElement; if(ae&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)) return; cxLoad(true); },120e3);
 
 /* ═══ التنبيهات على الموبايل (Web Push) — آيفون/آيباد من التطبيق المثبّت (iOS 16.4+) + Chrome على الماك ═══
    الـ service worker (sw.js) بيعرض التنبيه بس — مفيش كاش. المفاتيح على السيرفر (edge function push). */
@@ -15906,15 +16137,17 @@ function renderCampPerf(force){
     cs.forEach(c=>{ const pl=c.pl, st=c.st, ck="c:"+pl+":"+c.id, open=CP.open[ck], mode=st&&st.budget_mode||"";
       const sets=Object.values(c.sets).map(s=>{ s.st=cpStatus("adset",s.id,pl); return s; }).filter(s=>s.v.s||s.v.o||cpActive(s.st)).sort(cpTsSort(s=>s.st&&s.st.daily_budget));
       const bcell= !st? "—" : mode==="ABO"? fnum(campBudget(c)||0,0)+' <small class="hint">'+esc(L("مجموع","sum"))+"</small>" : cpEd(pl,"campaign",c.id,"budget",st.daily_budget,"",c.code);
-      h+='<tr class="cp-c"><td>'+(st&&mode!=="ABO"?cpChk(pl,"campaign",c.id,c.code,st.daily_budget):"")+cpSwitch(pl,"campaign",c.id,c.code)+'<span class="cp-tg" data-a="cpTog" data-k="'+esc(ck)+'">'+(open?"▾":"◂")+'</span><b>'+(cpGrp()?'<i class="sw cp-psw" style="background:'+((platById(pl)||{}).color||"#888")+'" title="'+esc((platById(pl)||{}).name||pl)+'"></i>':"")+esc(c.code)+"</b>"+(mode?'<span class="cp-tag">'+esc(mode)+"</span>":"")+cpStateTag(c.ds)+cpVerdict(c.v,tg,cpaRef)+(pl==="snap"?srChip("campaign",c.id)||srChip("cset",c.id):"")+'<small class="cp-sub"><span class="ma-plchip cp-plchip ma-plchip-'+esc(pl)+'">'+esc((platById(pl)||{}).name||pl)+'</span>'+cpTagHTML(c)+cpRowTools(pl,c.id,c.code)+"</small></td>"+cpCells(c.v,pvIdx["c|"+pl+"|"+c.code])+'<td class="num">'+bcell+"</td></tr>";
+      h+='<tr class="cp-c"><td>'+(st&&mode!=="ABO"?cpChk(pl,"campaign",c.id,c.code,st.daily_budget):"")+cpSwitch(pl,"campaign",c.id,c.code)+'<span class="cp-tg" data-a="cpTog" data-k="'+esc(ck)+'">'+(open?"▾":"◂")+'</span><b>'+(cpGrp()?'<i class="sw cp-psw" style="background:'+((platById(pl)||{}).color||"#888")+'" title="'+esc((platById(pl)||{}).name||pl)+'"></i>':"")+esc(c.code)+"</b>"+(mode?'<span class="cp-tag">'+esc(mode)+"</span>":"")+cpStateTag(c.ds)+cpVerdict(c.v,tg,cpaRef)+(pl==="snap"?srChip("campaign",c.id)||srChip("cset",c.id):"")+'<small class="cp-sub"><span class="ma-plchip cp-plchip ma-plchip-'+esc(pl)+'">'+esc((platById(pl)||{}).name||pl)+'</span>'+cpTagHTML(c)+cpRowTools(pl,c.id,c.code)+"</small>"+cxRowCamp(c)+"</td>"+cpCells(c.v,pvIdx["c|"+pl+"|"+c.code])+'<td class="num">'+bcell+"</td></tr>";
       if(CP.logCamp&&CP.logCamp.k===pl+"|"+c.id) h+='<tr class="cp-logtr"><td colspan="7">'+cpLogInHTML(CP.logCamp)+"</td></tr>";
       if(!open) return;
+      { const cxd=cxCampDet(c); if(cxd) h+='<tr class="cp-s cp-cx"><td colspan="7">'+cxd+"</td></tr>"; }   /* Dec 19: آخر تعديل وأثره */
       if(convClient(cid)) h+='<tr class="cp-s cp-cx"><td colspan="7">'+cpConvCampHTML(m,c)+"</td></tr>";
       sets.forEach(s=>{ const sk="s:"+s.id, so=CP.open[sk], sst=s.st;
         const b= mode==="ABO"&&sst? cpEd(pl,"adset",s.id,"budget",sst.daily_budget,"",s.name) : mode==="CBO"? '<small class="hint">'+esc(L("ميزانية الحملة","Campaign budget"))+"</small>" : (sst&&sst.daily_budget!=null? cpEd(pl,"adset",s.id,"budget",sst.daily_budget,"",s.name):"");
         const bid= sst&&sst.bid_type? '<div class="cp-bid">'+cpEd(pl,"adset",s.id,"bid",sst.bid,sst.bid_type,s.name)+"</div>" : sst? '<div class="cp-bid hint">'+esc(L("أقل تكلفة","Lowest cost"))+"</div>" : "";
-        h+='<tr class="cp-s"><td>'+(sst&&(mode==="ABO"||(mode!=="CBO"&&sst.daily_budget!=null))?cpChk(pl,"adset",s.id,s.name,sst.daily_budget):"")+cpSwitch(pl,"adset",s.id,s.name)+'<span class="cp-tg" data-a="cpTog" data-k="'+esc(sk)+'">'+(so?"▾":"◂")+"</span>"+esc(s.name)+cpStateTag(cpDayState(s,"adset",pl,next))+(c.conv?"":cpVerdict(s.v,tg,cpaRef))+(pl==="snap"?srChip("adset",s.id):"")+"</td>"+(c.conv?cpSpendOnly(s.v):cpCells(s.v,pvIdx["s|"+s.id]))+'<td class="num">'+b+bid+"</td></tr>";
+        h+='<tr class="cp-s"><td>'+(sst&&(mode==="ABO"||(mode!=="CBO"&&sst.daily_budget!=null))?cpChk(pl,"adset",s.id,s.name,sst.daily_budget):"")+cpSwitch(pl,"adset",s.id,s.name)+'<span class="cp-tg" data-a="cpTog" data-k="'+esc(sk)+'">'+(so?"▾":"◂")+"</span>"+esc(s.name)+cpStateTag(cpDayState(s,"adset",pl,next))+(c.conv?"":cpVerdict(s.v,tg,cpaRef))+(pl==="snap"?srChip("adset",s.id):"")+cxRowSet(pl,s)+"</td>"+(c.conv?cpSpendOnly(s.v):cpCells(s.v,pvIdx["s|"+s.id]))+'<td class="num">'+b+bid+"</td></tr>";
         if(!so) return;
+        { const sd=cxSetDet(pl,s); if(sd) h+='<tr class="cp-a cp-cx"><td colspan="7">'+sd+"</td></tr>"; }
         const conv=c.conv, all=Object.values(s.ads).sort(cpTsSort(()=>null));
         if(s.smart&&(s.smart.o||s.smart.r)){ const vids=all.filter(a=>!a.v.o&&!a.v.r), infs=[...new Set(vids.map(a=>a.inf).filter(Boolean))];
           const sv=Object.assign(cpZero(),{s:vids.reduce((u,a)=>u+a.v.s,0),o:s.smart.o,r:s.smart.r,approx:s.smart.approx});
@@ -15945,9 +16178,9 @@ const maOn=()=>S.view==="campperf"&&(!!maMQ&&maMQ.matches||maDesk());
 ACT.cpView=t=>{ try{ localStorage.setItem(cpVKey(),t.dataset.v==="t"?"t":"d"); }catch(e){} CP.sheet=null; CP.mnav=[]; render(); };
 /* تخصيص «أداء الحملات» (Dec 13 2026, طلب Mahmoud: «اوسع او اضيق جزء معين … اتحكم في ترتيب الصفحة وشكلها») — لكل جهاز في localStorage gad.cpLay:
    lw = عرض الليستة بالبكسل (يتسحب من الفاصل)، swap = الليستة شمال، kpi = إظهار كروت الأرقام، kcols = عدد الكروت في السطر، ord/hide = ترتيب وإخفاء أقسام تفاصيل الحملة */
-const CPLAY_B=[["metrics","الأرقام","Metrics"],["budget","الميزانية","Budget"],["conv","الطلبات (AppsFlyer + سلة)","Orders"],["cap","سقف الحملة","Capacity"],["sat","تشبّع الجمهور","Saturation"],["tools","سرعة الصرف + سجل التعديلات","Pacing + log"],["sets","المجموعات الإعلانية","Ad sets"]];
+const CPLAY_B=[["metrics","الأرقام","Metrics"],["budget","الميزانية","Budget"],["chg","آخر تعديل وأثره","Last change & impact"],["conv","الطلبات (AppsFlyer + سلة)","Orders"],["cap","سقف الحملة","Capacity"],["sat","تشبّع الجمهور","Saturation"],["tools","سرعة الصرف + سجل التعديلات","Pacing + log"],["sets","المجموعات الإعلانية","Ad sets"]];
 function cpLay(){ if(!CP._lay){ let o={}; try{ o=JSON.parse(localStorage.getItem("gad.cpLay")||"{}")||{}; }catch(e){} CP._lay=o; } const o=CP._lay;
-  if(!Array.isArray(o.ord)) o.ord=[]; CPLAY_B.forEach(b=>{ if(o.ord.indexOf(b[0])<0) o.ord.push(b[0]); }); o.ord=o.ord.filter(k=>CPLAY_B.some(b=>b[0]===k)); if(!o.hide||typeof o.hide!=="object") o.hide={}; return o; }
+  if(!Array.isArray(o.ord)) o.ord=[]; CPLAY_B.forEach(b=>{ if(o.ord.indexOf(b[0])<0){ const i=b[0]==="chg"? o.ord.indexOf("budget") : -1; if(i>=0) o.ord.splice(i+1,0,b[0]); else o.ord.push(b[0]); } }); o.ord=o.ord.filter(k=>CPLAY_B.some(b=>b[0]===k)); if(!o.hide||typeof o.hide!=="object") o.hide={}; return o; }
 function cpLaySave(){ try{ localStorage.setItem("gad.cpLay",JSON.stringify(CP._lay||{})); }catch(e){} }
 function cpLayBlocks(B){ const o=cpLay(), ed=!!CP.layEdit; let h="";
   o.ord.forEach((k,i)=>{ const b=CPLAY_B.find(x=>x[0]===k); const body=B[k]||""; if(!body&&!ed) return; const hid=!!o.hide[k]; if(hid&&!ed) return;
@@ -15997,13 +16230,15 @@ function cpChData(m){ const cf=cpChCfg(), cur=exC(m.a,m.b); if(!cur) return null
   const k=[m.cid,m.a,m.b,cf.g,CP.plats.join(","),CP.proj||"",cur.length,(cur.kz||[]).length,m.all.length].join("|"); if(CP._chC&&CP._chC.k===k) return CP._chC.d;
   const days=[]; for(let d=m.a;d<=m.b&&days.length<400;d=addDays(d,1)) days.push(d);
   const idx={}, E={}; m.all.forEach(c=>{ idx[c.pl+"|"+c.code]=c; const n=cpChEnt(c,cf.g); const e=E[n]||(E[n]={n:n,s:0,o:0,r:0,keys:[],pl:c.pl,ds:days.map(()=>({s:0,o:0,r:0}))}); e.s+=c.v.s||0; e.o+=c.v.o||0; e.r+=c.v.r||0; e.keys.push(c.pl+"|"+c.id); });
+  const dc=days.map(()=>[]);
   if(days.length>1){ const byD={}, kzD={}; cur.forEach(r=>{ (byD[r.date]=byD[r.date]||[]).push(r); }); (cur.kz||[]).forEach(r=>{ (kzD[r.date]=kzD[r.date]||[]).push(r); });
     days.forEach((d,i)=>{ const rows=byD[d]||[]; rows.kz=kzD[d]||[]; const P=cpBuild(rows);
-      Object.keys(P).forEach(pl=>Object.values(P[pl].camps).forEach(c=>{ const b=idx[pl+"|"+c.code]; if(!b) return; const e=E[cpChEnt(b,cf.g)]; if(!e) return; const x=e.ds[i]; x.s+=c.v.s||0; x.o+=c.v.o||0; x.r+=c.v.r||0; })); }); }
+      Object.keys(P).forEach(pl=>Object.values(P[pl].camps).forEach(c=>{ const b=idx[pl+"|"+c.code]; if(!b) return; const e=E[cpChEnt(b,cf.g)]; if(!e) return; const x=e.ds[i]; x.s+=c.v.s||0; x.o+=c.v.o||0; x.r+=c.v.r||0; if((c.v.s||0)||(c.v.o||0)||(c.v.r||0)) dc[i].push({b:b,s:c.v.s||0,o:c.v.o||0,r:c.v.r||0}); })); }); }
+  else if(days.length===1) m.all.forEach(c=>{ if((c.v.s||0)||(c.v.o||0)||(c.v.r||0)) dc[0].push({b:c,s:c.v.s||0,o:c.v.o||0,r:c.v.r||0}); });
   let ents=Object.values(E).sort((x,y)=>y.s-x.s||y.r-x.r);
   if(ents.length>7){ const rest={n:L("الباقي","Others"),rest:true,s:0,o:0,r:0,keys:[],ds:days.map(()=>({s:0,o:0,r:0}))}; ents.slice(6).forEach(e=>{ rest.s+=e.s; rest.o+=e.o; rest.r+=e.r; e.ds.forEach((x,i)=>{ rest.ds[i].s+=x.s; rest.ds[i].o+=x.o; rest.ds[i].r+=x.r; }); }); ents=ents.slice(0,6).concat([rest]); }
   ents.forEach((e,i)=>{ e.col=e.rest?CPCH_REST:CPCH_COL[i%CPCH_COL.length]; e.dash=CPCH_DASH[i%CPCH_DASH.length]; });
-  const d={days:days,ents:ents}; CP._chC={k:k,d:d}; return d; }
+  const d={days:days,ents:ents,dc:dc,top:ents.filter(e=>!e.rest).map(e=>e.n)}; CP._chC={k:k,d:d}; return d; }
 /* «آخر التبرعات» (Dec 13 2026, طلب Mahmoud: «اعرف آخر التبرعات اللي جت جت من أي منصة وأي حملة»).
    جدول kz_events على السيرفر: تريجر على khzama_link_daily بيسجّل كل زيادة في عدد تبرعات رابط النهارده = تبرع جديد،
    ووقته بين القراية اللي قبلها (prev_at) والقراية دي (at) — الإضافة بتقرا كل ~2 دقيقة، فالدقة ~2 دقيقة. فلتر «من/لـ» بالدقيقة زي خزامى. */
@@ -16692,7 +16927,7 @@ function cpChartHTML(m){ if(!m||!m.ready||!m.all||!m.all.length) return ""; cons
   let h='<div class="cpch'+(o.chMin?" min":"")+'"><div class="cpch-h"><b>'+esc(L("التشارت","Chart"))+'</b><div class="cpch-ctl">'+
     '<span>'+esc(L("قسّم حسب","Group by"))+"</span>"+sel("cpChG",CPCH_G,cf.g)+'<span>'+esc(L("الرقم","Metric"))+"</span>"+sel("cpChM",CPCH_M,cf.m)+'<span>'+esc(L("الشكل","Type"))+"</span>"+sel("cpChT",CPCH_T,cf.t)+"</div>"+
     '<button class="cpch-min" data-a="cpChMin" aria-expanded="'+(o.chMin?"false":"true")+'">'+esc(o.chMin?L("كبّره ▾","Expand ▾"):L("صغّره ▴","Collapse ▴"))+"</button></div>";
-  if(!o.chMin) h+='<div class="cpch-note" id="cpChNote"></div><div class="cpch-leg" id="cpChLeg"></div><div class="cpch-box"><canvas id="cpChCv" role="img" aria-label="'+esc(L("تشارت الحملات","Campaigns chart"))+'"></canvas></div>';
+  if(!o.chMin) h+='<div class="cpch-note" id="cpChNote"></div><div class="cpch-leg" id="cpChLeg"></div><div class="cpch-box"><canvas id="cpChCv" role="img" aria-label="'+esc(L("تشارت الحملات","Campaigns chart"))+'"></canvas></div><div class="cpch-hint">'+esc(L("دوس على أي يوم أو حملة أو شخص في التشارت تشوف تفاصيله هنا.","Click any day, campaign or person in the chart to see its details here."))+'</div><div id="cpChDet"></div>';
   setTimeout(cpChDraw,0); return h+"</div>"; }
 function cpChLoad(){ if(window.Chart) return Promise.resolve(); if(CP._chLd) return CP._chLd;
   return CP._chLd=new Promise((res,rej)=>{ const s=document.createElement("script"); s.src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"; s.async=true; s.onload=()=>res(); s.onerror=()=>{ CP._chLd=null; rej(new Error("chart.js")); }; document.head.appendChild(s); }); }
@@ -16710,8 +16945,10 @@ function cpChDraw(){ const cv=document.getElementById("cpChCv"); if(!cv) return;
     lg.querySelectorAll(".cpch-li").forEach(b=>b.onclick=()=>{ const n=b.dataset.n; if(hid[n]) delete hid[n]; else hid[n]=1; cpChDraw(); }); }
   const cs=getComputedStyle(document.documentElement), tick=(cs.getPropertyValue("--ink-3")||"").trim()||"#9CA2CC", grid=(cs.getPropertyValue("--line")||"").trim()||"rgba(255,255,255,.08)", surf=(cs.getPropertyValue("--ground-0")||"").trim()||"#090C1C";
   const dLab=D.days.map(d=>{ const x=parseISO(d); return x.getDate()+" "+(x.getMonth()+1)+"/"; }).map(s=>s.replace(/\/$/,"")).map((s,i)=>{ const x=parseISO(D.days[i]); /* Dec 17 2026 (Mahmoud): التاريخ + اليوم في الأسبوع */ return [x.getDate()+"/"+(x.getMonth()+1), EN()?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"][x.getDay()]:["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"][x.getDay()]]; });
-  const click=n=>{ const e=ents.find(x=>x.n===n); if(!e||e.rest) return; if(cf.g==="camp"){ ACT.maOpen({dataset:{k:e.keys[0]}}); return; }
-    if(cf.g==="pl"){ CP.plats=[e.pl]; render(); return; } if(cf.g==="proj"){ CP.proj=n===L("من غير مشروع","No project")?"":n; render(); return; } };
+  /* Dec 20 2026 (Mahmoud): الدوس على يوم أو حملة أو شخص بيفتح تفاصيله تحت التشارت بدل ما ينقلك */
+  const selK=[m.cid,m.a,m.b,cf.g].join("|"); if(!CP._chSel||CP._chSel.k!==selK) CP._chSel={k:selK,d:null,n:null};
+  const pick=(d,n)=>{ const S0=CP._chSel; if(S0.d===d&&S0.n===n){ S0.d=null; S0.n=null; } else { S0.d=d; S0.n=n; } cpChDetDraw(); const el=document.getElementById("cpChDet"); if(el&&(S0.d!=null||S0.n!=null)) try{ el.scrollIntoView({behavior:"smooth",block:"nearest"}); }catch(e){} };
+  const click=n=>pick(null,n), clickDay=(i,n)=>pick(i,cf.g==="day"?null:(n==null?null:n));
   const base={responsive:true,maintainAspectRatio:false,animation:{duration:250},plugins:{legend:{display:false},tooltip:{rtl:true,textDirection:"rtl"}}};
   let cfg;
   const tTick={color:tick,maxRotation:0,autoSkip:true}, money=v=>fnum(v,0);
@@ -16725,14 +16962,14 @@ function cpChDraw(){ const cv=document.getElementById("cpChCv"); if(!cv) return;
         {type:"bar",label:L("الصرف","Spend"),data:SS.map(v=>Math.round(v)),backgroundColor:CPCH_MC.s,borderRadius:4,maxBarThickness:64,categoryPercentage:.92,barPercentage:.94,yAxisID:"y",order:2},
         {type:"bar",label:L("الإيراد","Revenue"),data:RR.map(v=>Math.round(v)),backgroundColor:CPCH_MC.r,borderRadius:4,maxBarThickness:64,categoryPercentage:.92,barPercentage:.94,yAxisID:"y",order:2},
         {type:"line",label:"ROAS",data:RO,borderColor:CPCH_MC.roas,backgroundColor:CPCH_MC.roas,borderWidth:2,pointRadius:3,pointHoverRadius:5,tension:.3,spanGaps:true,yAxisID:"y2",order:1}]},
-      options:Object.assign({},base,{interaction:{mode:"index",intersect:false},onClick:(ev,els)=>{ if(!byDay&&els[0]) click(labels[els[0].index]); },
+      options:Object.assign({},base,{interaction:{mode:"index",intersect:false},onClick:(ev,els)=>{ if(!els[0]) return; if(byDay) clickDay(els[0].index,null); else click(labels[els[0].index]); },
         plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>c.dataset.label+": "+(c.dataset.yAxisID==="y2"? (c.parsed.y==null?"—":c.parsed.y.toFixed(2)+"x") : fnum(c.parsed.y,0)+" "+C)}}},
         scales:{x:{reverse:true,ticks:tTick,grid:{display:false}},
           y:{position:"right",beginAtZero:true,ticks:{color:tick,callback:money},grid:{color:grid},title:{display:true,text:L("ريال","SAR"),color:tick}},
           y2:{position:"left",beginAtZero:true,ticks:{color:CPCH_MC.roas,callback:v=>v+"x"},grid:{display:false},title:{display:true,text:"ROAS",color:CPCH_MC.roas}}}})}; }
   else if(t==="col"){ const byDay=!single;
     cfg= byDay? {type:"bar",data:{labels:dLab,datasets:vis.map(e=>({label:e.n,data:e.ds.map(x=>{ const v=V(x); return v==null?null:+v.toFixed(2); }),backgroundColor:e.col,borderRadius:3,maxBarThickness:48,categoryPercentage:.92,barPercentage:.94}))},
-        options:Object.assign({},base,{interaction:{mode:"index",intersect:false},onClick:(ev,els)=>{ if(els[0]) click(vis[els[0].datasetIndex].n); },plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>c.dataset.label+": "+F(c.parsed.y)}}},
+        options:Object.assign({},base,{interaction:{mode:"index",intersect:false},onClick:(ev,els)=>{ if(!els[0]) return; const hit=cv.__cpChart&&cv.__cpChart.getElementsAtEventForMode(ev,"nearest",{intersect:true},false)[0]; clickDay(els[0].index, hit? vis[hit.datasetIndex].n : null); },plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>c.dataset.label+": "+F(c.parsed.y)}}},
           scales:{x:{reverse:true,ticks:tTick,grid:{display:false}},y:{position:"right",beginAtZero:true,ticks:{color:tick,callback:v=>cf.m==="roas"?v+"x":fnum(v,0)},grid:{color:grid}}}})}
       : {type:"bar",data:{labels:vis.map(e=>e.n),datasets:[{data:vis.map(e=>{ const v=V(e); return v==null?0:+v.toFixed(2); }),backgroundColor:vis.map(e=>e.col),borderRadius:4,maxBarThickness:90,categoryPercentage:.9,barPercentage:.92}]},
         options:Object.assign({},base,{onClick:(ev,els)=>{ if(els[0]) click(vis[els[0].index].n); },plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>F(c.parsed.y)}}},
@@ -16745,10 +16982,36 @@ function cpChDraw(){ const cv=document.getElementById("cpChCv"); if(!cv) return;
   else { const stk=t==="stack", area=t==="area";
     cfg={type:stk?"bar":"line",data:{labels:dLab,datasets:vis.map((e,j)=>({label:e.n,data:e.ds.map(x=>{ const v=V(x); return v==null?null:+v.toFixed(2); }),borderColor:e.col,backgroundColor:area?e.col+"55":e.col,fill:area?(j===0?"origin":"-1"):false,
         borderWidth:stk?0:2,borderDash:stk||area?[]:e.dash,pointRadius:area||D.days.length>14?0:3,pointHoverRadius:4,tension:.3,spanGaps:true,maxBarThickness:28}))},
-      options:Object.assign({},base,{interaction:{mode:"index",intersect:false},onClick:(ev,els)=>{ if(els[0]) click(vis[els[0].datasetIndex].n); },
+      options:Object.assign({},base,{interaction:{mode:"index",intersect:false},onClick:(ev,els)=>{ if(els[0]) clickDay(els[0].index,null); },
         plugins:{legend:{display:false},tooltip:{rtl:true,callbacks:{label:c=>c.dataset.label+": "+F(c.parsed.y)}}},
         scales:{x:{reverse:true,stacked:stk||area,ticks:{color:tick,maxRotation:0,autoSkip:true},grid:{display:false}},y:{position:"right",stacked:stk||area,beginAtZero:true,ticks:{color:tick,callback:v=>cf.m==="roas"?v+"x":fnum(v,0)},grid:{color:grid}}}})}; }
-  if(window.__cpCh){ try{ window.__cpCh.destroy(); }catch(e){} } try{ window.__cpCh=new Chart(cv,cfg); }catch(e){ console.warn("cpChart",e); } }
+  if(window.__cpCh){ try{ window.__cpCh.destroy(); }catch(e){} } try{ window.__cpCh=new Chart(cv,cfg); cv.__cpChart=window.__cpCh; cv.style.cursor="pointer"; }catch(e){ console.warn("cpChart",e); }
+  cpChDetDraw(); }
+/* لوحة تفاصيل التشارت: يوم (كل حملاته) أو حملة/شخص/مشروع/منصة (حملاته + يوم بيوم) أو الاتنين مع بعض */
+function cpChDetDraw(){ const el=document.getElementById("cpChDet"); if(!el) return; const m=CP._m, Sx=CP._chSel; if(!m||!m.ready||!Sx||(Sx.d==null&&Sx.n==null)){ el.innerHTML=""; return; }
+  const D=cpChData(m); if(!D){ el.innerHTML=""; return; } const cf=cpChCfg(), C=CURR[S.cfg.settings.currency]||"", conv=convClient(m.cid);
+  const inEnt=b=>{ if(Sx.n==null) return true; const n=cpChEnt(b,cf.g); return Sx.n===L("الباقي","Others")? D.top.indexOf(n)<0 : n===Sx.n; };
+  const idxs=Sx.d!=null? [Sx.d] : D.days.map((_,i)=>i), A={}, byDay=[];
+  idxs.forEach(i=>{ let ds=0,dr=0,dn=0; (D.dc[i]||[]).forEach(x=>{ if(!inEnt(x.b)) return; const k=x.b.pl+"|"+x.b.id; const a=A[k]||(A[k]={b:x.b,s:0,o:0,r:0}); a.s+=x.s; a.o+=x.o; a.r+=x.r; ds+=x.s; dr+=x.r; dn+=x.o; }); byDay.push({i:i,s:ds,r:dr,o:dn}); });
+  const rows=Object.values(A).sort((x,y)=>y.r-x.r||y.s-x.s), T=rows.reduce((t,x)=>{ t.s+=x.s; t.o+=x.o; t.r+=x.r; return t; },{s:0,o:0,r:0});
+  const ro=x=>x.s? (x.r/x.s).toFixed(2)+"x" : (x.r?"∞":"—"), mn=v=>fnum(Math.round(v),0), dl=i=>{ const x=parseISO(D.days[i]); return (EN()?["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]:["الأحد","الاتنين","التلات","الأربع","الخميس","الجمعة","السبت"])[x.getDay()]+" "+x.getDate()+"/"+(x.getMonth()+1); };
+  const gl=(CPCH_G.find(x=>x[0]===cf.g)||[])[1]||"";
+  let ttl=[]; if(Sx.d!=null) ttl.push(dl(Sx.d)); if(Sx.n!=null) ttl.push(Sx.n);
+  let h='<div class="cpd"><div class="cpd-h"><b>'+esc(L("تفاصيل ","Details: ")+ttl.join(" · "))+'</b><small>'+esc(Sx.d!=null? L("يوم كامل","Full day") : (dl(0)+" ← "+dl(D.days.length-1)))+'</small>';
+  if(Sx.d!=null&&Sx.n!=null) h+='<button class="cpd-x" data-cpd="d">'+esc(L("كل اليوم","Whole day"))+'</button><button class="cpd-x" data-cpd="n">'+esc(L("كل الفترة لـ ","Whole period: ")+Sx.n)+'</button>';
+  h+='<button class="cpd-x" data-cpd="x" aria-label="'+esc(L("اقفل","Close"))+'">✕</button></div>';
+  h+='<div class="cpd-k"><div><span>'+esc(L("الصرف","Spend"))+'</span><b>'+mn(T.s)+'</b></div><div><span>'+esc(L("الإيراد","Revenue"))+'</span><b>'+mn(T.r)+'</b></div><div><span>ROAS</span><b>'+ro(T)+'</b></div><div><span>'+esc(L(conv?"الطلبات":"التبرعات",conv?"Orders":"Donations"))+'</span><b>'+mn(T.o)+'</b></div><div><span>'+esc(L(conv?"تكلفة الطلب":"تكلفة التبرع","CPA"))+'</span><b>'+(T.o?mn(T.s/T.o):"—")+'</b></div></div>';
+  if(!rows.length) h+='<div class="cpd-e">'+esc(L("مفيش صرف ولا إيراد هنا.","No spend or revenue here."))+'</div>';
+  else { h+='<div class="cpd-t"><table><thead><tr><th>'+esc(L("الحملة","Campaign"))+'</th><th>'+esc(L("المنصة","Platform"))+'</th><th>'+esc(L("المشروع - الشخص","Project - person"))+'</th><th>'+esc(L("الصرف","Spend"))+'</th><th>'+esc(L("الإيراد","Revenue"))+'</th><th>ROAS</th><th>'+esc(L(conv?"طلبات":"تبرعات",conv?"Orders":"Don."))+'</th></tr></thead><tbody>';
+    rows.forEach(x=>{ const b=x.b; h+='<tr data-cpdk="'+esc(b.pl+"|"+b.id)+'"><td><b>'+esc(b.code||"—")+'</b></td><td>'+esc((platById(b.pl)||{}).name||b.pl)+'</td><td>'+esc([b.tagProj,b.tagWho].filter(Boolean).join(" - ")||"—")+'</td><td class="n">'+mn(x.s)+'</td><td class="n">'+mn(x.r)+'</td><td class="n'+(x.s&&x.r/x.s<((cpTh(m.cid)||{}).alarm||2)?" bad":"")+'">'+ro(x)+'</td><td class="n">'+mn(x.o)+'</td></tr>'; });
+    h+='</tbody></table></div><div class="cpd-f">'+esc(L("دوس على حملة تفتحها. الصرف من المنصات، والإيراد والتبرعات من ","Click a campaign to open it. Spend from the platforms, revenue from ")+(conv?"AppsFlyer وسلة":L("خزامى","Khzama")))+'.</div>'; }
+  if(Sx.d==null&&byDay.length>1){ h+='<div class="cpd-t"><table><thead><tr><th>'+esc(L("اليوم","Day"))+'</th><th>'+esc(L("الصرف","Spend"))+'</th><th>'+esc(L("الإيراد","Revenue"))+'</th><th>ROAS</th><th>'+esc(L(conv?"طلبات":"تبرعات",conv?"Orders":"Don."))+'</th></tr></thead><tbody>';
+    byDay.slice().reverse().forEach(x=>{ if(!x.s&&!x.r&&!x.o) return; h+='<tr data-cpdd="'+x.i+'"><td>'+esc(dl(x.i))+'</td><td class="n">'+mn(x.s)+'</td><td class="n">'+mn(x.r)+'</td><td class="n">'+ro(x)+'</td><td class="n">'+mn(x.o)+'</td></tr>'; });
+    h+='</tbody></table></div>'; }
+  el.innerHTML=h+'</div>';
+  el.querySelectorAll("[data-cpd]").forEach(b=>b.onclick=()=>{ const w=b.dataset.cpd; if(w==="x"){ Sx.d=null; Sx.n=null; } else if(w==="d") Sx.n=null; else Sx.d=null; cpChDetDraw(); });
+  el.querySelectorAll("[data-cpdk]").forEach(r=>r.onclick=()=>ACT.maOpen({dataset:{k:r.dataset.cpdk}}));
+  el.querySelectorAll("[data-cpdd]").forEach(r=>r.onclick=()=>{ Sx.d=+r.dataset.cpdd; cpChDetDraw(); }); }
 CHG.cpChG=v=>{ cpChCfg().g=v; CP._chHid={}; CP._chC=null; cpLaySave(); render(); };
 CHG.cpChM=v=>{ cpChCfg().m=v; cpLaySave(); cpChDraw(); };
 CHG.cpChT=v=>{ cpChCfg().t=v; cpLaySave(); cpChDraw(); };
@@ -16812,7 +17075,7 @@ function maRow(o){ const v=o.v, ro=cpRoas(v), pv=o.pv;
   const tap= bs? ' data-a="cpBTap" data-k="'+esc(bs.k)+'" data-n="'+esc(bs.n||"")+'" data-old="'+(bs.old==null?"":bs.old)+'"' : o.k? ' data-a="maOpen" data-k="'+esc(o.k)+'"' : "";
   return '<div class="ma-row'+(o.k||bs?" ma-tap":"")+(bOn?" ma-bon":"")+(o.theme?" ma-pth ma-pth-"+o.theme:"")+'"'+tap+(o.q?' data-q="'+esc(String(o.q).toLowerCase())+'"':"")+'><div class="ma-r1">'+(bs?'<i class="ma-bsel'+(bOn?" on":"")+'">'+(bOn?"✓":"")+"</i>":"")+(o.pick&&!bs?'<i class="ma-pick'+(o.pick.on?" on":"")+'" role="checkbox" aria-checked="'+(o.pick.on?"true":"false")+'" aria-label="'+esc(L("تحديد","Select"))+'" data-a="cpPick" data-l="'+(o.pick.l||"c")+'" data-k="'+esc(o.pick.k)+'">'+(o.pick.on?"✓":"")+"</i>":"")+(o.dot!=null?maStateDot(o.dot):"")+(o.pl?'<i class="ma-pl" style="background:'+((platById(o.pl)||{}).color||"#888")+'"></i>':"")+
     '<b class="ma-nm" title="'+esc(o.title||o.name)+'">'+esc(o.name)+"</b>"+(o.tag?'<span class="ma-tag">'+esc(o.tag)+"</span>":"")+'<span class="ma-sp"></span>'+(bs?"":(o.sw||""))+(o.k&&!bs?'<i class="ma-chv">'+maIco.chev+"</i>":"")+"</div>"+
-    '<div class="ma-r2 ma-r4">'+mt+"</div>"+(o.verdict||o.theme?'<div class="ma-vrow">'+(o.verdict||"")+(o.theme?'<span class="ma-plchip ma-plchip-'+o.theme+'">'+esc((platById(o.theme)||{}).name||o.theme)+"</span>":"")+"</div>":"")+(o.chips&&!bs?'<div class="ma-r3">'+o.chips+"</div>":"")+(o.sub?'<div class="ma-sub">'+esc(o.sub)+"</div>":"")+(o.par?'<div class="ma-parw">'+o.par+"</div>":"")+"</div>"; }
+    '<div class="ma-r2 ma-r4">'+mt+"</div>"+(o.verdict||o.theme?'<div class="ma-vrow">'+(o.verdict||"")+(o.theme?'<span class="ma-plchip ma-plchip-'+o.theme+'">'+esc((platById(o.theme)||{}).name||o.theme)+"</span>":"")+"</div>":"")+(o.chips&&!bs?'<div class="ma-r3">'+o.chips+"</div>":"")+(o.cx&&!bs?o.cx:"")+(o.sub?'<div class="ma-sub">'+esc(o.sub)+"</div>":"")+(o.par?'<div class="ma-parw">'+o.par+"</div>":"")+"</div>"; }
 /* ══ Dec 12 2026 — سقف كل حملة (العائد من آخر زيادة) + حملات مش بتصرف ميزانيتها ══
    rpc camp_capacity(client, 30 يوم, حد ROAS): الإيراد = a·صرف^b من الأيام اللي فاتت → العائد الحدّي والسقف (الصرف اللي آخر ريال فيه بيرجع الحد). */
 const CAPX={};
@@ -17045,7 +17308,7 @@ function maCampDetail(m,c,pad){ const pl=c.pl, st=c.st, mode=st&&st.budget_mode|
   const B={}; const h0=h; h="";
   B.metrics=maMetrics(c.v,pv,false,""); B.budget=bud?'<div class="ma-eds">'+bud+"</div>":"";   // الحملة دايماً بأرقامها كاملة (ديمان: من AppsFlyer + سلة)
   B.conv=(conv||convClient(m.cid))? cpConvCampHTML(m,c) : "";
-  B.cap=capDetailHTML(m.cid,c); B.sat=satDetailHTML(m.cid,c);
+  B.cap=capDetailHTML(m.cid,c); B.sat=satDetailHTML(m.cid,c); B.chg=cxCampDet(c);
   const pk=pl+"|"+c.id, pOpen=CP.paceIn&&CP.paceIn.k===pk;
   h+='<div class="ma-xrow"><button class="ma-xbtn'+(pOpen?" on":"")+'" data-a="cpPaceIn" data-k="'+esc(pk)+'" data-code="'+esc(c.code)+'">'+cpIco.chart+"<span>"+esc(L("سرعة الصرف والتقييم الكامل","Pacing & full stats"))+"</span><i>"+(pOpen?"▴":"▾")+"</i></button>"+
     '<button class="ma-xbtn'+(CP.logCamp&&CP.logCamp.k===pk?" on":"")+'" data-a="cpLog" data-k="'+esc(pk)+'" data-code="'+esc(c.code)+'">'+cpIco.clock+"<span>"+esc(L("سجل التعديلات","Change log"))+"</span><i>"+(CP.logCamp&&CP.logCamp.k===pk?"▴":"▾")+"</i></button></div>";
@@ -17054,7 +17317,7 @@ function maCampDetail(m,c,pad){ const pl=c.pl, st=c.st, mode=st&&st.budget_mode|
   B.tools=h; h="";
   h+='<div class="ma-sec">'+esc(L("المجموعات الإعلانية","Ad sets"))+' <small>'+sets.length+"</small></div>";
   if(sets.length){ h+='<div class="ma-list">'+sets.map(s=>maRow({k:"s|"+pl+"|"+c.id+"|"+s.id,bsel:s.st&&(mode==="ABO"||(mode!=="CBO"&&s.st.daily_budget!=null))?{k:cpBKey(pl,"adset",s.id),n:s.name,old:s.st.daily_budget}:null,name:s.name,v:s.v,pv:conv?null:m.pvIdx["s|"+s.id],dot:cpDayState(s,"adset",pl,m.next),spendOnly:conv,verdict:conv?"":maVerdict(s.v,tg,cpaRef),
-      sw:maSwitch(pl,"adset",s.id,s.name),chips:maSetChips(c,s)})).join("")+"</div>"; }
+      sw:maSwitch(pl,"adset",s.id,s.name),chips:maSetChips(c,s),cx:cxRowSet(pl,s)})).join("")+"</div>"; }
   else h+='<div class="ma-empty">'+esc(L("مفيش مجموعات صرفت في الفترة دي.","No ad sets spent in this period."))+"</div>";
   const extra=[]; Object.values(c.unmatched||{}).forEach(u=>extra.push(maRow({name:"⚠ "+L("لينكات «","Links «")+u.custom+L("» مش مربوطة بمجموعة","» not linked to an ad set"),v:u.v,sub:L("اربطها من الديسكتوب","Link it on desktop")})));
   if(c.loose.o||c.loose.r) extra.push(maRow({name:L("لينكات على الحملة كلها","Links for the whole campaign"),v:c.loose,sub:L("من غير Custom، والفيديو في أكتر من مجموعة","No Custom, video in several ad sets")}));
@@ -17071,6 +17334,7 @@ function maSetDetail(m,c,s,pad){ const pl=c.pl, sst=s.st, mode=c.st&&c.st.budget
   else if(sst&&sst.daily_budget!=null) eds.push(maEdit(pl,"adset",s.id,"budget",sst.daily_budget,"",s.name));
   if(sst&&sst.bid_type) eds.push(maEdit(pl,"adset",s.id,"bid",sst.bid,sst.bid_type,s.name)); else if(sst) eds.push('<div class="ma-ed is-ro"><span class="ma-edl">'+esc(L("المزايدة","Bid"))+'</span><span class="ma-edv"><small>'+esc(L("أقل تكلفة","Lowest cost"))+"</small></span></div>");
   h+=(conv?maMetrics(s.v,null,true,""):maMetrics(s.v,m.pvIdx["s|"+s.id],false,""))+(eds.length?'<div class="ma-eds">'+eds.join("")+"</div>":"");
+  h+=cxSetDet(pl,s);   /* Dec 19: آخر تعديل على المجموعة وأثره */
   const all=Object.values(s.ads).sort((x,y)=>y.v.s-x.v.s), rows=[];
   if(s.smart&&(s.smart.o||s.smart.r)){ const vids=all.filter(a=>!a.v.o&&!a.v.r), infs=[...new Set(vids.map(a=>a.inf).filter(Boolean))];
     const sv=Object.assign(cpZero(),{s:vids.reduce((u,a)=>u+a.v.s,0),o:s.smart.o,r:s.smart.r,approx:s.smart.approx});
@@ -17203,7 +17467,7 @@ ACT.aplNum=t=>{ const p=(APLX.rows||[]).find(x=>String(x.id)===t.dataset.id); if
   const n=Math.round(Number(String(v||"").replace(/[^\d.]/g,""))); if(v==null) return; if(!(n>0)){ toast(L("رقم مش صحيح","Invalid number"),1); return; } aplDecide(p.id,n); };
 function renderCampApp(){
   maPrefsInit();
-  const m=cpModel(); CP._m=m; srTick(); const cid=m.cid, conv=convClient(cid), pad=maPad(), C=CURR[S.cfg.settings.currency]||""; cpFocusApply(m);
+  const m=cpModel(); CP._m=m; srTick(); const cid=m.cid, conv=convClient(cid), pad=maPad(), C=CURR[S.cfg.settings.currency]||""; cpFocusApply(m); cxLoad();
   const cl=S.cfg.clients||[], anim=CP.manim; CP.manim=null;
   let h='<div class="ma'+(pad?" ma-pad":"")+'" id="maRoot">';
   const top=CP.mnav.length? CP.mnav[CP.mnav.length-1] : null;
@@ -17233,14 +17497,14 @@ function renderCampApp(){
     const tot=m.tot, ptot=m.ptot, tr=m.tr, tc=m.tc;
     const plName=CP.plats.length===1? ((platById(CP.plats[0])||{}).name||CP.plats[0]) : "";
     if(!tot.s&&!tot.r&&!tot.o){
-      h+='<div class="ma-nospend">'+esc(L("مفيش صرف","No spend")+(plName?L(" على "," on ")+plName:"")+" "+maPerLabel())+"</div>";
+      h+='<div class="ma-nospend">'+esc(L("مفيش صرف","No spend")+(plName?L(" على "," on ")+plName:"")+" "+maPerLabel())+"</div>"+cxCardHTML(m);
     } else {
       var SEC={k:"",c:""}, h0=h; h="";
       { const KS=cpKpis(m), LY=pad?cpLay():{}; if(LY.kpi!==false&&!(CP_MERGE&&!conv)){
       h+='<div class="ma-ks ma-k8'+(KS.length===12?" ma-k12":KS.length===10?" ma-k10":"")+(LY.kcols?' cpl-kc" style="--cpl-kc:'+LY.kcols:"")+'">'+KS.map(x=>'<div class="ma-k"><small>'+esc(pad?x.lb:(x.lbS||x.lb))+"</small><b>"+maN(x.cur==null?"—":x.fmt(x.cur))+(x.cur$&&x.cur!=null?"<small>"+esc(C)+"</small>":"")+"</b>"+
         (x.sub?'<em class="ma-ksub">'+esc(pad?x.sub:(x.subS||x.sub))+"</em>":(x.prev!==undefined&&x.prev!==null?maDelta(x.cur,x.prev,!!x.low):""))+
         (x.src?'<em class="ma-ksub ma-src">'+esc(x.src)+"</em>":"")+"</div>").join("")+"</div>"; } }
-      SEC.k=h; h=h0; SEC.c=cpPlatCards(m);
+      SEC.k=h+cxCardHTML(m); h=h0; SEC.c=cpPlatCards(m);   /* Dec 19: كارت «تعديلات النهارده» بعد كروت الأرقام */
     }
     if(conv) h+='<div class="ma-note">'+esc(L("الطلبات والإيراد الإجمالي من النظام + سلة — طلبات كل حملة من المنصة نفسها.","Total orders & revenue from System + Salla; each campaign's orders come from the platform."))+"</div>";
     const SC=SEC||{}; h+=secLayHTML(SC.k||"", SC.c||"", (tot.s||tot.r||tot.o)?cpChartHTML(m):"", kfHTML(m));
@@ -17256,7 +17520,7 @@ function renderCampApp(){
     list+=(CP.logAll?cpLogAllHTML():"")+
       (CP.bulk?'<div class="ma-bhint">'+esc(L("دوس على الحملات (CBO) اللي عايز تغيّر ميزانيتها — حملات ABO افتحها واختار الـ Ad sets","Tap CBO campaigns; open ABO campaigns to pick ad sets"))+"</div>":"");
     if(all>3||q) list+='<label class="ma-q"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="maQ" type="search" inputmode="search" autocomplete="off" placeholder="'+esc(L("دوّر بكود الحملة أو المشروع","Search code or project"))+'" value="'+esc(CP.mq||"")+'"></label>';
-    const mRow=c=>maRow({k:c.pl+"|"+c.id,pick:{k:c.pl+"|"+c.id,l:"c",on:CP.pick.has(c.pl+"|"+c.id)},bsel:c.st&&(c.st.budget_mode||"")!=="ABO"?{k:cpBKey(c.pl,"campaign",c.id),n:c.code,old:c.st.daily_budget}:null,q:c.code+" "+(c.tag||""),name:c.code,title:c.tag||"",v:c.v,pv:m.pvIdx["c|"+c.pl+"|"+c.code],dot:c.ds,pl:CP.plats.length===1?null:c.pl,verdict:maVerdict(c.v,m.tg,m.cpaRef),sw:maSwitch(c.pl,"campaign",c.id,c.code),chips:maCampChips(c),tag:c.tag||"",theme:c.pl})
+    const mRow=c=>maRow({k:c.pl+"|"+c.id,pick:{k:c.pl+"|"+c.id,l:"c",on:CP.pick.has(c.pl+"|"+c.id)},bsel:c.st&&(c.st.budget_mode||"")!=="ABO"?{k:cpBKey(c.pl,"campaign",c.id),n:c.code,old:c.st.daily_budget}:null,q:c.code+" "+(c.tag||""),name:c.code,title:c.tag||"",v:c.v,pv:m.pvIdx["c|"+c.pl+"|"+c.code],dot:c.ds,pl:CP.plats.length===1?null:c.pl,verdict:maVerdict(c.v,m.tg,m.cpaRef),sw:maSwitch(c.pl,"campaign",c.id,c.code),chips:maCampChips(c),tag:c.tag||"",theme:c.pl,cx:cxRowCamp(c)})
           .replace('class="ma-row ma-tap"','class="ma-row ma-tap'+(sel&&sel===c?" sel":"")+'"');
     list+='<div class="cp-lvlbar">'+cpLvlSeg()+"</div>"+cpFiltRow(LV)+cpPickBar();
     if(LV!=="c"){ const FR=cpFlatSort(cpFlatList(m,camps,LV,conv,q,top));

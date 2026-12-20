@@ -2499,3 +2499,17 @@ Mahmoud wanted the same idea as Meta's tabs: see every ad set or ad from every c
 - History: the first read of each client goes back to 2026-01-01 (once), then 30-day windows from the cursor and one full 30-day re-read a day (statuses / likes). Comments missing from a complete re-read become `gone` (kept).
 - Server: edge fn **tt-comments** (separate from gad-api, which is unchanged) — `/tiktok/comments` (push), `/requests`, `/result`, `/status`; auth = `api_keys` scope `ttc` (the extension key now carries `{khzama,ttc}`). Tables `tt_comments`, `tt_comment_req` (RLS: signed-in read; requests insert/cancel only). Heartbeat `docs sys/ttc_live`.
 - Hide/unhide: the site writes a request; the extension clicks TikTok's own Hide/Unhide on exactly that row (text + time + ad id, one match or nothing) and reports «done» only after re-reading the new status. Switch: `docs config/ttc {acts_on:true}` (turned on Dec 17 after Mahmoud's «موافق»).
+
+## 50b) أداء الحملات — آخر تعديل وأثره في صف الحملة + كارت «تعديلات النهارده» (Dec 19 2026)
+- تحت كل حملة سطر «آخر تعديل»: ميزانية أو حالة أو Target cost، القديم ← الجديد، ومن إمتى («من 3 س و 15 د»). جنبه المصدر: لو اتعمل على المنصة واتلقط من `camp_struct` بيتكتب «اتلقط»، ولو طلب من جادليتكس (`campchg/*`) بيتكتب اتنفذ / لسه ما اتنفذش / فشل.
+- الأثر: نفس عدد الساعات قبل وبعد التعديل، من ساعتين لـ 6 ساعات. الصرف من `camp_hourly`، والإيراد والتبرعات من `kz_events` (خزامى). ديمان صرف بس. مفيش purchases من المنصات.
+- كارت «تعديلات النهارده» على الإجمالي. الكود في بلوك `cx*` (`CX`, `cxLoad`, `cxAgo` …).
+
+## 51) التشارت في «أداء الحملات» — الدوس بيفتح التفاصيل (Dec 20 2026)
+- الدوس على أي يوم أو حملة أو شخص أو مشروع أو منصة في التشارت بيفتح لوحة «تفاصيل» تحت التشارت مباشرة (`#cpChDet` ← `cpChDetDraw()`)، بدل ما يفتح الحملة أو يغيّر الفلتر.
+- **يوم:** كل الحملات اللي صرفت أو جابت إيراد في اليوم ده: الصرف، الإيراد، ROAS، التبرعات، تكلفة التبرع، وجدول حملة بحملة (المنصة · المشروع - الشخص).
+- **حملة / شخص / مشروع / منصة:** حملاته في الفترة كلها، وتحتها جدول يوم بيوم. الدوس على يوم في الجدول ده بيفتح اليوم نفسه للعنصر ده.
+- **عمود يوم جوه تقسيم (أعمدة بالطول):** يوم + العنصر مع بعض، وفيه زرار «كل اليوم» و«كل الفترة لـ …».
+- الدوس على صف حملة بيفتحها (`ACT.maOpen`). الدوس على نفس العنصر تاني أو ✕ بيقفل اللوحة. الاختيار بيتمسح لما الفترة أو التقسيم يتغير (`CP._chSel`).
+- الأرقام: الصرف من المنصات، والإيراد والتبرعات من خزامى، أو AppsFlyer وسلة لديمان. البيانات من نفس `cpChData()`، اللي بقت بتشيل كمان `dc[i]` (حملات كل يوم).
+- اتجرّبت على ماك (أعمدة بالطول / بالعرض، تقسيم باليوم وبالشخص) وعلى موبايل 390.
