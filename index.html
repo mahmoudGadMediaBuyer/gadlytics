@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261220153557">
+<meta name="gad-build" content="20261221065740">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261220153557", last=0;
+(function(){ var B="20261221065740", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -13528,8 +13528,9 @@ ACT.pfRateOk=async t=>{ const id=t.dataset.id, ym=pfRange()[2], s=(document.quer
   try{ await Store.setDoc("reviews",r.id,r); S.reviews=(S.reviews||[]).filter(x=>x.id!==r.id).concat([r]); closeModal(); toast(L("اتحفظ التقييم","Rating saved")); render(); }catch(e){ toast(L("مااتحفظش — التقييمات للمدراء (Editor) بس","Didn't save — ratings need Editor access"),true); } };
 
 /* ══════════════════ التقارير الأسبوعية والشهرية ══════════════════ */
-S.rp={client:"",period:"lastweek",from:"",to:"",grain:"day",plats:[],sec:{kpi:1,trend:1,per:1,plat:1,camp:1,cr:1,tasks:1,plan:1,notes:1},notes:"",ai:"",aiBusy:false};
+S.rp={client:"",period:"lastweek",from:"",to:"",grain:"day",plats:[],day:"",sec:{pk:1,kpi:1,trend:1,per:1,plat:1,camp:1,cr:1,tasks:1,plan:1,notes:1},notes:"",ai:"",aiBusy:false};
 function rpRange(){ const t=todayISO(), d=parseISO(t), dow=d.getDay(), p=S.rp.period;
+  if(p==="today") return [t,t]; if(p==="yesterday"){ const y=addDays(t,-1); return [y,y]; } if(p==="day"){ const x=S.rp.day||addDays(t,-1); return [x,x]; }
   if(p==="thisweek") return [addDays(t,-dow),t]; if(p==="lastweek"){ const e=addDays(t,-dow-1); return [addDays(e,-6),e]; }
   if(p==="thismonth") return [t.slice(0,8)+"01",t]; if(p==="lastmonth"){ const x=new Date(d.getFullYear(),d.getMonth()-1,1), ym=iso(x).slice(0,7); return [ym+"-01",monthEnd(ym)]; }
   return [S.rp.from||addDays(t,-6),S.rp.to||t]; }
@@ -13577,6 +13578,7 @@ function rpHTML(D){
   const C=CURR[S.cfg.settings.currency]||"", sc=S.rp.sec, cu=D.cur, pv=D.prev, ro=cu.spend?cu.revenue/cu.spend:null, pro=pv.spend?pv.revenue/pv.spend:null;
   const cpa=cu.orders?cu.spend/cu.orders:null, pcpa=pv.orders?pv.spend/pv.orders:null;
   let h='<div class="rp"><div class="rp-hd"><div><div class="rp-k">'+esc(L("تقرير أداء","Performance report"))+'</div><div class="rp-t">'+esc(D.client?D.client.name:L("كل العملاء","All clients"))+'</div><div class="rp-s">'+esc(fdate(D.a)+" — "+fdate(D.b)+((S.rp.plats||[]).length?" · "+S.rp.plats.map(id=>platById(id).name).join(" + "):""))+"</div></div><div class=\"rp-brand\">GADLYTICS</div></div>";
+  if(sc.pk!==0) h+=rpPkHTML(C);
   const MET=(S.rp.met||rpMetGet()).map(k=>RP_MET.find(m=>m[0]===k)).filter(Boolean), dc=rpDer(cu), dp=rpDer(pv);
   if(sc.kpi) h+='<div class="rp-kpis">'+MET.map(m=>[L(m[1],m[2]),rpFmt(dc[m[0]],m[3],C),rpDelta(dc[m[0]],dp[m[0]],!!m[4])])
     .map(k=>'<div class="rp-kpi"><div>'+esc(k[0])+"</div><b>"+esc(k[1])+"</b>"+k[2]+"</div>").join("")+'</div><div class="rp-note">'+esc(L("النسب مقارنة بالفترة اللي قبلها بنفس الطول.","Changes compare with the previous period of the same length."))+"</div>";
@@ -13651,6 +13653,53 @@ function renderMonth(){ const C=CURR[S.cfg.settings.currency]||""; if(MO.rows&&M
 CHG.moBud=v=>{ S.cfg.settings.month=Object.assign({},S.cfg.settings.month,{budget:+v>0?+v:null}); saveCfg(); render(); };
 CHG.moRev=v=>{ S.cfg.settings.month=Object.assign({},S.cfg.settings.month,{rev:+v>0?+v:null}); saveCfg(); render(); };
 
+/* ═══ Dec 21 2026 (Mahmoud: «في صفحة التقارير احدد الأمس أو يوم معين، وافلتر بالمنصة، ويكون فيه كروت زي أداء الحملات — عندي تقارير يومية
+   بعبيها على Airtable. وعلى ميتا الكليكس = Outbound clicks، وعلى سناب وتيك توك = Destination clicks») ═══
+   الداتا: ad_daily مباشرة (نفس قراية «أداء الحملات» exFetch) للفترة + الفترة اللي قبلها بنفس الطول. الصرف/الظهور/النقرات من المنصات،
+   التبرعات والإيراد من خزامى بنفس توزيع «أداء الحملات» (cpBuild — لينكات خزامى بكود حملة بس). مفيش purchases من المنصات.
+   النقرات: ميتا = outbound_clicks (camp-refresh v6 من Dec 21؛ أيام قبلها مفيهاش → link_clicks)، سناب = swipes (اللي في clicks)، تيك توك = clicks (Destination). */
+const RPL={key:"",cur:null,prev:null,busy:false,err:""};
+function rpClk(r){ const p=r.platform; if(p==="meta") return r.outbound_clicks!=null? (+r.outbound_clicks||0) : (+r.link_clicks||0);
+  if(p==="snap"||p==="tiktok") return +r.clicks||0; return +r.link_clicks>0? +r.link_clicks : (+r.clicks||0); }
+function rpPkLoad(){ const [a,b]=rpRange(), cid=S.rp.client||S.ws; if(!cid||!(window.SUPA_DB&&SUPA_DB.client)) return;
+  const len=diffDays(a,b)+1, pa=addDays(a,-len), pb=addDays(a,-1), k=cid+"|"+a+"|"+b;
+  if(RPL.key===k&&(RPL.cur||RPL.busy||RPL.err)) return;
+  RPL.key=k; RPL.busy=true; RPL.err=""; RPL.cur=RPL.prev=null;
+  Promise.all([exFetch(a,b,cid),exFetch(pa,pb,cid).catch(()=>null)]).then(r=>{ if(RPL.key!==k) return; RPL.cur=r[0]; RPL.prev=r[1]; })
+    .catch(e=>{ if(RPL.key===k) RPL.err=(e&&e.message)||String(e); })
+    .finally(()=>{ if(RPL.key===k){ RPL.busy=false; if(S.view==="reports") render(); } }); }
+function rpPkModel(rows){ if(!rows) return null; CP.map=CP.map||{};
+  const sel=S.rp.plats||[], pls=PAIDP().filter(p=>!sel.length||sel.indexOf(p)>=0), P={}, z=()=>({s:0,imp:0,clk:0,o:0,r:0,n:0,at:""});
+  pls.forEach(p=>P[p]=z());
+  rows.forEach(r=>{ const x=P[r.platform]; if(!x||r.level!=="ad") return; x.s+=+r.spend||0; x.imp+=+r.impressions||0; x.clk+=rpClk(r); if(r.pulled_at>x.at) x.at=r.pulled_at; });
+  const T=cpBuild(rows); pls.forEach(p=>Object.values((T[p]||{}).camps||{}).forEach(c=>{ P[p].o+=c.v.o||0; P[p].r+=c.v.r||0; if((c.v.s||0)>0) P[p].n++; }));
+  const tot=z(); pls.forEach(p=>{ ["s","imp","clk","o","r","n"].forEach(k=>tot[k]+=P[p][k]); });
+  return {pls:pls,P:P,tot:tot}; }
+function rpPkDer(v){ const d=(a,b)=>b? a/b : null; return {s:v.s,o:v.o,r:v.r,roas:d(v.r,v.s),cpa:d(v.s,v.o),aov:d(v.r,v.o),n:v.n,imp:v.imp,clk:v.clk,ctr:d(v.clk*100,v.imp),cpc:d(v.s,v.clk),cpm:d(v.s*1000,v.imp)}; }
+const RP_PK=[["s","الصرف","Spend","cur"],["o","التبرعات","Donations","n"],["r","الإيراد","Revenue","cur"],["roas","ROAS","ROAS","x"],["cpa","تكلفة التبرع","Cost / donation","cur1",1],["aov","متوسط التبرع","Avg donation","cur"],
+  ["n","عدد الحملات","Campaigns","n"],["imp","الظهور","Impressions","n"],["clk","النقرات","Clicks","n"],["ctr","CTR","CTR","pct"],["cpc","CPC","CPC","cur2",1],["cpm","CPM","CPM","cur1",1]];
+const RP_PL_CLK={meta:["Outbound clicks","Outbound clicks"],snap:["Swipe ups (Destination)","Swipe ups (Destination)"],tiktok:["Clicks (Destination)","Clicks (Destination)"]};
+function rpPkHTML(C){ rpPkLoad(); const [a,b]=rpRange(), conv=convClient(S.rp.client||S.ws);
+  const lb=m=> conv&&m[0]==="o"? L("الطلبات","Orders") : conv&&m[0]==="cpa"? L("تكلفة الطلب","Cost / order") : conv&&m[0]==="aov"? L("متوسط الطلب","Avg order") : L(m[1],m[2]);
+  let h='<div class="rp-sec"><h3>'+esc(a===b? L("أرقام ","Numbers · ")+fdate(a)+(a===todayISO()?L(" (لحد دلوقتي)"," (so far)"):L(" · يوم كامل"," · full day")) : L("أرقام المنصات","Platform numbers"))+"</h3>";
+  if(RPL.err) return h+'<div class="rp-note">'+esc(L("مقدرتش أقرا الأرقام: ","Couldn't load: ")+RPL.err)+"</div></div>";
+  const M=rpPkModel(RPL.cur); if(!M) return h+'<div class="rp-note">'+esc(L("بيحمّل…","Loading…"))+"</div></div>";
+  const MP=rpPkModel(RPL.prev), dc=rpPkDer(M.tot), dp=MP? rpPkDer(MP.tot) : {};
+  h+='<div class="rp-kpis" style="grid-template-columns:repeat(6,1fr)">'+RP_PK.map(m=>'<div class="rp-kpi"><div>'+esc(lb(m))+"</div><b>"+esc(rpFmt(dc[m[0]],m[3],m[3]==="cur"||m[3]==="cur1"?C:""))+"</b>"+(m[0]==="n"?"":rpDelta(dc[m[0]],dp[m[0]],!!m[4]))+"</div>").join("")+"</div>";
+  const cols=RP_PK.filter(m=>m[0]!=="aov");
+  h+='<div style="overflow-x:auto;max-width:100%"><table class="rp-tb" style="margin-top:12px"><tr><th>'+esc(L("المنصة","Platform"))+"</th>"+cols.map(m=>"<th>"+esc(lb(m))+"</th>").join("")+"</tr>"+
+    M.pls.map(p=>{ const d=rpPkDer(M.P[p]); return "<tr><td>"+esc(platById(p).name)+"</td>"+cols.map(m=>"<td>"+rpFmt(d[m[0]],m[3])+"</td>").join("")+"</tr>"; }).join("")+
+    (M.pls.length>1?'<tr style="font-weight:800;background:#F4F6FC"><td>'+esc(L("الإجمالي","Total"))+"</td>"+cols.map(m=>"<td>"+rpFmt(dc[m[0]],m[3])+"</td>").join("")+"</tr>":"")+"</table></div>";
+  const fr=M.pls.map(p=>platById(p).name+" "+(M.P[p].at? cpHM(Date.parse(M.P[p].at)) : "—")).join(" · ");
+  h+='<div class="rp-note">'+esc(L("النقرات: ","Clicks: ")+M.pls.filter(p=>RP_PL_CLK[p]).map(p=>platById(p).name+" = "+RP_PL_CLK[p][0]).join(" · "))+"</div>"+
+    '<div class="rp-note">'+esc(L("الصرف والظهور والنقرات من المنصات، والتبرعات والإيراد من "+(conv?"AppsFlyer وسلة":"خزامى")+" (نفس أرقام «أداء الحملات»). آخر تحديث للمنصات: ","Spend, impressions and clicks from the platforms; donations and revenue from Khzama. Last platform update: ")+fr)+"</div>"+
+    (MP?'<div class="rp-note">'+esc(L("النسب مقارنة بـ"+(a===b?"اليوم اللي قبله":"الفترة اللي قبلها بنفس الطول")+".","Changes vs the previous period."))+"</div>":"")+"</div>";
+  return h; }
+ACT.rpCopyPk=async()=>{ const M=rpPkModel(RPL.cur); if(!M) return toast(L("الأرقام لسه بتحمّل","Still loading"),true);
+  const [a,b]=rpRange(), cols=RP_PK.filter(m=>m[0]!=="aov"), f=(v,t)=>v==null||!isFinite(v)?"":t==="x"?v.toFixed(2):t==="pct"?v.toFixed(2):t==="cur2"?v.toFixed(2):t==="cur1"?v.toFixed(1):String(Math.round(v));
+  const lines=[[L("التاريخ","Date"),L("المنصة","Platform")].concat(cols.map(m=>L(m[1],m[2]))).join("\t")];
+  M.pls.forEach(p=>{ const d=rpPkDer(M.P[p]); lines.push([a===b?a:a+" → "+b,platById(p).name].concat(cols.map(m=>f(d[m[0]],m[3]))).join("\t")); });
+  try{ await navigator.clipboard.writeText(lines.join("\n")); toast(L("اتنسخ — الصقه في Airtable","Copied — paste it into Airtable")); }catch(e){ toast(L("مقدرتش أنسخ","Couldn't copy"),true); } };
 function renderReports(){
   const modeBar='<div class="seg" style="margin-bottom:14px">'+[["custom",L("تقرير مخصص","Custom report")],["weekly",L("الملخص الأسبوعي الجاهز","Ready weekly summary")],["month",L("الشهر والمواسم","Month & seasons")]].map(x=>'<button class="'+((S.rp.mode||"custom")===x[0]?"on":"")+'" data-a="rpMode" data-m="'+x[0]+'">'+esc(x[1])+"</button>").join("")+"</div>";
   if(S.rp.mode==="weekly"&&!isClient()) return modeBar+renderWeekly();
@@ -13661,16 +13710,17 @@ function renderReports(){
   if(S.ws&&S.rp.client!==S.ws&&clientById(S.ws)) S.rp.client=S.ws;
   let h=(isClient()?"":modeBar)+'<div class="rp-grid"><div class="card rp-ctl"><div class="dw-st">'+esc(L("إعداد التقرير","Report setup"))+"</div>"+
     '<div class="dw-f1"><label>'+esc(L("العميل","Client"))+'</label><select class="sel" data-c="rpC">'+clientOpts(S.rp.client,isClient()?null:L("كل العملاء","All clients"))+"</select></div>"+
-    '<div class="dw-f1"><label>'+esc(L("الفترة","Period"))+'</label><select class="sel" data-c="rpP">'+selOpts([["lastweek","الأسبوع اللي فات","Last week"],["thisweek","الأسبوع ده","This week"],["lastmonth","الشهر اللي فات","Last month"],["thismonth","الشهر ده","This month"],["custom","مدة مخصصة","Custom"]],S.rp.period)+"</select></div>"+
-    (S.rp.period==="custom"?'<div class="dw-row"><input class="inp" type="date" data-c="rpF" value="'+esc(a)+'"><input class="inp" type="date" data-c="rpT" value="'+esc(b)+'"></div>':"")+
+    '<div class="dw-f1"><label>'+esc(L("الفترة","Period"))+'</label><select class="sel" data-c="rpP">'+selOpts([["yesterday","امبارح","Yesterday"],["today","النهارده","Today"],["day","يوم معين","A specific day"],["lastweek","الأسبوع اللي فات","Last week"],["thisweek","الأسبوع ده","This week"],["lastmonth","الشهر اللي فات","Last month"],["thismonth","الشهر ده","This month"],["custom","مدة مخصصة","Custom"]],S.rp.period)+"</select></div>"+
+    (S.rp.period==="day"?'<div class="dw-row"><input class="inp" type="date" data-c="rpDay" max="'+todayISO()+'" value="'+esc(a)+'"></div>':"")+(S.rp.period==="custom"?'<div class="dw-row"><input class="inp" type="date" data-c="rpF" value="'+esc(a)+'"><input class="inp" type="date" data-c="rpT" value="'+esc(b)+'"></div>':"")+
     '<div class="dw-f1"><label>'+esc(L("عرض الأرقام","Break down by"))+'</label><span class="seg rp-gr">'+RP_GRAINS.map(g=>'<button class="'+(S.rp.grain===g[0]?"on":"")+'" data-a="rpG" data-g="'+g[0]+'">'+esc(L(g[1],g[2]))+"</button>").join("")+"</span></div>"+
     '<div class="dw-f1"><label>'+esc(L("المنصة","Platform"))+'</label><div class="chips"><button class="chip'+(S.rp.plats.length?"":" on")+'" data-a="rpPl" data-id="">'+esc(L("الكل","All"))+"</button>"+
       S.cfg.platforms.filter(p=>!isAcct(p.id)).map(p=>'<button class="chip'+(S.rp.plats.indexOf(p.id)>=0?" on":"")+'" data-a="rpPl" data-id="'+p.id+'"><i class="sw" style="background:'+p.color+'"></i>'+esc(p.name)+"</button>").join("")+"</div></div>"+
-    '<div class="dw-f1"><label>'+esc(L("الأقسام","Sections"))+'</label><div class="ch-mems">'+[["kpi","الأرقام الأساسية","Key numbers"],["trend","الاتجاه","Trend"],["per","جدول الفترات","Period table"],["plat","المنصات","Platforms"],["camp","الحملات","Campaigns"],["cr","الكريتيفات","Creatives"],["plan","الميديا بلان","Media plan"],["tasks","اللي اتنفذ","Work done"],["notes","ملاحظات","Notes"]]
+    '<div class="dw-f1"><label>'+esc(L("الأقسام","Sections"))+'</label><div class="ch-mems">'+[["pk","كروت المنصات (زي أداء الحملات)","Platform cards"],["kpi","الأرقام الأساسية","Key numbers"],["trend","الاتجاه","Trend"],["per","جدول الفترات","Period table"],["plat","المنصات","Platforms"],["camp","الحملات","Campaigns"],["cr","الكريتيفات","Creatives"],["plan","الميديا بلان","Media plan"],["tasks","اللي اتنفذ","Work done"],["notes","ملاحظات","Notes"]]
       .map(x=>'<label class="ch-mem"><input type="checkbox" data-c="rpSec" data-k="'+x[0]+'"'+(sc[x[0]]?" checked":"")+"><span>"+esc(L(x[1],x[2]))+"</span></label>").join("")+"</div></div>"+
     '<div class="dw-f1"><label>'+esc(L("الأرقام اللي تظهر","Metrics to show"))+'</label><div class="chips">'+RP_MET.map(m=>'<button class="chip'+((S.rp.met||rpMetGet()).indexOf(m[0])>=0?" on":"")+'" data-a="rpMet" data-k="'+m[0]+'">'+esc(L(m[1],m[2]))+"</button>").join("")+"</div></div>"+
     (isClient()?"":'<div class="dw-f1"><label>'+esc(L("ملاحظات للعميل","Notes for the client"))+'</label><textarea class="inp" data-c="rpN" rows="4">'+esc(S.rp.notes||"")+"</textarea></div>"+
       '<button class="btn btn-s" data-a="rpAi"'+(S.rp.aiBusy?" disabled":"")+">✨ "+esc(S.rp.aiBusy?L("بيكتب…","Writing…"):L("اكتب خلاصة بالذكاء الاصطناعي","Write an AI summary"))+"</button>")+
+    '<button class="btn" data-a="rpCopyPk" style="margin-bottom:8px">⧉ '+esc(L("انسخ أرقام المنصات (للـ Airtable)","Copy platform numbers (for Airtable)"))+"</button>"+
     '<div class="rp-btns"><button class="btn btn-p" data-a="rpDl">⬇ '+esc(L("تنزيل التقرير","Download report"))+'</button><button class="btn" data-a="rpMail">✉ '+esc(L("ابعته بالإيميل","Email it"))+"</button></div>"+
     '<div class="hint" style="line-height:1.7">'+esc(L("التنزيل بيطلع ملف HTML متنسق — افتحه واطبعه «Save as PDF». الإيميل بيفتح برنامج الإيميل عندك بالملخص جاهز، وأرفق فيه الملف.","Download gives a formatted HTML file — open it and print “Save as PDF”. Email opens your mail app with the summary ready; attach the file."))+"</div></div>"+
     '<div class="rp-prev">'+rpHTML(rpData())+"</div></div>";
@@ -13679,7 +13729,7 @@ function renderReports(){
 CHG.rpC=v=>{ S.rp.client=v; S.rp.ai="";
   /* تغيير العميل من التقرير = تغيير العميل المختار فوق (عشان أرقامه تتحمّل) */
   if(!isClient()&&v!==(S.ws||"")){ S.ws=v||null; lsSet("gad.ws",v||"*"); S.f.clients=[]; return refresh(); }
-  render(); }; CHG.rpP=v=>{ S.rp.period=v; S.rp.ai=""; refresh(); }; CHG.rpF=v=>{ S.rp.from=v; refresh(); }; CHG.rpT=v=>{ S.rp.to=v; refresh(); };
+  render(); }; CHG.rpP=v=>{ S.rp.period=v; S.rp.ai=""; refresh(); }; CHG.rpF=v=>{ S.rp.from=v; refresh(); }; CHG.rpDay=v=>{ if(v){ S.rp.day=v; S.rp.ai=""; refresh(); } }; CHG.rpT=v=>{ S.rp.to=v; refresh(); };
 ACT.rpMet=t=>{ const k=t.dataset.k, a=(S.rp.met||rpMetGet()).slice(), i=a.indexOf(k); if(i>=0){ if(a.length>1) a.splice(i,1); } else a.push(k);
   S.rp.met=RP_MET.map(m=>m[0]).filter(x=>a.indexOf(x)>=0); try{ localStorage.setItem("gad.rpMet",JSON.stringify(S.rp.met)); }catch(e){} render(); };
 ACT.rpG=t=>{ S.rp.grain=t.dataset.g; render(); };
@@ -15148,10 +15198,16 @@ function cpModel(){
   /* Dec 3 2026: the top numbers count EVERY campaign of the period — a paused campaign whose donations / orders land today is
      still in the total. «شغالة بس» / «صارفة بس» / the status filter only choose which rows are listed (m.hid = what they hide). */
   all.forEach(c=>{ cpAdd(tot,c.v); const pv=pvIdx["c|"+c.pl+"|"+c.code]; if(pv) cpAdd(ptot,pv); const bb=cpActive(c.st)? campBudget(c) : null; if(bb) bud+=+bb; });
+  /* Dec 21 2026 (Mahmoud: «في خزامى MGG 245 تبرع + البايو 375 + EEB … وانت هنا عاملها غلط»): الإجمالي فوق = لينكات الحملات + لينكاته
+     اللي من غير حملة (البايو / الكومنتات / DM — نفس أكواد «هدف الموسم» sgCfg().codes). بتتحسب بس لما مفيش فلتر منصة ولا مشروع. */
+  const extra={o:0,r:0}, pextra={o:0,r:0};
+  if(!convClient(cid)&&!CP.plats.length&&!CP.proj&&typeof sgCfg==="function"&&sgCfg().client===cid){ const cs=sgCfg().codes||[];
+    const ex=(rows,t,x)=>((rows&&rows.kz)||[]).forEach(k=>{ if(k.camp_no||cs.indexOf(k.code)<0) return; const o=+k.donations||0, r=+k.amount||0; t.o+=o; t.r+=r; x.o+=o; x.r+=r; });
+    ex(cur,tot,extra); ex(prv,ptot,pextra); }
   const hid={n:0,s:0,o:0,r:0}; all.forEach(c=>{ if(camps.indexOf(c)<0&&((c.v.o||0)>0||(c.v.r||0)>0)){ hid.n++; hid.s+=c.v.s||0; hid.o+=c.v.o||0; hid.r+=c.v.r||0; } });
   const tr=cpRoas(tot), tc=cpCpa(tot);
   const setsOf=(c,pl)=>Object.values(c.sets).map(s=>{ s.st=cpStatus("adset",s.id,pl); return s; }).filter(s=>s.v.s||s.v.o||cpActive(s.st)).sort((x,y)=>y.v.s-x.v.s);
-  return Object.assign(m,{M:M,PV:PV,pvIdx:pvIdx,haveStruct:haveStruct,next:next,projs:projs,camps:camps,all:all,hid:hid,campBudget:campBudget,tot:tot,ptot:ptot,bud:bud,tr:tr,tc:tc,cpaRef:tc,
+  return Object.assign(m,{M:M,PV:PV,pvIdx:pvIdx,haveStruct:haveStruct,next:next,projs:projs,camps:camps,all:all,hid:hid,campBudget:campBudget,tot:tot,ptot:ptot,extra:extra,bud:bud,tr:tr,tc:tc,cpaRef:tc,
     nOn:all.filter(c=>c.ds==="on").length, nOff:all.filter(c=>c.ds==="off").length, setsOf:setsOf}); }
 /* Dec 15 2026 (Mahmoud, شبه «أداء المنصات والمصادر» في تصميم خزامى): تحت الإجمالي كارت لكل منصة (الصرف · الإيراد · ROAS ·
    التبرعات · تكلفة التبرع، والسهم مقابل الفترة اللي قبلها) + كارت «مصادر من غير صرف» (البايو · الكومنتات · الرسايل من خزامى).
@@ -18890,7 +18946,9 @@ async function sgLoad(force){ if(SG.busy||!(window.SUPA_DB&&SUPA_DB.client)) ret
   try{ if(!SG.cfg){ try{ SG.cfg=(await RT.get("config/seasongoal"))||{}; }catch(e){ SG.cfg={}; } }
     const c=sgCfg(), to=sgToday()<c.end?sgToday():c.end;
     if(sgToday()<c.start) SG.rows=[];
-    else{ const r=await SUPA_DB.client.rpc("gad_season_daily",{p_client:c.client,p_from:c.start,p_to:to,p_prefixes:c.prefixes,p_codes:c.codes}); if(r.error) throw r.error; SG.rows=r.data||[]; }
+    else{ const args={p_client:c.client,p_from:c.start,p_to:to,p_prefixes:c.prefixes,p_codes:c.codes};
+      const [r,sp]=await Promise.all([SUPA_DB.client.rpc("gad_season_daily",args), SUPA_DB.client.rpc("gad_season_split",args).then(x=>x,e=>({error:e}))]);
+      if(r.error) throw r.error; SG.rows=r.data||[]; SG.split=sp&&!sp.error? (sp.data||[]) : null; }
     SG.at=Date.now();
   }catch(e){ console.warn("season bar",e); SG.at=Date.now(); }
   SG.busy=false; try{ sgMount(); }catch(e){}
@@ -18910,19 +18968,62 @@ function sgTrack(kind,val,goal,exp,label,sub){
     (sub?'<div class="sg-sub">'+sub+"</div>":"")+"</div>"; }
 function sgPct(p){ /* Dec 10 (طلبه): النسبة بالظبط — مايتقرّبش لـ 0.0% لما الرقم صغير */
   p=+p||0; if(p<=0) return "0"; const d=p>=10?2:p>=1?2:Math.min(6,Math.max(2,1-Math.floor(Math.log10(p))+1)); return p.toFixed(d); }
+/* Dec 21 2026 (Mahmoud: «فوق شريط الهدف: الساعة دلوقتي والتاريخ الميلادي والهجري واليوم، والصلاة الجاية بعد كام دقيقة — تتحدّث لوحدها»).
+   كله على الجهاز: الوقت بتوقيت الرياض، الهجري أم القرى (Intl)، المواقيت من prTimes (نفس صفحة «مواقيت الصلاة»). بيتحدّث كل 15 ثانية من غير render.
+   المدينة: مكة افتراضياً — الدوس على اسمها بيلف على مدن PR_CITIES (محفوظ في gad.prCity2). */
+const SG_MK=Math.max(0,PR_CITIES.findIndex(c=>c.en==="Makkah"));   /* Dec 21: مكة افتراضياً (طلبه) */
+function sgCityI(){ const v=localStorage.getItem("gad.prCity2"), i=v==null?SG_MK:+v; return i>=0&&i<PR_CITIES.length?i:SG_MK; }
+function sgCity(){ return PR_CITIES[sgCityI()]; }
+function sgClockParts(){ const now=new Date(), tz="Asia/Riyadh", f=o=>{ try{ return new Intl.DateTimeFormat("ar-SA-u-nu-latn",Object.assign({timeZone:tz},o)).format(now); }catch(e){ return ""; } };
+  const tm=f({hour:"numeric",minute:"2-digit",hour12:true}), wd=f({weekday:"long"}), gr=f({day:"numeric",month:"long",year:"numeric"}).replace(/\s*م$/,"")+" م";
+  let hj="", hm=0; try{ hj=new Intl.DateTimeFormat("ar-SA-u-ca-islamic-umalqura-nu-latn",{timeZone:tz,day:"numeric",month:"long",year:"numeric"}).format(now);
+    hm=+new Intl.DateTimeFormat("en-u-ca-islamic-umalqura-nu-latn",{timeZone:tz,month:"numeric"}).format(now); }catch(e){}
+  const c=sgCity(), rh=new Date(now.getTime()+3*3600e3), day=rh.toISOString().slice(0,10), h=rh.getUTCHours()+rh.getUTCMinutes()/60;   /* بالدقيقة — نفس الساعة اللي ظاهرة */
+  const fri=rh.getUTCDay()===5, ram=hm===9, T=prTimes(day,c.lat,c.lng,ram);
+  const P=[["fajr","الفجر"],["dhuhr",fri?"الجمعة":"الظهر"],["asr","العصر"],["maghrib",ram?"المغرب (الإفطار)":"المغرب"],["isha","العشاء"]];
+  let nx=P.map(p=>({n:p[1],t:T[p[0]]})).find(p=>p.t>h);
+  if(!nx){ const t2=prTimes(addDays(day,1),c.lat,c.lng,ram); nx={n:"الفجر",t:t2.fajr+24}; }
+  const m=Math.max(0,Math.ceil((nx.t-h)*60)), hh=Math.floor(m/60), mm=m%60;
+  const left=m<1?"دلوقتي":hh?("بعد "+hh+" س"+(mm?" و "+mm+" د":"")):("بعد "+mm+" دقيقة");
+  return {tm:tm,wd:wd,gr:gr,hj:hj?hj.replace(/\s*هـ$/,"")+" هـ":"",city:c.n,pn:nx.n,pt:prHM(nx.t),left:left,soon:m<=15}; }
+function sgClockHTML(){ const x=sgClockParts();
+  return '<div class="sg-clk"><span class="sg-tm">'+esc(x.tm)+'</span><span class="sg-dt">'+esc(x.wd)+' · '+esc(x.gr)+' · '+esc(x.hj)+'</span>'+
+    '<span class="sg-pr'+(x.soon?" soon":"")+'">'+esc(L("الصلاة الجاية: ","Next prayer: "))+'<b>'+esc(x.pn)+'</b> '+esc(x.pt)+' · <b class="sg-pl">'+esc(x.left)+'</b> <button class="sg-city" data-a="sgCity" title="'+esc(L("غيّر المدينة","Change city"))+'">'+esc(x.city)+"</button></span></div>"; }
+ACT.sgCity=(t,ev)=>{ if(ev&&ev.stopPropagation) ev.stopPropagation(); const i=(sgCityI()+1)%PR_CITIES.length; localStorage.setItem("gad.prCity2",String(i)); sgClockTick(true); };
+/* Dec 21 (طلبه: «التوقيت مش بيتغير غير بريفريش»): بيشيّك كل ثانية، وبيكتب بس لما الدقيقة أو المدينة تتغير — فالساعة والعدّاد بيتغيروا مع بداية كل دقيقة بالظبط */
+let SG_CK="";
+function sgClockTick(force){ const els=document.querySelectorAll(".sg-clk"); if(!els.length) return;
+  const k=Math.floor(Date.now()/60e3)+"|"+sgCityI()+"|"+LANG(); if(!force&&k===SG_CK&&els[0].dataset.k===k) return; SG_CK=k;
+  const h=sgClockHTML().replace('class="sg-clk"','class="sg-clk" data-k="'+k+'"'); els.forEach(e=>{ e.outerHTML=h; }); }
+setInterval(()=>sgClockTick(),1000);
+["visibilitychange","focus","pageshow"].forEach(ev=>(ev==="visibilitychange"?document:window).addEventListener(ev,()=>sgClockTick(true)));
+/* Dec 21 2026 (Mahmoud: «لما احط الماوس على التارجت يظهر تحته اجمالي الصرف مع الايراد والروز وتقسيمة المشاريع — مايظهرش غير بالماوس»).
+   بيظهر بالـ hover على الكمبيوتر وبالدوس على الموبايل (.sg.open). نفس فترة الموسم ونفس لينكات الإيراد؛ التقسيمة من gad_season_split. */
+function sgTipHTML(s,got,left,exact){ const C=L(" ريال"," SAR"), n=v=>'<bdi class="sg-n" dir="ltr">'+fnum(Math.round(+v||0),0)+"</bdi>", ro=(r,sp)=>sp>0? (r/sp).toFixed(2)+"x" : "—";
+  const al=((typeof cpTh==="function"&&cpTh(s.c.client))||{}).alarm||2, rc=(r,sp)=> sp>0&&r/sp<al? ' class="bad"' : "";
+  let h='<div class="sg-tip"><div class="sg-tip-h">'+esc(L("من بداية الموسم ("," Since season start ("))+sgGreg(s.c.start)+esc(L(") لحد دلوقتي",") to now"))+(s.before?" · "+esc(L("الموسم لسه مابدأش","Season not started")):"")+"</div>"+
+    '<div class="sg-kp"><div><span>'+esc(L("الإيراد","Revenue"))+"</span><b>"+n(got)+esc(C)+"</b></div><div><span>"+esc(L("الصرف","Spend"))+"</span><b>"+n(s.spend)+esc(C)+"</b></div>"+
+    "<div><span>ROAS</span><b"+rc(got,s.spend)+'><bdi class="sg-n" dir="ltr">'+ro(got,s.spend)+"</bdi></b></div><div><span>"+esc(L("التبرعات","Donations"))+"</span><b>"+n(s.don)+"</b></div>"+
+    "<div><span>"+esc(L("باقي على الهدف","Left to goal"))+"</span><b>"+n(left)+esc(C)+"</b></div></div>";
+  const P=SG.split;
+  if(P&&P.length){ h+='<div style="overflow-x:auto"><table class="sg-pt"><tr><th>'+esc(L("المشروع","Project"))+"</th><th>"+esc(L("الإيراد","Revenue"))+"</th><th>"+esc(L("الصرف","Spend"))+"</th><th>ROAS</th><th>"+esc(L("التبرعات","Donations"))+"</th><th>"+esc(L("من الإيراد","Share"))+"</th></tr>"+
+      P.map(x=>"<tr><td>"+esc(x.proj==="—"?L("من غير مشروع","No project"):x.proj)+"</td><td>"+n(x.rev)+"</td><td>"+n(x.spend)+"</td><td"+rc(+x.rev,+x.spend)+'><bdi class="sg-n" dir="ltr">'+ro(+x.rev,+x.spend)+"</bdi></td><td>"+n(x.don)+'</td><td><bdi class="sg-n" dir="ltr">'+(got>0?(x.rev/got*100).toFixed(1)+"%":"—")+"</bdi></td></tr>").join("")+"</table></div>"; }
+  else if(P==null&&SG.rows!=null) h+='<div class="sg-tip-h">'+esc(L("تقسيمة المشاريع مش متاحة دلوقتي","Project split unavailable"))+"</div>";
+  h+='<div class="sg-tip-h">'+esc(L("الإيراد من خزامى (لينكات حملاتك + البايو والكومنتات وDM)، والصرف من كل حسابات ملبي على المنصات.","Revenue from Khzama, spend from the platforms."))+"</div>";
+  return h; }
 function sgHTML(){ if(!sgVisible()) return "";
   if(SG.rows==null){ setTimeout(()=>sgLoad(),0); }
   /* Dec 5 2026 (طلبه): شريط أحمر بسيط — جبت كام وباقي كام بس. اللمس / الماوس بيبيّن الرقم بالظبط */
   const s=sgState(), c=s.c, got=s.rev, left=Math.max(0,c.goal-got), pct=c.goal>0? Math.min(100,got/c.goal*100) : 0;
   const exact=v=>fnum(Math.round(v),0)+" "+L("ريال","SAR");
   const anim=SG.rows!=null&&!SG.anim; if(anim) SG.anim=1;   /* الشريط بيكبر مرة واحدة بس (أول ما الأرقام توصل)، مش مع كل render */
-  return '<div class="sg'+(anim?" sg-anim":"")+'" data-a="sgTip" title="'+esc(L("جبت ","Raised ")+exact(got)+" · "+L("باقي ","Left ")+exact(left))+'">'+
+  return sgClockHTML()+'<div class="sg'+(anim?" sg-anim":"")+'" data-a="sgTip" title="'+esc(L("جبت ","Raised ")+exact(got)+" · "+L("باقي ","Left ")+exact(left))+'">'+
     '<div class="sg-row"><span class="sg-k">'+esc(L("هدف الموسم","Season goal"))+(S.ws&&S.ws!==c.client?' '+esc(L("ملبي","Molabi")):"")+' <b>'+sgMoneyH(c.goal)+'</b></span>'+
     '<span class="sg-got">'+esc(L("جبت ","Raised "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(got),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b></span>'+
     '<span class="sg-left">'+esc(L("باقي ","Left "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(left),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b></span>'+
     '<span class="sg-pct"><bdi class="sg-n" dir="ltr">'+sgPct(pct)+'%</bdi></span></div>'+
     '<div class="sg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct.toFixed(1)+'"><i style="--w:'+Math.max(pct,0.6).toFixed(2)+'%"></i></div>'+
-    '<div class="sg-tip">'+esc(L("جبت ","Raised "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(got),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b> · '+esc(L("باقي ","Left "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(left),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b>'+(s.before?' · '+esc(L("الموسم يبدأ 1 رجب (","Season starts 1 Rajab ("))+sgGreg(c.start)+")":"")+"</div></div>"; }
+    sgTipHTML(s,got,left,exact)+'</div></div>'; }
 function sgMount(){ const html=sgHTML(); document.querySelectorAll("#view .sg-host").forEach(n=>n.remove());
   const top=document.getElementById("sgbar"); if(!top) return;
   const desk=!(maMQ&&maMQ.matches);           /* كمبيوتر: تحت الشريط العلوي، ثابت فوق كل الصفحات */
@@ -18952,8 +19053,24 @@ document.head.insertAdjacentHTML("beforeend",'<style id="sg-css">'+`
 @keyframes sgShine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(220%)}}
 .sg-tip{display:none;opacity:0;font-size:13px;color:var(--ink-2);transition:opacity .2s}
 .sg-tip b{color:var(--ink)}
+.sg-tip-h{font-size:12.5px;color:var(--ink-3);margin:2px 0 8px}
+.sg-kp{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.sg-kp>div{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--ground-2)}
+.sg-kp span{display:block;font-size:12px;color:var(--ink-3)}.sg-kp b{font-size:16px;font-weight:800}
+.sg-tip .bad,.sg-tip .bad *{color:var(--sg-red)!important}
+.sg-pt{width:100%;border-collapse:collapse;font-size:13px;margin-bottom:6px}
+.sg-pt th{font-weight:600;color:var(--ink-3);text-align:start;padding:5px 8px;border-bottom:1px solid var(--line)}
+.sg-pt td{padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);color:var(--ink)}
+@media (max-width:760px){.sg-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.sg-pt{font-size:12px}.sg-pt th,.sg-pt td{padding:4px 5px}}
 .sg.open .sg-tip,.sg:hover .sg-tip{display:block;opacity:1;margin-top:8px}
 #sgbar .sg{margin:0 0 18px}
+.sg-clk{--sg-red:#E5484D;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-size:13.5px;color:var(--ink-2);margin:0 0 10px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--ground-1);font-family:"Almarai","Cairo",system-ui,sans-serif;letter-spacing:normal;line-height:1.5}
+.sg-clk *{letter-spacing:normal}
+.sg-tm{font-variant-numeric:tabular-nums;font-size:19px;font-weight:800;color:var(--ink)}
+.sg-pr{margin-inline-start:auto}.sg-pr b{color:var(--ink);font-weight:800}.sg-pr.soon .sg-pl{color:var(--sg-red)}
+.sg-city{font:inherit;font-size:12px;color:var(--ink-3);background:transparent;border:1px solid var(--line);border-radius:999px;padding:1px 9px;cursor:pointer;margin-inline-start:4px}
+.sg-city:hover{color:var(--ink);border-color:var(--ink-3)}
+@media (max-width:760px){.sg-clk{gap:2px 12px;font-size:12.5px}.sg-tm{font-size:17px}.sg-pr{margin-inline-start:0;flex-basis:100%}}
 html.ma-on:not(.ma-desk) .sg-host,html.ap-on .sg-host{margin:8px 0 12px}
 @media (max-width:760px){.sg{padding:11px 13px}.sg-row{gap:2px 14px}.sg-got b{font-size:18px}}
 @media (prefers-reduced-motion:reduce){.sg-bar i,.sg-bar i::after{animation:none}}
