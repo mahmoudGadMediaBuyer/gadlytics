@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261221065740">
+<meta name="gad-build" content="20261221083649">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261221065740", last=0;
+(function(){ var B="20261221083649", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -12814,7 +12814,7 @@ const LB_CALC=[["_hook","الهوك","Hook"],["_spend","الصرف","Spend"],["_
 const LB_PCT={_hookr:1,_holdr:1,_ctr:1};
 const LB_NUM={_score:1,_views:1,_freq:1,_hookr:1,_holdr:1,_ctr:1,_cpm:1,_spend:1,_sp_meta:1,_sp_tiktok:1,_sp_snap:1,_orders:1,_revenue:1,_roas:1,_cpa:1,"Hook Rate":1,"Hold Rate":1,"ROAS":1};
 const LB_DEF=["Creative ID","المعلن","الأسلوب","المشروع","الموسم","حالة الإعلان","_hook","_spend","_orders","_revenue","_roas","_camps","URL"];
-const LB={data:null,busy:false,err:"",cols:null,sorts:[{k:"تاريخ الإدخال",dir:-1}],filters:[],conj:"and",groups:[{k:"المشروع",dir:"sp"}],q:"",per:"all",from:"",to:"",open:{},allClosed:false,panel:null,fOpen:null,syncing:false,msg:""};
+const LB={data:null,busy:false,err:"",cols:null,sorts:[{k:"تاريخ الإدخال",dir:-1}],filters:[],conj:"and",groups:[{k:"المشروع",dir:"new"}],q:"",per:"all",from:"",to:"",open:{},allClosed:false,panel:null,fOpen:null,syncing:false,msg:""};
 function lbColsGet(){ try{ const v=JSON.parse(localStorage.getItem("gad.lbCols")||"null"); if(Array.isArray(v)&&v.length) return v; }catch(e){} return LB_DEF.slice(); }
 function lbColsSet(v){ LB.cols=v; try{ localStorage.setItem("gad.lbCols",JSON.stringify(v)); }catch(e){} }
 function lbLabel(k){ const c=LB_CALC.find(x=>x[0]===k); return c? L(c[1],c[2]) : k; }
@@ -12904,6 +12904,9 @@ function lbPass(r){ const q=LB.q.trim().toLowerCase();
       case "eq": return v!=null&&v!==""&&+v===n; case "ne": return !(v!=null&&v!==""&&+v===n);
       case "on": return s.slice(0,10)===f.v; case "after": return !!s&&s.slice(0,10)>f.v; case "before": return !!s&&s.slice(0,10)<f.v; default: return true; } };
   return LB.conj==="or"? act.some(test) : act.every(test); }
+/* Dec 21 2026 (Mahmoud: «العرض ف مكتبة الكرييتف يظهر الأحدث فالأحدث»): المجموعات بقت مترتبة بأحدث فيديو فيها (تاريخ الإدخال ثم Creative ID)،
+   والفيديوهات جوه نفس اليوم الأحدث Creative ID الأول. «الأعلى صرفًا الأول» لسه موجود في التجميع. */
+function lbNewest(rows){ let m=""; (rows||[]).forEach(r=>{ const k=String(r["تاريخ الإدخال"]||"")+"|"+String(r["Creative ID"]||""); if(k>m) m=k; }); return m; }
 function lbCmp(a,b,k,dir){ const x=a[k], y=b[k], ex=x==null||x==="", ey=y==null||y==="";
   if(ex||ey) return ex===ey? 0 : ex? 1 : -1;   // الفاضي دايماً تحت
   return (lbType(k)==="num"? (+x)-(+y) : String(x).localeCompare(String(y),"ar"))*dir; }
@@ -12998,7 +13001,7 @@ function lbCardsHTML(rows,g){ let body="", shown=0;
   const grid=list=>{ const part=list.slice(0,Math.max(0,600-shown)); shown+=part.length; return part.length?'<div class="lbc-grid" style="--lbw:'+LB.size+'px">'+part.map(lbCard).join("")+"</div>":""; };
   const grp=(list,lvl,path)=>{ if(lvl>=g.length){ body+=grid(list); return; }
     const G=g[lvl], by={}; list.forEach(r=>{ const k=r[G.k]==null||r[G.k]===""?"—":String(r[G.k]); (by[k]=by[k]||[]).push(r); });
-    const keys=Object.keys(by).sort((a,b)=> a==="—"?1 : b==="—"?-1 : G.dir==="sp"? lbSum(by[b]).sp-lbSum(by[a]).sp||a.localeCompare(b,"ar") : (lbType(G.k)==="num"? (+a)-(+b) : a.localeCompare(b,"ar"))*(+G.dir));
+    const keys=Object.keys(by).sort((a,b)=> a==="—"?1 : b==="—"?-1 : G.dir==="new"? lbNewest(by[b]).localeCompare(lbNewest(by[a]))||a.localeCompare(b,"ar") : G.dir==="sp"? lbSum(by[b]).sp-lbSum(by[a]).sp||a.localeCompare(b,"ar") : (lbType(G.k)==="num"? (+a)-(+b) : a.localeCompare(b,"ar"))*(+G.dir));
     keys.forEach(k=>{ const key=path+"|"+k, open=LB.open[key]===undefined? !LB.allClosed : LB.open[key], sm=lbSum(by[k]);
       body+='<button class="lbc-gh l'+lvl+(open?" open":"")+'" data-a="lbTog" data-k="'+esc(key)+'"><span class="lbc-car">'+(open?"▾":"▸")+'</span><span class="lbc-gk">'+esc(lbLabel(G.k))+"</span><b>"+esc(k)+"</b>"+
         '<span class="lbc-gp"><i>'+by[k].length+esc(L(" فيديو"," videos"))+"</i>"+(sm.sp?"<i>"+esc(L("صرف ","Spend "))+fcompact(sm.sp,0)+"</i><i>"+fnum(sm.n,0)+esc(L(" طلب"," orders"))+"</i><i>ROAS "+(sm.roas==null?"—":sm.roas.toFixed(2)+"x")+"</i>":"")+"</span></button>";
@@ -13109,7 +13112,7 @@ function renderCreativeLibrary(){
   if(!LB.data){ setTimeout(()=>lbLoad(),0); return card(L("مكتبة الكريتيف","Creative library"),"",'<div class="hint">'+esc(LB.err||L("بحمّل المكتبة…","Loading the library…"))+"</div>"); }
   if(LB.per==="range"&&LB.from&&!exC(LB.from,LB.to)){ setTimeout(async()=>{ try{ await exFetch(LB.from,LB.to); }catch(e){} render(); },0); }
   const all=lbRows(), rows=all.filter(lbPass), colsAll=LB_AT.concat(LB_CALC.map(c=>c[0]));
-  const sorts=LB.sorts.filter(x=>x.k); rows.sort((a,b)=>{ for(const x of sorts){ const c=lbCmp(a,b,x.k,x.dir); if(c) return c; } return 0; });
+  const sorts=LB.sorts.filter(x=>x.k); rows.sort((a,b)=>{ for(const x of sorts){ const c=lbCmp(a,b,x.k,x.dir); if(c) return c; } return String(b["Creative ID"]||"").localeCompare(String(a["Creative ID"]||"")); });
   const distinct=k=>[...new Set([].concat(...all.map(r=>k==="_tags"? String(r[k]||"").split("، ") : [r[k]])).filter(v=>v!=null&&v!==""))].map(String).sort((a,b)=>a.localeCompare(b,"ar"));
   const fieldSel=(cls,i,cur,extra)=>'<select class="sel" data-c="'+cls+'" data-i="'+i+'"'+(extra||"")+">"+colsAll.map(k=>'<option value="'+esc(k)+'"'+(cur===k?" selected":"")+">"+esc(lbLabel(k))+"</option>").join("")+"</select>";
   const nF=LB.filters.filter(f=>["empty","full"].indexOf(f.op)>=0||(Array.isArray(f.v)?f.v.length:(f.v!==""&&f.v!=null))).length, nG=LB.groups.filter(g=>g.k).length, nS=sorts.length;
@@ -13171,7 +13174,7 @@ function renderCreativeLibrary(){
   if(LB.panel==="group"){
     h+='<div class="lb-pnl"><div class="lb-ph"><b>'+esc(L("تجميع","Group"))+"</b>"+(nG?'<button class="btn btn-s" data-a="lbGOpenAll">'+esc(L("افتح الكل","Expand all"))+'</button><button class="btn btn-s" data-a="lbGCloseAll">'+esc(L("اقفل الكل","Collapse all"))+"</button>":"")+"</div>"+
       LB.groups.map((g,i)=>'<div class="lb-fr"><span class="flab">'+esc(i?L("ثم","then"):L("جمّع حسب","Group by"))+"</span>"+fieldSel("lbGK",i,g.k)+
-        '<select class="sel" data-c="lbGD" data-i="'+i+'">'+selOpts([["sp","الأعلى صرفًا الأول","Highest spend first"],["1",lbType(g.k)==="num"?"الأصغر الأول":"أ ← ي",lbType(g.k)==="num"?"Smallest first":"A → Z"],["-1",lbType(g.k)==="num"?"الأكبر الأول":"ي ← أ",lbType(g.k)==="num"?"Largest first":"Z → A"]],String(g.dir))+"</select>"+
+        '<select class="sel" data-c="lbGD" data-i="'+i+'">'+selOpts([["new","الأحدث الأول","Newest first"],["sp","الأعلى صرفًا الأول","Highest spend first"],["1",lbType(g.k)==="num"?"الأصغر الأول":"أ ← ي",lbType(g.k)==="num"?"Smallest first":"A → Z"],["-1",lbType(g.k)==="num"?"الأكبر الأول":"ي ← أ",lbType(g.k)==="num"?"Largest first":"Z → A"]],String(g.dir))+"</select>"+
         '<button class="btn btn-s" data-a="lbDelG" data-i="'+i+'">✕</button></div>').join("")+
       (LB.groups.length<3?'<button class="btn btn-s" data-a="lbAddG">+ '+esc(LB.groups.length?L("مستوى تاني","Add subgroup"):L("تجميع","Add group"))+"</button>":"")+"</div>"; }
   /* لوحة الترتيب */
@@ -13194,7 +13197,7 @@ function renderCreativeLibrary(){
   const g=LB.groups.filter(x=>x.k); let body="", shown=0;
   const grp=(list,lvl,path)=>{ if(lvl>=g.length){ list.forEach(r=>{ if(shown<800){ body+=rowH(r); shown++; } }); return; }
     const G=g[lvl], by={}; list.forEach(r=>{ const k=r[G.k]==null||r[G.k]===""?"—":String(r[G.k]); (by[k]=by[k]||[]).push(r); });
-    const keys=Object.keys(by).sort((a,b)=> a==="—"?1 : b==="—"?-1 : G.dir==="sp"? lbSum(by[b]).sp-lbSum(by[a]).sp||a.localeCompare(b,"ar") : (lbType(G.k)==="num"? (+a)-(+b) : a.localeCompare(b,"ar"))*(+G.dir));
+    const keys=Object.keys(by).sort((a,b)=> a==="—"?1 : b==="—"?-1 : G.dir==="new"? lbNewest(by[b]).localeCompare(lbNewest(by[a]))||a.localeCompare(b,"ar") : G.dir==="sp"? lbSum(by[b]).sp-lbSum(by[a]).sp||a.localeCompare(b,"ar") : (lbType(G.k)==="num"? (+a)-(+b) : a.localeCompare(b,"ar"))*(+G.dir));
     keys.forEach(k=>{ const key=path+"|"+k, open=LB.open[key]===undefined? !LB.allClosed : LB.open[key], sm=lbSum(by[k]);
       body+='<tr class="lb-g l'+lvl+'" data-a="lbTog" data-k="'+esc(key)+'"><td colspan="'+(cols.length+2)+'"><b>'+(open?"▾ ":"▸ ")+esc(lbLabel(G.k))+": "+esc(lbType(G.k)==="date"&&k!=="—"?fdate(k):k)+'</b> <span class="muted">'+by[k].length+esc(L(" فيديو"," videos"))+
         (sm.sp?" · "+esc(L("صرف ","spend "))+fnum(sm.sp,0)+" · "+fnum(sm.n,0)+esc(L(" طلب"," orders"))+" · ROAS "+(sm.roas==null?"—":sm.roas.toFixed(2)+"x"):"")+"</span></td></tr>";
@@ -13242,8 +13245,8 @@ ACT.lbMsNone=t=>{ LB.filters[+t.dataset.i].v=[]; LB.fOpen=null; render(); };
 ACT.lbMsDone=()=>{ LB.fOpen=null; render(); };
 /* تجميع */
 CHG.lbGK=(v,t)=>{ LB.groups[+t.dataset.i].k=v; LB.open={}; render(); };
-CHG.lbGD=(v,t)=>{ LB.groups[+t.dataset.i].dir=v==="sp"?"sp":+v; render(); };
-ACT.lbAddG=()=>{ LB.groups.push({k:LB.groups.length?"المعلن":"المشروع",dir:"sp"}); LB.open={}; render(); };
+CHG.lbGD=(v,t)=>{ LB.groups[+t.dataset.i].dir=(v==="sp"||v==="new")?v:+v; render(); };
+ACT.lbAddG=()=>{ LB.groups.push({k:LB.groups.length?"المعلن":"المشروع",dir:"new"}); LB.open={}; render(); };
 ACT.lbDelG=t=>{ LB.groups.splice(+t.dataset.i,1); LB.open={}; render(); };
 ACT.lbGOpenAll=()=>{ LB.open={}; LB.allClosed=false; render(); };
 ACT.lbGCloseAll=()=>{ LB.open={}; LB.allClosed=true; render(); };
