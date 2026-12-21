@@ -295,3 +295,5 @@ Sidebar «التعليقات» → view `ttcomments`. Data = `tt_comments` (+ re
 **Season-goal hover details (Dec 21 2026, README §54):** `.sg-tip` (hover / tap) = revenue · spend · ROAS · donations · left + per-project table from RPC `gad_season_split` (project via media.creative_id → camp_no majority in Khzama → product). Code `sgTipHTML`, loaded in `sgLoad` (SG.split).
 
 **Campaign-page totals include bio/comments/DM (Dec 21 2026, README §55):** with no platform/project filter, `cpModel` adds Khzama rows with no camp_no whose code is in `sgCfg().codes` to tot/ptot (`m.extra`). Checked 1–20 Dec = 248 / 65,275 like Khzama.
+
+**Library newest first (Dec 21 2026, README §56):** default group order `dir:"new"` (`lbNewest` = max entry date|Creative ID), ties inside a day broken by Creative ID desc; "sp" (highest spend) still selectable.
