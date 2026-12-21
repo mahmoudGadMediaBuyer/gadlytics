@@ -287,3 +287,11 @@ Sidebar «التعليقات» → view `ttcomments`. Data = `tt_comments` (+ re
 **Chart drill-down (Dec 20 2026, README §51):** in «أداء الحملات» a click on any day / campaign / person / project / platform in «التشارت» opens a «تفاصيل» panel under the chart (`cpChDetDraw`, state `CP._chSel`, per-day campaign rows `cpChData().dc`): day → every campaign that day; entity → its campaigns + day-by-day table; column inside a split → day × entity with «كل اليوم» / «كل الفترة». Rows open the campaign. Spend from platforms, revenue/donations from Khzama.
 
 **Last change per campaign (Dec 19 2026, README §50b):** under each campaign row in «أداء الحملات» a «آخر تعديل» line (budget / status / Target cost, old ← new, elapsed time, source: platform via camp_struct «اتلقط» or GADLYTICS campchg done/pending/failed) + before/after impact over equal hours (2–6 h; spend camp_hourly, revenue kz_events) + a «تعديلات النهارده» card. Code: `cx*` block.
+
+**Reports: yesterday / one day + platform cards (Dec 21 2026, README §52):** period adds today/yesterday/«يوم معين»; section `pk` (first, on by default) shows 12 cards + per-platform table from ad_daily (exFetch) with Khzama via cpBuild, deltas vs the previous period, and «انسخ أرقام المنصات» (TSV for Airtable). Clicks = Meta `outbound_clicks` (new column, camp-refresh v6; fallback link_clicks), Snap swipes, TikTok clicks (destination). The Mac Meta MCP pull doesn't send outbound_clicks yet.
+
+**Clock above the season-goal bar (Dec 21 2026, README §53):** `.sg-clk` = its own card right above `.sg` (not inside it): Riyadh time, weekday, Gregorian, Hijri (umalqura), next prayer + minutes left (prTimes, default Makkah, city cycles on tap, `gad.prCity2`). Self-updates: 1 s check, rewrites only when the minute/city changes (`sgClockTick`), plus on visibility/focus/pageshow.
+
+**Season-goal hover details (Dec 21 2026, README §54):** `.sg-tip` (hover / tap) = revenue · spend · ROAS · donations · left + per-project table from RPC `gad_season_split` (project via media.creative_id → camp_no majority in Khzama → product). Code `sgTipHTML`, loaded in `sgLoad` (SG.split).
+
+**Campaign-page totals include bio/comments/DM (Dec 21 2026, README §55):** with no platform/project filter, `cpModel` adds Khzama rows with no camp_no whose code is in `sgCfg().codes` to tot/ptot (`m.extra`). Checked 1–20 Dec = 248 / 65,275 like Khzama.
