@@ -49,7 +49,7 @@ function tag(s: string | null | undefined, k: string) {
 }
 const CAMP_NO = /^\s*-?([A-Z]{2,4}-\d{4,6})/;
 const NUMF = ["impressions", "reach", "clicks", "link_clicks", "landing_page_views", "video_plays", "video_2s", "video_6s", "thruplays", "video_p25", "video_p50",
-  "video_p75", "video_p100", "view_content", "add_to_cart", "initiate_checkout", "add_payment_info", "purchases", "app_installs", "registrations"];
+  "video_p75", "video_p100", "view_content", "add_to_cart", "initiate_checkout", "add_payment_info", "purchases", "app_installs", "registrations", "outbound_clicks"];
 function finalRow(client: string, r: any, now: string) {
   let fx = Number(r.fx || 1); if ((r.currency || "SAR").toUpperCase() === "USD" && fx === 1) fx = 3.75;
   const cn = r.campaign_name || "", an = r.ad_name || "", vn = r.video_name || "";
@@ -109,7 +109,7 @@ async function metaAccount(tok: string, client: string, acc: string, from: strin
   // (to may move to the account's own today below)
   const IF = ["campaign_id", "campaign_name", "adset_id", "adset_name", "ad_id", "ad_name", "spend", "impressions", "reach", "clicks", "actions", "action_values",
     "video_play_actions", "video_continuous_2_sec_watched_actions", "video_thruplay_watched_actions", "video_p25_watched_actions", "video_p50_watched_actions",
-    "video_p75_watched_actions", "video_p100_watched_actions", "account_currency"].join(",");
+    "video_p75_watched_actions", "video_p100_watched_actions", "outbound_clicks", "account_currency"].join(",");
   // the account's own calendar: if the page asks up to today (Riyadh) and the account lives in another timezone, use the account's today
   const tzr = await fetch(GRAPH + "act_" + acc + "?fields=timezone_name&access_token=" + encodeURIComponent(tok)).then((r) => r.json()).catch(() => ({}));
   if (tzr?.error?.code === 190) throw new Fail("توكن ميتا انتهى أو اتلغى — لازم توكن جديد", short(tzr.error.message));
@@ -119,7 +119,7 @@ async function metaAccount(tok: string, client: string, acc: string, from: strin
   const ins = await graphAll(GRAPH + "act_" + acc + "/insights?" + q, tok);
   const raw = ins.map((r: any) => ({ date: r.date_start, platform: "meta", account_id: acc, account_name: ACC_NAME[acc] || null, currency: r.account_currency || "SAR", fx: 1,
     campaign_id: r.campaign_id, campaign_name: r.campaign_name, adset_id: r.adset_id, adset_name: r.adset_name, ad_id: r.ad_id, ad_name: r.ad_name,
-    spend: num(r.spend), impressions: num(r.impressions), reach: num(r.reach), clicks: num(r.clicks), link_clicks: act(r.actions, "link_click"),
+    spend: num(r.spend), impressions: num(r.impressions), reach: num(r.reach), clicks: num(r.clicks), link_clicks: act(r.actions, "link_click"), outbound_clicks: act(r.outbound_clicks, "outbound_click"),
     landing_page_views: act(r.actions, "omni_landing_page_view"), video_plays: sumv(r.video_play_actions), video_2s: sumv(r.video_continuous_2_sec_watched_actions),
     video_6s: null, thruplays: sumv(r.video_thruplay_watched_actions), video_p25: sumv(r.video_p25_watched_actions), video_p50: sumv(r.video_p50_watched_actions),
     video_p75: sumv(r.video_p75_watched_actions), video_p100: sumv(r.video_p100_watched_actions), view_content: act(r.actions, "omni_view_content"),
