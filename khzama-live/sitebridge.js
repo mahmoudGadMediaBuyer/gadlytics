@@ -15,3 +15,10 @@ window.addEventListener('message', (e) => {
   if (!ok[g]) return;
   try { chrome.runtime.sendMessage({ cmd: g, on: e.data.on }, (r) => window.postMessage({ gadlytics: g + '-res', r: r || null }, location.origin)); } catch { /* extension reloaded */ }
 });
+
+// 1.9.15.3: «حدّث التعليقات» / «إخفاء» pressed on this Mac — the site already wrote the request to Supabase;
+// this only wakes the comments job now instead of at its next 1-minute check. It reads nothing from the page.
+window.addEventListener('message', (e) => {
+  if (e.source !== window || e.origin !== location.origin || !e.data || e.data.gadlytics !== 'ttc-req') return;
+  setTimeout(() => { try { chrome.runtime.sendMessage({ cmd: 'ttc-site' }); } catch { /* extension reloaded */ } }, 1200);
+});

@@ -43,7 +43,7 @@ async function renderLive(el) {
   const head = s.liveOn === false ? ['واقف (الزرار مقفول)', 'mute'] : !s.apiKey ? ['مفيش مفتاح', 'bad'] : busy ? ['بيحدّث دلوقتي…', 'warn'] : ['شغّال ✓ — كل ' + every + ' دقيقة', 'ok'];
   const one = ([id, ar]) => {
     const x = src[id] || {};
-    const [t, c] = x.off ? ['مقفول', 'mute'] : x.login ? ['محتاج تسجيل دخول', 'bad'] : x.fails ? ['مشكلة (' + x.fails + ')', 'warn'] : x.okAt ? [ago(x.okAt), 'ok'] : ['لسه', 'mute'];
+    const [t, c] = x.off ? ['مقفول', 'mute'] : x.login ? ['محتاج تسجيل دخول', 'bad'] : x.errKind === 'tab_gone' ? ['التابة اتقفلت — مش مشكلة دخول', 'warn'] : x.fails ? ['مشكلة (' + x.fails + ')' + (x.fails >= 5 && x.errAt ? ' · المحاولة الجاية ' + new Date(x.errAt + Math.min(360, 15 * 2 ** Math.min(5, x.fails - 5)) * 60e3).toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' }) : ''), 'warn'] : x.okAt ? [ago(x.okAt), 'ok'] : ['لسه', 'mute'];
     return `<div class="row"><label class="switch"><input type="checkbox" data-src="${id}" ${x.off ? '' : 'checked'}> <span>${ar}</span></label><b class="${c}">${t}</b></div>` +
       (x.err && !x.off ? `<div class="mute">${escapeHtml(x.err)}</div>` : '');
   };

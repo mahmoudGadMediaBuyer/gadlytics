@@ -42,7 +42,7 @@ async function liveApi(path, body) {
 // lost its shadow-root scroller, so every TikTok read was «partial (scroller)» since Dec 10 16:57. The CAMPAIGN list still shows
 // the account's spend in its footer («Total of 351 campaigns - 1,000.58 SAR»): read that first, then the creative list must add up to it.
 async function readTikTokTotal(acc, day) {
-  if (/login|passport|signin/i.test(location.pathname) || document.querySelector('input[type=password]')) return { state: 'login' };
+  if (/login|passport|signin/i.test(location.pathname) || [...document.querySelectorAll('input[type=password]')].some((e) => e.getClientRects().length > 0)) return { state: 'login' };
   const q = new URLSearchParams(location.search);
   if (!/\/manage\/campaign/.test(location.pathname)) return { state: 'wrong-page', path: location.pathname };
   if (q.get('aadvid') !== acc || q.get('st') !== day || q.get('et') !== day) return { state: 'wrong-page', path: 'params' };
@@ -74,7 +74,7 @@ async function readTikTokPage(acc, day, expect) {
   };
   // 1.9.2: one row per ad group (the list can hold several creatives of the same ad group → the server refuses duplicates)
   const byAg = (rs) => { const m = new Map(); for (const r of rs) { const o = m.get(r.adgroup_id); if (!o) m.set(r.adgroup_id, { ...r }); else { o.spend = +(o.spend + r.spend).toFixed(2); o.impressions += r.impressions; o.clicks += r.clicks; } } return [...m.values()]; };
-  if (/login|passport|signin/i.test(location.pathname) || document.querySelector('input[type=password]')) return { state: 'login' };
+  if (/login|passport|signin/i.test(location.pathname) || [...document.querySelectorAll('input[type=password]')].some((e) => e.getClientRects().length > 0)) return { state: 'login' };
   const q = new URLSearchParams(location.search);
   if (!/\/manage\/creative/.test(location.pathname)) return { state: 'wrong-page', path: location.pathname };
   if (q.get('aadvid') !== acc || q.get('st') !== day || q.get('et') !== day) return { state: 'wrong-page', path: 'params' };
@@ -304,13 +304,51 @@ async function readAsaPage(want) {
 }
 
 // ───────── the tab + the loop ─────────
-// 1.7.0 (Nov 29 2026): one pinned tab PER SOURCE so the three sources are read at the same time (was one tab, one after the other)
+// R3 (Dec 16 2026) — tabs + RAM. What was wrong (reproduced in tests/tabs.test.js, and seen in sys/live_sync._perf: TikTok runs
+// of 30 min – 6 h while the Mac slept):
+//   • liveRun checked «a run is going» and wrote it with awaits in between → two calls (alarm + site press) both started: 14 tabs.
+//   • «going» meant «started < 6 min ago». A run longer than that (Mac asleep, slow TikTok) was treated as dead: a second run
+//     started next to it, and pinSweep (every alarm, every 30 s) closed its tabs mid-read → «No tab with id» → reopen → more tabs.
+//   • every source got its tab up front (7 at once: TikTok ×2 pages ×2 clients + backend + Salla + Apple).
+//   • a failed close was forgotten: the lists were cleared anyway, so a tab Chrome refused to close was never tried again.
+// Now: one run per service worker, claimed synchronously; a heartbeat instead of a 6-min clock; at most LIVE_MAX_TABS reader
+// tabs at once (one per source, both TikTok pages in the same tab); each tab closed as soon as its source is done; a tab is
+// dropped from the lists only once Chrome confirms it is gone; a run never closes a tab another run owns.
+const LIVE_MAX_TABS = 2;                                                              // + Khzama's own tab → never more than 3
+let LIVE_INFLIGHT = null;                                                             // this worker's running run id (sync claim)
+let liveBeatAt = 0;
+class TabGone extends Error {}
+const LIVE_ABORT = new Set();                                                        // R3: run:source pairs cut off by the 5-min cap
+class SlotBusy extends Error {}                                                      // R3: the cap is full (a tab Chrome would not close counts)
+async function liveBeat(force) {
+  if (!force && Date.now() - liveBeatAt < 10e3) return;
+  liveBeatAt = Date.now(); await chrome.storage.session.set({ liveRunning: liveBeatAt });
+}
 let liveTabQ = Promise.resolve();
-async function liveTab(key) {
-  const { liveTabs } = await get('liveTabs'), m = { ...(liveTabs || {}) };
-  if (m[key] != null) {
-    try { const t = await chrome.tabs.get(m[key]); if (t.pinned) return t; } catch { /* closed */ }
+function liveTabsEdit(fn) {                                                           // serialised edits of the shared map
+  const r = liveTabQ.catch(() => {}).then(async () => { const m = { ...((await get('liveTabs')).liveTabs || {}) }; fn(m); await set({ liveTabs: m }); return m; });
+  liveTabQ = r.catch(() => {}); return r;
+}
+// R4 trial (1.9.15.1): the ring keeps 3000 events (was 30 — less than an hour) and writes are serialised (two readers at once
+// could drop an event). Per-run counters travel in the /done summary as _tabs (numbers only, no URLs / titles).
+const LIVE_RUNSTAT = {};
+let liveNoteQ = Promise.resolve();
+function liveNote(kind, key) {
+  if (LIVE_INFLIGHT) LIVE_RUNSTAT[kind] = (LIVE_RUNSTAT[kind] || 0) + 1;
+  const p = liveNoteQ.catch(() => {}).then(async () => { const { liveTabLog } = await get('liveTabLog'); await set({ liveTabLog: [...(liveTabLog || []), { at: Date.now(), kind, key }].slice(-3000) }); });
+  liveNoteQ = p.catch(() => {}); return p;
+}
+async function liveTab(key, run) {
+  // R3: a read abandoned by the 5-min cap, or one whose run is over, may never open a tab again
+  if (LIVE_INFLIGHT !== run || LIVE_ABORT.has(run + ':' + key)) throw new TabGone('run_over');
+  const own = ((await get('liveTabs')).liveTabs || {})[key];
+  if (own && typeof own === 'object' && own.run === run) {
+    try { const t = await chrome.tabs.get(own.id); if (t.pinned) return t; } catch { /* closed */ }
+    await liveTabsEdit((m) => { if (m[key] && m[key].id === own.id) delete m[key]; });
   }
+  // R3: every reader tab still listed — open, or refused by Chrome when we closed it — counts toward the cap
+  const held = Object.entries((await get('liveTabs')).liveTabs || {}).filter(([k, v]) => k !== key && v != null).length;
+  if (held >= LIVE_MAX_TABS) { await liveNote('slot_wait', key); throw new SlotBusy('waiting_for_slot'); }
   let t = null, last = null;                                                        // 1.9.12: retry while a tab is being dragged
   for (let k = 0; k < 6 && !t; k++) {
     if (k) await new Promise((r) => setTimeout(r, 1000 * k));
@@ -318,12 +356,38 @@ async function liveTab(key) {
   }
   if (!t) throw last;
   await pinAdd(t.id);                                                               // 1.9.4: the id can no longer be lost
-  try { await chrome.tabs.update(t.id, { autoDiscardable: false }); } catch { /* */ }
-  liveTabQ = liveTabQ.catch(() => {}).then(async () => { const now = (await get('liveTabs')).liveTabs || {}; await set({ liveTabs: { ...now, [key]: t.id } }); });
-  await liveTabQ;
+  try { await chrome.tabs.update(t.id, { autoDiscardable: false }); } catch { /* */ }   // only while it is read; closed right after
+  const m = await liveTabsEdit((x) => { x[key] = { id: t.id, run }; });
+  LIVE_RUNSTAT.peak = Math.max(LIVE_RUNSTAT.peak || 0, Object.keys(m).length);   // R4 trial: reader tabs listed at once
+  await liveNote('open', key);
   return t;
 }
-async function liveOpen(url, key) {
+// close the tab of one source — only if THIS run owns it; forget it only once Chrome confirms it is gone
+async function liveClose(key, run) {
+  const own = ((await get('liveTabs')).liveTabs || {})[key];
+  if (!own || typeof own !== 'object' || own.run !== run) return;
+  let gone = false;
+  try { await selfRemove(own.id); gone = true; }
+  catch { try { await chrome.tabs.get(own.id); } catch { gone = true; } }
+  if (!gone) { await liveNote('close_failed', key); return; }                        // stays in pinOwned → pinSweep tries again
+  await liveTabsEdit((m) => { if (m[key] && m[key].id === own.id) delete m[key]; });
+  await pinEdit((st) => st.delete(own.id));
+  await liveNote('closed', key);
+}
+// R3: tabs listed by another run are a dead run's (the claim above is synchronous and a worker has one run at a time; a service
+// worker restart loses the in-memory run) — close them at the start, so they neither stay open nor take the slots
+async function liveReap(run) {
+  const m = (await get('liveTabs')).liveTabs || {};
+  for (const [k, v] of Object.entries(m)) {
+    if (v && typeof v === 'object' && v.run === run) continue;
+    const id = v && typeof v === 'object' ? v.id : v;
+    let gone = false;
+    try { await selfRemove(id); gone = true; } catch { try { await chrome.tabs.get(id); } catch { gone = true; } }
+    if (gone) { await liveTabsEdit((x) => { if (x[k] === v || (x[k] && x[k].id === id)) delete x[k]; }); await pinEdit((st) => st.delete(id)); await liveNote('reaped', k); }
+  }
+}
+async function liveOpen(url, key, run) {
+  await liveBeat();
   if (await warmOn()) {                                                             // 1.9.12: the warm window — reload, never open/close
     const t = await warmTab(key, url);
     if (t.fresh) return t.id;
@@ -332,23 +396,35 @@ async function liveOpen(url, key) {
     await wait;
     return t.id;
   }
-  const t = await liveTab(key), wait = loaded(t.id);
-  // season mode (1.8.0): the tab stays on its page between runs — same page → reload (cached app, no blank start); else navigate
+  const t = await liveTab(key, run), wait = loaded(t.id);
   if (t.url && t.url.startsWith(url)) await chrome.tabs.reload(t.id);
   // a tab parked by a tab suspender (Tiny Suspender etc.) or discarded by Chrome is simply loaded again with our URL
   else await chrome.tabs.update(t.id, { url });
   await wait;
+  await liveBeat();
   return t.id;
 }
 async function liveRead(tabId, func, args, tries = 25) {
   let last = 'not-ready', loginHits = 0;                                              // 1.9.11: a login page must persist ~8 s before we believe it
   for (let i = 0; i < tries * 2; i++) {
     await sleep(1000);                                                                // 1.7.0: checks every second (was every 2)
+    await liveBeat();
     let r;
-    try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func, args: args || [] }); } catch (e) { last = String(e.message || e); if (/no tab with id/i.test(last)) break; continue; }   // 1.9.9: tab gone → stop waiting, the caller reopens
+    try { [{ result: r }] = await chrome.scripting.executeScript({ target: { tabId }, world: 'MAIN', func, args: args || [] }); } catch (e) {
+      last = String(e.message || e); if (/no tab with id/i.test(last)) throw new TabGone(last);
+      // R3 (Apple Ads «مشكلة (315)»): the page went to a host this extension may not read — e.g. Apple's sign-in (idmsa.apple.com).
+      // Only the HOST is looked at (no path, no query). A sign-in host = login (3 checks in a row); any other host fails at once
+      // instead of 50 s of retries. No new host permission is asked for.
+      if (/cannot access contents|cannot be scripted|missing host permission/i.test(last)) {
+        let host = '?'; try { host = new URL((await chrome.tabs.get(tabId)).url).host; } catch { /* */ }
+        if (/^(idmsa|appleid)\.apple\.com$|^accounts\.|login|signin|passport/i.test(host)) { if (++loginHits >= 3) throw new LoginNeeded('login'); last = 'login? ' + host; continue; }
+        if (host !== '?' && i >= 4) throw new Error('الصفحة راحت لموقع الإضافة مش مسموحلها تقراه (' + host + ')');
+      }
+      continue;
+    }
     if (!r) continue;
     if (r.state === 'login') { if (++loginHits >= 8) throw new LoginNeeded('login'); last = 'login?'; continue; }
-    loginHits = 0;
+    loginHits = 0;                                                                    // 1.9.11: 8 checks IN A ROW (a gap resets it)
     if (r.state === 'ok') return r;
     last = r.state + (r.path ? ' ' + r.path : '');
   }
@@ -356,30 +432,39 @@ async function liveRead(tabId, func, args, tries = 25) {
   throw new Error('الصفحة محمّلتش (' + last + ')');
 }
 
-// 1.9.9 (Dec 11 2026): the reader tabs were disappearing mid-read («No tab with id») and every Chrome source (TikTok both clients,
-// Salla, Apple Ads) failed for days while only the backend (no tab) kept working. Now a vanished tab is reopened and the read
-// retried, up to 3 times, instead of failing the whole source.
-async function openRead(url, key, func, args, tries) {
+// 1.9.9: a vanished tab is reopened. R3: once (was 3 times), and never when this extension closed it itself.
+async function openRead(url, key, func, args, tries, run) {
   for (let a = 0; ; a++) {
-    const tabId = await liveOpen(url, key);
+    const tabId = await liveOpen(url, key, run);
     try { return { tabId, r: await liveRead(tabId, func, args, tries) }; }
     catch (e) {
-      if (a >= 2 || !/no tab with id/i.test(String(e.message || e))) throw e;
-      const { liveTabs } = await get('liveTabs'), m = { ...(liveTabs || {}) }; delete m[key]; await set({ liveTabs: m }); await warmForget(key);
+      if (!(e instanceof TabGone) || a >= 1 || SELF_CLOSE.has(tabId)) throw e;
+      await liveNote('gone', key);
+      await liveTabsEdit((m) => { if (m[key] && m[key].id === tabId) delete m[key]; });
+      await pinEdit((st) => st.delete(tabId)); await warmForget(key);
       await sleep(1500);
     }
   }
 }
 
-async function liveSource(src, T, Y, days) {
+// 1.9.14: a 429 from live-push (same source+day within 15 s) is NOT a success any more — before, the source was marked ok
+// («بدري») with nothing saved. Now: wait 16 s, try once more; still 429 → RateLimited (soft: no fail count, okAt not moved).
+class RateLimited extends Error {}
+async function livePost(path, body) {
+  let res = await liveApi(path, body);
+  if (res.status === 429) { await sleep(16e3); res = await liveApi(path, body); }
+  if (res.status === 429) throw new RateLimited('rate_limited ' + path);
+  return res;
+}
+
+async function liveSource(src, T, Y, days, run) {
   const days0 = days;
   if (src.kind === 'tiktok') {
     const out = [];
-    for (const d of days || [T, Y]) {
-      const { r: tt } = await openRead(TT_CAMP_URL(src.acc, d), src.id + ':camp', readTikTokTotal, [src.acc, d]);   // 1.9.10
-      const { r } = await openRead(TT_URL(src.acc, d), src.id, readTikTokPage, [src.acc, d, { v: tt.v, cur: tt.cur }]);
-      const res = await liveApi('/tiktok', { account_id: src.acc, date: d, currency: r.currency, total: r.total, rows: r.rows, struct: r.struct || [] });
-      if (res.status === 429) { out.push(d + ': بدري'); continue; }
+    for (const d of days || [T, Y]) {                                               // R3: both TikTok pages in ONE tab (was two)
+      const { r: tt } = await openRead(TT_CAMP_URL(src.acc, d), src.id, readTikTokTotal, [src.acc, d], undefined, run);   // 1.9.10
+      const { r } = await openRead(TT_URL(src.acc, d), src.id, readTikTokPage, [src.acc, d, { v: tt.v, cur: tt.cur }], undefined, run);
+      const res = await livePost('/tiktok', { account_id: src.acc, date: d, currency: r.currency, total: r.total, rows: r.rows, struct: r.struct || [] });
       if (!res.ok) throw new Error((res.error_ar || 'HTTP ' + res.status) + ' (' + d + ')');
       out.push({ date: d, spend: r.total.spend });
     }
@@ -388,9 +473,8 @@ async function liveSource(src, T, Y, days) {
   if (src.kind === 'asa') {                                                         // 1.9.0: today, then yesterday, in the same tab
     const out = [];
     for (const d of days || [T, Y]) {
-      const { r } = await openRead(ASA_URL, src.id, readAsaPage, [d === T ? 'Today' : 'Yesterday'], 30);
-      const res = await liveApi('/asa', { date: d, tz: r.tz, currency: r.currency, total: r.total, rows: r.rows });
-      if (res.status === 429) { out.push(d + ': بدري'); continue; }
+      const { r } = await openRead(ASA_URL, src.id, readAsaPage, [d === T ? 'Today' : 'Yesterday'], 30, run);
+      const res = await livePost('/asa', { date: d, tz: r.tz, currency: r.currency, total: r.total, rows: r.rows });
       if (!res.ok) throw new Error((res.error_ar || 'HTTP ' + res.status) + ' (' + d + ')');
       out.push({ date: d, spend_usd: r.total.spend });
     }
@@ -398,83 +482,114 @@ async function liveSource(src, T, Y, days) {
   }
   if (src.kind === 'salla') {                                                       // 1.9.2: reports page, today (+ yesterday) in one tab
     const days = [];
-    for (const d of days0 || [T, Y]) { const { r } = await openRead(SL_URL, src.id, readSallaPage, [d === T ? 'اليوم' : 'بالأمس', d], 25); days.push({ date: d, orders: r.orders, revenue: r.revenue }); }
-    const res = await liveApi('/salla', { days });
-    if (res.status === 429) return ['بدري'];
+    for (const d of days0 || [T, Y]) { const { r } = await openRead(SL_URL, src.id, readSallaPage, [d === T ? 'اليوم' : 'بالأمس', d], 25, run); days.push({ date: d, orders: r.orders, revenue: r.revenue }); }
+    const res = await livePost('/salla', { days });
     if (!res.ok) throw new Error(res.error_ar || 'HTTP ' + res.status);
     return days;
   }
-  const { r } = await openRead(BK_URL, src.id, readBackendPage, [], 20);
-  const res = await liveApi('/backend', { days: r.days });
-  if (res.status === 429) return ['بدري'];
+  const { r } = await openRead(BK_URL, src.id, readBackendPage, [], 20, run);
+  const res = await livePost('/backend', { days: r.days });
   if (!res.ok) throw new Error(res.error_ar || 'HTTP ' + res.status);
   return r.days;
 }
 
-async function liveRun(reason, reqAt) {
-  const { liveRunning } = await chrome.storage.session.get('liveRunning');
-  if (liveRunning && Date.now() - liveRunning < 6 * MIN) {                          // a run is going: run again right after it (site request)
-    if (reason === 'site') await chrome.storage.session.set({ liveAgain: reqAt || 1 });
-    return;
+function liveNextTry(cur) {
+  const f = cur.fails || 0; if (f < 5 || !cur.errAt) return 0;
+  return cur.errAt + Math.min(360, 15 * 2 ** Math.min(5, f - 5)) * MIN;
+}
+const TAB_GONE_AR = 'التابة اتقفلت قبل ما القراية تخلص · حالة الدخول مش مؤكدة';
+// only = client id whose sources this run reads (R3: a ملبي «تحديث الأرقام» no longer opens the 4 ديمان pages); null = all
+async function liveRun(reason, reqAt, only = null) {
+  // R3: claimed synchronously — no await between the check and the claim, so two calls can never both start
+  if (LIVE_INFLIGHT || (typeof TTC_INFLIGHT !== 'undefined' && TTC_INFLIGHT)) {   // 1.9.15.3: a TikTok-comments run holds the reader slots too
+    if (reason === 'site') { const { liveAgainOnly: o, liveAgain: a } = await chrome.storage.session.get(['liveAgainOnly', 'liveAgain']);
+      await chrome.storage.session.set({ liveAgain: reqAt || 1, liveAgainOnly: a && o !== only ? null : only }); }   // two scopes → all
+    return 'busy';
   }
-  await chrome.storage.session.set({ liveRunning: Date.now() });
-  const s = await get(['liveSrc', 'liveInterval', 'liveOn']);
-  const st = { ...(s.liveSrc || {}) }, T = today(), Y = addDays(T, -1), summary = {}, errs = {};
-  await set({ liveBusy: Date.now() });
+  const run = 'L' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  LIVE_INFLIGHT = run;
+  for (const k of Object.keys(LIVE_RUNSTAT)) delete LIVE_RUNSTAT[k];                // R4 trial: counters of THIS run
+  let s = {}, st = {};
+  const summary = {}, errs = {};
   try {
+    await liveBeat(true);
+    await liveReap(run).catch(() => {});
+    s = await get(['liveSrc', 'liveInterval', 'liveOn']);
+    st = { ...(s.liveSrc || {}) };
+    const T = today(), Y = addDays(T, -1);
+    await set({ liveBusy: Date.now() });
     await keys();
-    { // open the per-source tabs one by one first (parallel creation would race on storage); the old single tab becomes the first one
-      const { liveTabs, liveTabId } = await get(['liveTabs', 'liveTabId']);
-      if (liveTabId != null && !(liveTabs || {})[LIVE_SOURCES[0].id]) await set({ liveTabs: { ...(liveTabs || {}), [LIVE_SOURCES[0].id]: liveTabId }, liveTabId: null });
-      if (!(await warmOn())) for (const src of LIVE_SOURCES) if (!(st[src.id] || {}).off) await liveTab(src.id);
-    }
-    const inSeason = !!(await get('liveSeason')).liveSeason;
-    await Promise.all(LIVE_SOURCES.map(async (src) => {                            // 1.7.0: all sources at once, each in its own tab
+    const inSeason = !!(await get('liveSeason')).liveSeason, warm = await warmOn();
+    // decide BEFORE any tab: a source that is off, waiting after a login page or backing off opens nothing
+    const todo = LIVE_SOURCES.filter((src) => {
       const cur = st[src.id] || {};
-      if (cur.off) return;                                                            // turned off in the popup
-      if (cur.login && reason === 'timer' && Date.now() - (cur.loginAt || 0) < 15 * MIN) return;
-      if ((cur.fails || 0) >= 5 && reason === 'timer' && Date.now() - (cur.errAt || 0) < 60 * MIN) return;   // keeps failing → once an hour
+      if (cur.off) return false;
+      if (only && !src.id.endsWith('_' + only)) return false;
+      if (cur.login && reason === 'timer' && Date.now() - (cur.loginAt || 0) < 15 * MIN) return false;
+      // R3: keeps failing → back-off 15 min, 30, 1 h, 2 h, 4 h, then every 6 h — for the timer AND the site button (Apple had 315
+      // failures in 13 days, a tab each time). Only «حدّث الآن» in the popup (manual) or switching the source off/on tries at once.
+      if (reason !== 'manual' && Date.now() < liveNextTry(cur)) return false;
+      return true;
+    });
+    const one = async (src) => {
+      const cur = st[src.id] || {};
       // a site press needs TODAY fast; yesterday is re-read only if it is older than 30 min (timer runs always read both)
-      const skipY = (reason === 'site' || inSeason) && cur.yAt && Date.now() - cur.yAt < 30 * MIN;   // season runs every minute: yesterday every 30 min is enough
-      const t0 = Date.now(), mode = (await warmOn()) ? 'warm' : 'cold';
+      const skipY = (reason === 'site' || inSeason) && cur.yAt && Date.now() - cur.yAt < 30 * MIN;
+      const t0 = Date.now(), mode = warm ? 'warm' : 'cold';
       try {
-        const r = await liveSource(src, T, Y, skipY ? [T] : [T, Y]);
+        // R3: a source may never hold the run for ever (a hung page) — 5 min of active time, then it fails and its tab is closed
+        let to; const r = await Promise.race([liveSource(src, T, Y, skipY ? [T] : [T, Y], run),
+          new Promise((_, rej) => { to = setTimeout(() => { LIVE_ABORT.add(run + ':' + src.id); rej(new Error('القراية أخدت أكتر من 5 دقايق')); }, 5 * MIN); })]).finally(() => clearTimeout(to));
         await perfNote(src.id, Date.now() - t0, mode + (skipY ? '' : '+y'));
-        st[src.id] = { ...cur, okAt: Date.now(), err: null, login: false, fails: 0, last: r, yAt: skipY ? cur.yAt : Date.now() };
+        st[src.id] = { ...cur, okAt: Date.now(), err: null, errKind: null, login: false, fails: 0, last: r, yAt: skipY ? cur.yAt : Date.now() };
         summary[src.id] = 'ok';
-        if (cur.login || (cur.fails || 0) >= 3) await liveApi('/status', { source: src.id, state: 'ok' }).catch(() => {});
+        if (cur.login || cur.errKind === 'tab_gone' || (cur.fails || 0) >= 3) await liveApi('/status', { source: src.id, state: 'ok' }).catch(() => {});
       } catch (e) {
-        if (e instanceof LoginNeeded) {
-          st[src.id] = { ...cur, login: true, loginAt: Date.now(), err: 'محتاج تسجيل دخول', errAt: Date.now() };
+        if (e instanceof SlotBusy) {                                      // soft: nothing was read, nothing failed — next run tries again
+          st[src.id] = { ...cur, slotAt: Date.now() };
+          summary[src.id] = 'waiting_for_slot';
+        } else if (e instanceof RateLimited) {                                   // soft: saved by the run just before; not a failure, not a success
+          st[src.id] = { ...cur, rlAt: Date.now() };
+          summary[src.id] = 'rate_limited';
+        } else if (e instanceof LoginNeeded) {
+          st[src.id] = { ...cur, login: true, loginAt: Date.now(), err: 'محتاج تسجيل دخول', errKind: 'login', errAt: Date.now() };
           summary[src.id] = 'login';
           if (!cur.login) await liveApi('/status', { source: src.id, state: 'login_required', detail: 'login page' }).catch(() => {});
         } else {
+          // R3: the LAST attempt decides what is shown. An old login warning is kept as history (loginSeenAt) but a missing tab,
+          // a timeout or a page error is never shown as «محتاج تسجيل دخول» any more.
           await perfNote(src.id, Date.now() - t0, mode, false);
-          const fails = (cur.fails || 0) + 1, msg = String(e.message || e).slice(0, 220);
-          st[src.id] = { ...cur, fails, err: msg, errAt: Date.now() };
-          summary[src.id] = 'error: ' + msg; errs[src.id] = msg;            // 1.9.2: the reason travels with the run summary (sys/live_sync run.summary)
-          if (fails === 3) await liveApi('/status', { source: src.id, state: 'error', detail: msg }).catch(() => {});
+          const gone = e instanceof TabGone, fails = (cur.fails || 0) + 1, msg = gone ? TAB_GONE_AR : String(e.message || e).slice(0, 220);
+          st[src.id] = { ...cur, login: false, loginSeenAt: cur.login ? cur.loginAt : cur.loginSeenAt, fails, err: msg, errKind: gone ? 'tab_gone' : 'error', errAt: Date.now() };
+          summary[src.id] = 'error: ' + msg; errs[src.id] = msg;
+          if (cur.login || fails === 3) await liveApi('/status', { source: src.id, state: 'error', detail: msg }).catch(() => {});
         }
+      } finally {
+        if (!warm) await liveClose(src.id, run).catch(() => {});               // R3: closed as soon as THIS source is done
       }
       await set({ liveSrc: st });
-    }));
+    };
+    let next = 0;                                                                   // R3: a pool of LIVE_MAX_TABS (was: all at once)
+    await Promise.all(Array.from({ length: Math.min(LIVE_MAX_TABS, todo.length) }, async () => { while (next < todo.length) await one(todo[next++]); }));
     { const { perf } = await get('perf');                                          // 1.9.12: read times (w=warm, c=cold, !=failed) travel to sys/live_sync for the comparison
       summary._perf = Object.fromEntries(Object.entries(perf || {}).map(([k, a]) => [k, a.slice(-15).map((x) => x.mode[0] + (x.mode.endsWith('+y') ? 'y' : '') + (x.ok ? '' : '!') + x.ms + '@' + new Date(x.at + 3 * 3600e3).toISOString().slice(11, 16))])); }
+    { const { pinOwned } = await get('pinOwned'); summary._tabs = { ...LIVE_RUNSTAT, owned_now: (pinOwned || []).length, sources: todo.length }; }   // R4 trial
     await liveApi('/done', { req_at: reqAt || 0, summary, errs, interval_min: s.liveInterval || 5, enabled: s.liveOn !== false }).catch(() => {});
     await set({ liveLast: { at: Date.now(), reason, summary } });
   } catch (e) {
     await set({ liveLast: { at: Date.now(), reason, error: String(e.message || e).slice(0, 200) } });
   } finally {
-    // 1.9.0 (Dec 3 2026, his request): every source tab is CLOSED when the run ends — season mode too (was: parked on about:blank / kept warm)
-    try { const { liveTabs, liveTabId } = await get(['liveTabs', 'liveTabId']);
-      for (const id of [...Object.values(liveTabs || {}), liveTabId].filter((x) => x != null)) { try { await chrome.tabs.remove(id); } catch { /* closed */ } }
-      await set({ liveTabs: {}, liveTabId: null }); } catch { /* */ }
+    // close what THIS run still owns (never another run's tab); a refused close stays listed for pinSweep
+    try { const m = (await get('liveTabs')).liveTabs || {};
+      for (const [k, v] of Object.entries(m)) if (v && typeof v === 'object' && v.run === run) await liveClose(k, run).catch(() => {}); } catch { /* */ }
+    LIVE_INFLIGHT = null;
+    for (const k of [...LIVE_ABORT]) if (k.startsWith(run + ':')) LIVE_ABORT.delete(k);
     await chrome.storage.session.set({ liveRunning: 0 });
     await set({ liveBusy: 0 });
     await pinSweep().catch(() => {});
     await badge();
-    const { liveAgain } = await chrome.storage.session.get('liveAgain');
-    if (liveAgain) { await chrome.storage.session.set({ liveAgain: 0 }); liveRun('site', liveAgain > 1 ? liveAgain : 0); }
+    const { liveAgain, liveAgainOnly } = await chrome.storage.session.get(['liveAgain', 'liveAgainOnly']);   // one follow-up run, however many presses came in
+    if (liveAgain) { await chrome.storage.session.set({ liveAgain: 0, liveAgainOnly: null }); liveRun('site', liveAgain > 1 ? liveAgain : 0, liveAgainOnly || null); }
   }
 }
 
@@ -498,14 +613,22 @@ async function liveTick(force) {
     const newest = Math.max(...asked.map((x) => x.at));
     await set({ liveReqSeen: newest });
     const camp = req.campreq && req.campreq.at === newest && req.campreq.status === 'pending' ? req.campreq.at : 0;
-    if (season) tick(true).catch(() => {});                                       // season: Khzama donations now too, not at its next 2-min tick
-    if (s.liveOn !== false || force) return liveRun('site', camp);
+    // 1.9.14 (Dec 15 2026, his rule: manual Khzama refresh is immediate, in season AND outside it): every site request reads
+    // Khzama now. A ملبي «تحديث الأرقام» (sys/campreq) is answered by that read itself (live-push /kzdone), never by the live sources.
+    const kzc = req.campreq && req.campreq.at === newest && (!req.campreq.client || req.campreq.client === '3sa3k1k') ? { at: req.campreq.at } : null;
+    tick(true, kzc).catch(() => {});
+    // R3: a client's «تحديث الأرقام» reads that client's pages only; «حدّث كل حاجة» (pullreq) or a request with no client reads all
+    const scope = camp && req.campreq.client && !(req.pullreq && req.pullreq.at > seen) ? req.campreq.client : null;
+    if (s.liveOn !== false || force) return liveRun('site', camp, scope);
   }
   // 1.9.12 (Dec 12 2026): in season the Khzama donations are read every minute too (its own alarm stays 2 min outside season)
   if (season) { const k = await get(['last', 'busy']); if (!(k.busy && Date.now() - k.busy < 4 * MIN) && (!k.last || Date.now() - k.last.at >= 55e3)) tick(false).catch(() => {}); }
   if (s.liveOn === false && !force) return;
   const every = (season ? 1 : (s.liveInterval || 5)) * MIN;                       // season: every minute
-  if (force || !s.liveLast || Date.now() - s.liveLast.at >= every - 20e3) return liveRun(force ? 'manual' : 'timer', 0);
+  // R4 (Dec 16 2026, his rule): the automatic timer reads ملبي only (storage liveAutoOnly, default '3sa3k1k'; '' = every client).
+  // ديمان pages (TikTok ديمان, backend, Salla, Apple Ads) open only on request: its «تحديث الأرقام», «حدّث كل حاجة» or ↻ in the popup.
+  const { liveAutoOnly } = await get('liveAutoOnly'); const auto = liveAutoOnly === undefined ? '3sa3k1k' : (liveAutoOnly || null);
+  if (force || !s.liveLast || Date.now() - s.liveLast.at >= every - 20e3) return liveRun(force ? 'manual' : 'timer', 0, force ? null : auto);
 }
 
 async function liveAlarm() {
