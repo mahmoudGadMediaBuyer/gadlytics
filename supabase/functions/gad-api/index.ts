@@ -28,7 +28,7 @@
 // Dates are Asia/Riyadh, money is SAR. Only /edit/apply writes to the ad platforms (through camp-apply); no key or token is ever logged or echoed.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const VERSION = "1.2.0";
+const VERSION = "1.3.0";
 const env = (k: string) => Deno.env.get(k) || "";
 const SB_URL = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
 const BASE = SB_URL + "/functions/v1/gad-api";
@@ -438,7 +438,7 @@ async function epRefresh(q: Record<string, any>, key: KeyRow) {
   if (Date.now() - last < 60e3) throw new ApiErr(429, "rate_limited", "استنى دقيقة بين كل تحديث والتاني", "Wait a minute between refreshes");
   RL_REFRESH.set(rk, Date.now());
   const t0 = Date.now();
-  await sb.from("docs").upsert({ path: "sys/campreq", coll: "sys", data: { at: Date.now(), by: "api:" + key.name, status: "pending", client: c.id, from: T, to: T, parts: [conv ? "conv" : "khzama"] }, updated_at: new Date().toISOString() });
+  await sb.from("docs").upsert({ path: "sys/campreq", coll: "sys", updated_at: new Date().toISOString(), data: { at: Date.now(), by: "api:" + key.name, status: "pending", client: c.id, from: T, to: T, parts: [conv ? "conv" : "khzama"] }, updated_at: new Date().toISOString() });
   let r: any = null;
   try {
     const res = await fetch(SB_URL + "/functions/v1/camp-refresh", { method: "POST", headers: { Authorization: "Bearer " + SRK, apikey: SRK, "content-type": "application/json" }, body: JSON.stringify({ client: c.id, from: T, to: T }) });
@@ -874,7 +874,92 @@ async function kzStored(date: string) {
   return r;
 }
 const kzErr = (code: string, ar: string, en: string, status = 400, extra?: Record<string, unknown>) => new ApiErr(status, code, ar, en, extra);
+// 1.2.3 (Dec 15 2026, ChatGPT review): ONE writer at a time per Khzama save. A compare-and-set on docs «sys/khzama_push_lock»
+// (a single UPDATE … WHERE until < now is atomic in Postgres: a second concurrent UPDATE re-checks the WHERE after the first commits
+// and matches nothing). The stale check runs INSIDE the lock, so two pushes that read the same state can never both write.
+const KZ_LOCK = "sys/khzama_push_lock", pad = (n: number) => String(Math.max(0, Math.floor(n))).padStart(15, "0");
+async function kzLock(holder: string, waitMs = 6000) {
+  await sb.from("docs").upsert({ path: KZ_LOCK, coll: "sys", data: { until: pad(0), holder: null } }, { onConflict: "path", ignoreDuplicates: true });
+  const t0 = Date.now();
+  for (;;) {
+    const now = Date.now();
+    const { data, error } = await sb.from("docs").update({ data: { until: pad(now + 60e3), holder }, updated_at: new Date(now).toISOString() })
+      .eq("path", KZ_LOCK).lt("data->>until", pad(now)).select("path");
+    if (error) throw new ApiErr(500, "db", "خطأ في قاعدة البيانات", "Database error: " + error.message);
+    if (data && data.length) return;
+    if (Date.now() - t0 > waitMs) throw kzErr("busy", "فيه حفظ تاني شغال دلوقتي", "Another save is running", 409);
+    await new Promise((r) => setTimeout(r, 250));
+  }
+}
+// R3: fencing. Before EVERY write step the save renews its lease, conditionally: UPDATE … WHERE holder = me AND until > now. 0 rows = the
+// lease ran out (save took > 60 s) and another save may own it → stop at once with 409 lease_lost; nothing more is written by this
+// worker. Remaining gap (one statement between the check and the write) is closed in Phase 2 by the single SQL RPC (advisory lock).
+async function kzHold(holder: string) {
+  const now = Date.now();
+  const { data, error } = await sb.from("docs").update({ data: { until: pad(now + 60e3), holder }, updated_at: new Date(now).toISOString() })
+    .eq("path", KZ_LOCK).eq("data->>holder", holder).gt("data->>until", pad(now)).select("path");
+  if (error) throw new ApiErr(500, "db", "خطأ في قاعدة البيانات", "Database error: " + error.message);
+  if (!data || !data.length) throw kzErr("lease_lost", "الحفظ ده خد وقت أكتر من المسموح وحفظ تاني خد الدور — اتوقف من غير ما يكمّل", "Save lease lost — stopped without writing more", 409);
+}
+async function kzUnlock(holder: string) { await sb.from("docs").update({ data: { until: pad(0), holder: null } }).eq("path", KZ_LOCK).eq("data->>holder", holder); }
+
+// 1.3.0 (R4-A, dev — NOT DEPLOYED): /khzama/push saves through ONE database transaction, public.kz_push_atomic (advisory lock per client,
+// newest-read rule, guard, upsert + delete, totals and the request proof all-or-nothing; saved_at = DB clock after the lock).
+// The 1.2.4 lease path stays as «legacy» behind docs config/kzpush {mode: "rpc" | "legacy"} (default rpc) → instant rollback without a redeploy.
+// rpc mode needs read_at (every extension since 1.9.14 sends it): without it the newest-read rule can't work, so the save is refused (400
+// read_at_required) instead of being stored unchecked — an old extension shows «خزامى متأخر», never a silent overwrite.
+let KZ_MODE: { v: string; at: number } = { v: "rpc", at: 0 };
+async function kzMode() {
+  if (Date.now() - KZ_MODE.at < 30e3) return KZ_MODE.v;
+  const { data } = await sb.from("docs").select("data").eq("path", "config/kzpush").maybeSingle();
+  KZ_MODE = { v: data?.data?.mode === "legacy" ? "legacy" : "rpc", at: Date.now() }; return KZ_MODE.v;
+}
 async function epKzPush(b: any, key: KeyRow) {
+  if ((await kzMode()) === "rpc") return await kzPushRpc(b, key);
+  const holder = crypto.randomUUID();
+  await kzLock(holder);
+  try { return await kzPushLocked(b, key, holder); } finally { await kzUnlock(holder); }
+}
+const KZ_RPC_ERR: Record<string, [number, string, string]> = {
+  stale: [409, "القراية دي أقدم من المتخزن — مفيش حاجة اتغيرت", "Refused: this read is older than the stored one; nothing changed"],
+  guard: [409, "الأرقام الجديدة أقل من نص المتخزن — غالباً الصفحة مكملتش تحميل، مفيش حاجة اتغيرت", "Refused: below 50% of the stored donations — probably a half-loaded page; nothing changed"],
+  rate_limited: [429, "push واحد كل 30 ثانية", "One push per 30 s"],
+  bad_date: [400, "التاريخ لازم يبقى النهارده أو امبارح (الرياض)", "date must be today or yesterday (Riyadh)"],
+  bad_read_at: [400, "read_at غلط", "bad read_at"], read_at_future: [400, "read_at في المستقبل", "read_at is in the future"],
+  bad_row: [400, "صف غلط", "bad row"], duplicate_link: [400, "link_id متكرر", "duplicate link_id"], bad_rows: [400, "rows لازم تبقى list (≤ 5000)", "rows must be an array (≤ 5000)"],
+  wrong_client: [403, "العميل ده مش ملبي", "Khzama live is ملبي only"],
+};
+async function kzPushRpc(b: any, key: KeyRow) {
+  const T = today(), Y = addDays(T, -1), date = String(b?.date || "");
+  if (date !== T && date !== Y) throw kzErr("bad_date", "التاريخ لازم يبقى النهارده أو امبارح (الرياض): " + T + " / " + Y, "date must be today or yesterday (Riyadh): " + T + " / " + Y);
+  if (!Array.isArray(b?.rows) || b.rows.length > 5000) throw bad("rows لازم تبقى list (≤ 5000)", "rows must be an array (≤ 5000)");
+  const complete = b.complete === true, seen = new Set<string>(), rows: any[] = [];
+  for (const r of b.rows) {
+    const lid = String(r?.link_id ?? ""), d = Number(r?.donations ?? 0), a = Number(r?.amount ?? 0), title = r?.title ?? null;
+    if (!/^[0-9A-Za-z:_-]{1,40}$/.test(lid) || (title !== null && (typeof title !== "string" || title.length > 600)) || !Number.isInteger(d) || d < 0 || !isFinite(a) || a < 0)
+      throw bad("صف غلط: " + lid, "bad row: " + lid.slice(0, 40));
+    if (seen.has(lid)) throw bad("link_id متكرر: " + lid, "duplicate link_id: " + lid); seen.add(lid);
+    rows.push(kzConv(date, lid, title, d, a));
+  }
+  const readAt = Number(b?.read_at) || 0;
+  if (!readAt) throw kzErr("read_at_required", "الإضافة دي قديمة (مش بتبعت وقت القراية) — حدّث الإضافة", "read_at is required (update the extension)", 400);
+  const rids: string[] = (Array.isArray(b?.rids) ? b.rids : b?.rid ? [b.rid] : []).map((x: any) => String(x)).filter((x: string) => /^r\d{10,16}$/.test(x)).slice(0, 10);
+  const meta = { key: key.name, ext: b?.ext ? String(b.ext).slice(0, 20) : null, how: b?.how ? String(b.how).slice(0, 20) : null,
+    verify: b?.verify === "full" || b?.verify === "table" ? b.verify : null, match: b?.match === "exact" || b?.match === "rounded" ? b.match : null };
+  const { data, error } = await sb.rpc("kz_push_atomic", { p_client: KZ_CID, p_date: date, p_rows: rows.map(({ client_id: _c, date: _d, ...r }) => r),
+    p_complete: complete, p_read_at: readAt, p_rids: rids, p_meta: meta });
+  if (error) {
+    const m = String(error.message || ""), x = KZ_RPC_ERR[m];
+    let extra: Record<string, unknown> | undefined; try { extra = error.details ? JSON.parse(String(error.details)) : undefined; } catch { extra = { detail: String(error.details).slice(0, 60) }; }
+    if (x) throw kzErr(m, x[1], x[2], x[0], extra);
+    if (error.code === "55P03") throw kzErr("busy", "فيه حفظ تاني شغال دلوقتي", "Another save is running", 409);
+    throw new ApiErr(500, "db", "خطأ في قاعدة البيانات — مفيش حاجة اتحفظت", "Database error, nothing saved: " + m.slice(0, 160));
+  }
+  const r = data as Record<string, any>;
+  return { date, complete, upserted: r.upserted ?? rows.length, deleted: r.deleted ?? 0, before: r.before ?? null, stored: r.stored ?? null,
+    unchanged: !!r.unchanged, duplicate: !!r.duplicate, saved_at: r.saved_at ?? null, read_at: readAt, rids, mode: "rpc" };
+}
+async function kzPushLocked(b: any, key: KeyRow, holder: string) {
   const T = today(), Y = addDays(T, -1), date = String(b?.date || "");
   if (date !== T && date !== Y) throw kzErr("bad_date", "التاريخ لازم يبقى النهارده أو امبارح (الرياض): " + T + " / " + Y, "date must be today or yesterday (Riyadh): " + T + " / " + Y);
   if (!Array.isArray(b?.rows) || b.rows.length > 5000) throw bad("rows لازم تبقى list (≤ 5000)", "rows must be an array (≤ 5000)");
@@ -888,11 +973,20 @@ async function epKzPush(b: any, key: KeyRow) {
   }
   const doc = await kzDoc(), now = Date.now();
   if (doc.last_push_key === key.name && now - Number(doc.last_push_at || 0) < 30e3) throw kzErr("rate_limited", "push واحد كل 30 ثانية", "One push per 30 s", 429);
+  // 1.2.2 (Dec 15 2026): read_at = when the extension READ the page (ms). A push whose page is older than what is already stored for that
+  // day is refused (a run that lost its lease, or a slow push overtaken by a newer read, can never overwrite newer numbers).
+  // Old extensions send no read_at → no check (compatible).
+  const readAt = Number(b?.read_at) || 0, prevRead = Number(doc.days?.[date]?.read_at || 0);
+  // 1.2.3: the site requests this read answers (its own + any merged ones), each "r"+<ms>. Stored per day as proof for live-push /kzdone.
+  const rids: string[] = (Array.isArray(b?.rids) ? b.rids : b?.rid ? [b.rid] : []).map((x: any) => String(x)).filter((x: string) => /^r\d{10,16}$/.test(x)).slice(0, 10);
+  if (readAt && readAt > now + 120e3) throw bad("read_at في المستقبل", "read_at is in the future");
+  if (readAt && prevRead && readAt < prevRead) throw kzErr("stale", "القراية دي أقدم من المتخزن — مفيش حاجة اتغيرت", "Refused: this read is older than the stored one; nothing changed", 409, { read_at: readAt, stored_read_at: prevRead });
   const before = await kzStored(date), bt = kzTot(before), nt = kzTot(rows);
   if (bt.donations >= 5 && nt.donations < bt.donations * 0.5)
     throw kzErr("guard", "الأرقام الجديدة (" + nt.donations + " تبرع) أقل من نص المتخزن (" + bt.donations + ") — غالباً الصفحة مكملتش تحميل، مفيش حاجة اتغيرت", "Refused: " + nt.donations + " donations is below 50% of the stored " + bt.donations + " — probably a half-loaded page; nothing changed", 409, { stored: bt, pushed: nt });
   const at = new Date(now).toISOString();
   for (let i = 0; i < rows.length; i += 500) {
+    await kzHold(holder);
     const { error } = await sb.from("khzama_link_daily").upsert(rows.slice(i, i + 500).map((r) => ({ ...r, pulled_at: at })), { onConflict: "client_id,date,link_id" });
     if (error) throw new ApiErr(500, "db", "خطأ في قاعدة البيانات", "Database error: " + error.message);
   }
@@ -900,14 +994,22 @@ async function epKzPush(b: any, key: KeyRow) {
   if (complete) {
     const gone = before.map((r: any) => String(r.link_id)).filter((id: string) => !seen.has(id));
     for (let i = 0; i < gone.length; i += 200) {
+      await kzHold(holder);
       const { data, error } = await sb.from("khzama_link_daily").delete().eq("client_id", KZ_CID).eq("date", date).in("link_id", gone.slice(i, i + 200)).select("link_id");
       if (error) throw new ApiErr(500, "db", "خطأ في قاعدة البيانات", "Database error: " + error.message); deleted += (data || []).length;
     }
   }
   const st = kzTot(await kzStored(date));
-  const days = { ...(doc.days || {}) }; days[date] = { ...st, at: now, complete };
+  const days = { ...(doc.days || {}) }; const verify = b?.verify === "full" || b?.verify === "table" ? b.verify : null, match = b?.match === "exact" || b?.match === "rounded" ? b.match : null;
+  const answered: Record<string, any> = { ...(doc.days?.[date]?.answered || {}) };
+  for (const r of rids) answered[r] = { read_at: readAt || null, at: now, complete, client: KZ_CID, scope: "khzama", key: key.name, merged: rids.length > 1 ? rids : null, verify, match, stored: st };
+  Object.keys(answered).sort((a, c) => Number(answered[c].at) - Number(answered[a].at)).slice(20).forEach((k) => delete answered[k]);
+  days[date] = { ...st, at: now, complete, read_at: readAt || null, verify, match, rid: rids[0] || null, answered };
   Object.keys(days).sort().slice(0, -4).forEach((k) => delete days[k]);
-  await kzSave({ ...doc, last_ok_at: now, last_state: "ok", last_state_at: now, last_detail: null, last_push_at: now, last_push_key: key.name,
+  // 1.2.1 (Dec 15 2026): which extension version read it, how the totals were read (columns / text) and the site request it answered
+  const ext = b?.ext ? String(b.ext).slice(0, 20) : (doc.last_ext || null), rid = rids[0] || null, how = b?.how ? String(b.how).slice(0, 20) : null;
+  await kzHold(holder);
+  await kzSave({ ...doc, last_ext: ext, last_rid: rid, last_how: how, last_ok_at: now, last_read_at: readAt || null, last_verify: verify, last_match: match, last_state: "ok", last_state_at: now, last_detail: null, last_push_at: now, last_push_key: key.name,
     rows: rows.length, date, totals: days[T] ? { date: T, links: days[T].links, donations: days[T].donations, amount: days[T].amount } : (doc.totals || null), days });
   return { date, complete, upserted: rows.length, deleted, before: bt, stored: st, unchanged: bt.links === st.links && bt.donations === st.donations && bt.amount === st.amount };
 }
@@ -925,7 +1027,10 @@ async function epKzStatus(b: any, key: KeyRow) {
     } catch { /* still recorded below */ }
     notified[state] = now;
   }
-  await kzSave({ ...doc, last_state: state, last_state_at: now, last_detail: state === "ok" ? null : detail, last_status_key: key.name, notified });
+  // 1.3.0: never write the whole doc back (that erased a save's proof + read_at that committed in between) — one merge of the status keys
+  const { error } = await sb.rpc("kz_status_mark", { p_patch: { last_state: state, last_state_at: now, last_detail: state === "ok" ? null : detail, last_status_key: key.name },
+    p_notified: pushed || notified[state] === now ? { [state]: now } : null });
+  if (error) throw new ApiErr(500, "db", "خطأ في قاعدة البيانات", "Database error: " + error.message);
   return { state, notified: pushed, last_ok_at: rTime(doc.last_ok_at) };
 }
 
