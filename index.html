@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261221083649">
+<meta name="gad-build" content="20261224093042">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261221083649", last=0;
+(function(){ var B="20261224093042", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -12880,6 +12880,7 @@ function lbFmt(k,v){ if(v==null||v==="") return '<span class="muted">—</span>'
   if(k==="_views") return esc(fcompact(v,0)); if(k==="_freq") return fnum(v,2);
   if(k==="_tags") return String(v).split("، ").map(t=>'<span class="lb-tag">'+esc(t)+"</span>").join(" ");
   if(LB_NUM[k]) return fnum(v,0);
+  if(k==="URL"&&/^storage:/.test(String(v))) return umCell(v);
   if(k==="URL"){ const fo=LB.fold&&LB.fold[v]; return '<a href="'+esc(v)+'" target="_blank" rel="noopener">▶ '+esc(L("الفيديو","Video"))+"</a>"+(fo?' <a class="muted" href="'+esc(fo)+'" target="_blank" rel="noopener" title="'+esc(L("فولدر الفيديو على درايف (كل النسخ)","Drive folder (all versions)"))+'">· 📁</a>':""); }
   if(k==="Launch") return '<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(L("إطلاق","Launch"))+"</a>";
   if(k==="_first"||k==="_last") return esc(fdate(v));
@@ -12904,6 +12905,64 @@ function lbPass(r){ const q=LB.q.trim().toLowerCase();
       case "eq": return v!=null&&v!==""&&+v===n; case "ne": return !(v!=null&&v!==""&&+v===n);
       case "on": return s.slice(0,10)===f.v; case "after": return !!s&&s.slice(0,10)>f.v; case "before": return !!s&&s.slice(0,10)<f.v; default: return true; } };
   return LB.conj==="or"? act.some(test) : act.every(test); }
+/* ══ Dec 24 2026 — «ارفع فيديو» من مكتبة الكريتيف (محمود: «ضيف اني ارفع ميديا بنفسي ع جادليتكس»)
+   فيديوهات مونتاج اتعملت برا Airtable: الملف بيتخزن في Supabase Storage (bucket «videos»، خاص)، والـ ID بيتعمل بنفس صيغة Airtable
+   (YYYYMMDDHHMMSS بتوقيت UTC زي «تاريخ الإدخال») من دالة gad_media_new اللي بتتأكد إنه مش مكرر، والصف بيتكتب في media
+   (fields._source = "gadlytics") فيظهر في المكتبة وفي صفحة «إطلاق الحملات» وأداؤه بيتحسب بالـ ID زي أي فيديو.
+   الأكواد اللاتيني (ProjectCode / AdvertiserCode …) من لينكات Launch بتاعة Airtable؛ الجديد بيتكتب بإيده. المسح بيلمس فيديوهات GADLYTICS بس (gad_media_drop). ══ */
+const UM={busy:false,pct:0,msg:""};
+function umCodes(){ const M={proj:{},prod:{},inf:{},season:{},style:{}}; ((LB.data&&LB.data.media)||[]).forEach(m=>{ const u=(m.fields||{}).Launch; if(!u) return; let q; try{ q=new URL(u).searchParams; }catch(e){ return; }
+    const put=(map,ar,code)=>{ ar=String(ar||"").trim(); code=String(code||"").trim(); if(ar&&code&&!map[arKey(ar)]) map[arKey(ar)]=code; };
+    put(M.proj,q.get("prefill_VariationAr"),q.get("prefill_ProjectCode")); put(M.prod,q.get("prefill_ProductAr"),q.get("prefill_ProductCode"));
+    put(M.inf,q.get("prefill_InfluencerAr"),q.get("prefill_AdvertiserCode")); put(M.style,q.get("prefill_ContentAr"),q.get("prefill_StyleCode"));
+    put(M.season,(m.fields||{})["الموسم"],q.get("prefill_SeasonCode")); }); return M; }
+function umDistinct(k){ const c={}; ((LB.data&&LB.data.media)||[]).forEach(m=>{ const v=String((m.fields||{})[k]||"").trim(); if(v) c[v]=(c[v]||0)+1; }); return Object.keys(c).sort((a,b)=>c[b]-c[a]); }
+function umRecent(k){ const ms=((LB.data&&LB.data.media)||[]).slice().sort((a,b)=>String(b.creative_id).localeCompare(String(a.creative_id))).slice(0,20); const c={}; ms.forEach(m=>{ const v=(m.fields||{})[k]; if(v) c[v]=(c[v]||0)+1; }); return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||""; }
+const UM_F=[["project","المشروع","proj",1],["product","المنتج","prod",1],["advertiser","المعلن","inf",1],["style","الأسلوب","style",1],["season","الموسم","season",1]];
+ACT.upMine=()=>{ if(!LB.data) return toast(L("استنى المكتبة تحمّل","Wait for the library to load"),true);
+  const dl=(id,k)=>'<datalist id="'+id+'">'+umDistinct(k).map(v=>'<option value="'+esc(v)+'">').join("")+"</datalist>";
+  const row=x=>'<div class="fld"><label>'+esc(x[1])+' *</label><div style="display:flex;gap:6px"><input class="inp" style="flex:1" list="umdl-'+x[0]+'" data-um="'+x[0]+'" value="'+esc(x[0]==="style"?(umRecent("الأسلوب")||"مونتاج"):x[0]==="season"?umRecent("الموسم"):"")+'">'+
+    '<input class="inp ltr" style="width:42%" data-umc="'+x[0]+'" placeholder="'+esc(L("الكود (لاتيني)","Code"))+'"></div>'+dl("umdl-"+x[0],x[1])+"</div>";
+  modal(L("⬆ ارفع فيديو من عندك","Upload your own video"),
+    '<div id="umForm"><div class="hint" style="margin-bottom:10px">'+esc(L("الفيديو هيترفع على GADLYTICS وياخد ID بنفس صيغة Airtable، ويظهر في المكتبة وصفحة «إطلاق الحملات». الكود اللاتيني بيتملى لوحده من Airtable لو الاسم موجود قبل كده — لو فاضي اكتبه.","The video gets an Airtable-style ID and shows in the library and the launch page."))+"</div>"+
+    '<div class="fld"><label>'+esc(L("ملف الفيديو *","Video file *"))+'</label><input type="file" id="umFile" accept="video/mp4,video/quicktime,video/webm,video/x-m4v" class="inp"></div>'+
+    UM_F.map(row).join("")+
+    '<div class="fld"><label>'+esc(L("نص تسويقي / الهوك (اختياري)","Hook (optional)"))+'</label><input class="inp" data-um="hook"></div>'+
+    '<div class="fld"><label>'+esc(L("حالة الإعلان","Status"))+'</label><select class="sel" data-um="status">'+["معتمد للتشغيل","تم التقييم","فرز الإعلان"].map(v=>"<option>"+esc(v)+"</option>").join("")+"</select></div>"+
+    '<div id="umProg" class="hint"></div></div>',
+    '<button class="btn" data-a="mclose">'+esc(L("إلغاء","Cancel"))+'</button><button class="btn btn-p" data-a="umGo" id="umGoBtn">⬆ '+esc(L("ارفع","Upload"))+"</button>");
+  const C=umCodes(), f=document.getElementById("umForm"), fill=inp=>{ const k=inp.dataset.um, x=UM_F.find(z=>z[0]===k); if(!x) return; const ci=f.querySelector('[data-umc="'+k+'"]'); if(!ci||ci.dataset.touched) return; ci.value=C[x[2]][arKey(inp.value)]||""; };
+  f.querySelectorAll("[data-um]").forEach(i=>{ fill(i); i.addEventListener("input",()=>fill(i)); });
+  f.querySelectorAll("[data-umc]").forEach(i=>i.addEventListener("input",()=>{ i.dataset.touched="1"; })); };
+function umLaunchUrl(id,v,c){ const p=new URLSearchParams({prefill_CreativeId:id,prefill_ProductCode:c.product,prefill_ProductAr:v.product,prefill_ProjectCode:c.project,prefill_SeasonCode:c.season,prefill_StyleCode:c.style,
+    prefill_AdvertiserCode:c.advertiser,prefill_Client:"ملبي",prefill_VariationAr:v.project,prefill_InfluencerAr:v.advertiser,prefill_ContentAr:v.style,prefill_Preview:""}); return "https://launch.tamkeen-agency.com/launch?"+p.toString(); }
+function umXhr(path,file,token,onp){ const C=window.GADLYTICS_CONFIG||{}; return new Promise((res,rej)=>{ const x=new XMLHttpRequest(); x.open("POST",C.supabaseUrl+"/storage/v1/object/videos/"+path);
+  x.setRequestHeader("Authorization","Bearer "+token); x.setRequestHeader("apikey",C.supabaseAnonKey); x.setRequestHeader("x-upsert","false"); x.setRequestHeader("Content-Type",file.type||"video/mp4");
+  x.upload.onprogress=e=>{ if(e.lengthComputable) onp(e.loaded/e.total); }; x.onload=()=> x.status<300? res() : rej(new Error((x.responseText||"").slice(0,200)||("HTTP "+x.status))); x.onerror=()=>rej(new Error(L("النت قطع","Network error"))); x.send(file); }); }
+ACT.umGo=async()=>{ if(UM.busy) return; const f=document.getElementById("umForm"); if(!f) return; const prog=document.getElementById("umProg"), btn=document.getElementById("umGoBtn");
+  const file=(document.getElementById("umFile").files||[])[0], v={}, c={}; f.querySelectorAll("[data-um]").forEach(i=>{ v[i.dataset.um]=i.value.trim(); }); f.querySelectorAll("[data-umc]").forEach(i=>{ c[i.dataset.umc]=i.value.trim(); });
+  if(!file) return toast(L("اختار ملف الفيديو","Pick the video file"),true);
+  if(file.size>500*1024*1024) return toast(L("الفيديو أكبر من 500 ميجا","Video is over 500 MB"),true);
+  const miss=UM_F.filter(x=>!v[x[0]]||!c[x[0]]).map(x=>x[1]); if(miss.length) return toast(L("ناقص: ","Missing: ")+miss.join("، ")+L(" (الاسم والكود)"," (name + code)"),true);
+  UM.busy=true; btn.disabled=true; const sb=SUPA_DB.client; let id=null;
+  try{ prog.textContent=L("بحجز الـ ID…","Reserving the ID…");
+    const fields={"المشروع":v.project,"المنتج":v.product,"المعلن":v.advertiser,"الأسلوب":v.style,"الموسم":v.season,"حالة الإعلان":v.status,"صلاحية الترخيص":"فعال","نص تسويقي":v.hook||undefined,_codes:c,_name:file.name};
+    const r=await sb.rpc("gad_media_new",{p:{client:"ملبي",project:v.project,product:v.product,advertiser:v.advertiser,style:v.style,season:v.season,status:v.status,hook:v.hook||null,fields:fields}}); if(r.error) throw r.error; id=r.data;
+    const ext=((file.name.match(/\.([a-z0-9]+)$/i)||[])[1]||"mp4").toLowerCase(), path=id+"."+ext, s=await sb.auth.getSession(), tok=s&&s.data&&s.data.session&&s.data.session.access_token; if(!tok) throw new Error(L("سجّل دخول الأول","Sign in first"));
+    await umXhr(path,file,tok,p=>{ prog.textContent=L("بيترفع… ","Uploading… ")+Math.round(p*100)+"% · ID "+id; });
+    const r2=await sb.rpc("gad_media_file",{p_id:id,p_path:path,p_launch:umLaunchUrl(id,v,c)}); if(r2.error) throw r2.error;
+    UM.busy=false; closeModal(); LB.data=null; lbLoad(true);
+    modal(L("✅ الفيديو اترفع","✅ Uploaded"),'<div class="hint">'+esc(L("الـ ID الجديد:","New ID:"))+'</div><div class="cr-code ltr" style="font-size:22px;margin:8px 0">'+esc(id)+'</div><div class="hint">'+esc(v.advertiser+" · "+v.project+" · "+v.status)+"</div>",
+      '<button class="btn" data-a="umCopy" data-id="'+esc(id)+'">📋 '+esc(L("انسخ الـ ID","Copy ID"))+'</button><button class="btn btn-p" data-a="mclose">'+esc(L("تمام","OK"))+"</button>");
+  }catch(e){ UM.busy=false; btn.disabled=false; if(id){ try{ await sb.rpc("gad_media_drop",{p_id:id}); }catch(_){} } prog.textContent=""; toast(L("الرفع فشل: ","Upload failed: ")+(e.message||e),true); } };
+ACT.umCopy=t=>{ try{ navigator.clipboard.writeText(t.dataset.id); toast(L("اتنسخ ","Copied ")+t.dataset.id); }catch(e){} };
+async function umSigned(path,dl){ const r=await SUPA_DB.client.storage.from("videos").createSignedUrl(path,3600,dl?{download:dl}:undefined); if(r.error) throw r.error; return r.data.signedUrl; }
+ACT.umPlay=async t=>{ const w=window.open("about:blank","_blank"); try{ const u=await umSigned(t.dataset.p); if(w) w.location=u; else location.href=u; }catch(e){ if(w) w.close(); toast(e.message||String(e),true); } };
+ACT.umDl=async t=>{ try{ const u=await umSigned(t.dataset.p,t.dataset.p); const a=document.createElement("a"); a.href=u; a.download=t.dataset.p; document.body.appendChild(a); a.click(); a.remove(); }catch(e){ toast(e.message||String(e),true); } };
+ACT.umDel=t=>{ modal(L("امسح الفيديو؟","Delete video?"),'<div class="hint">'+esc(L("هيتمسح الفيديو "+t.dataset.id+" وملفه من GADLYTICS نهائي. ده بيمسح الفيديوهات اللي اترفعت من هنا بس.","Deletes this uploaded video and its file."))+"</div>",
+  '<button class="btn" data-a="mclose">'+esc(L("لأ","No"))+'</button><button class="btn btn-p" data-a="umDelGo" data-id="'+esc(t.dataset.id)+'">'+esc(L("امسح","Delete"))+"</button>"); };
+ACT.umDelGo=async t=>{ const sb=SUPA_DB.client; try{ const r=await sb.rpc("gad_media_drop",{p_id:t.dataset.id}); if(r.error) throw r.error; if(r.data) await sb.storage.from("videos").remove([r.data]); closeModal(); LB.data=null; lbLoad(true); toast(L("اتمسح ","Deleted ")+t.dataset.id); }catch(e){ toast(e.message||String(e),true); } };
+function umCell(v,id){ const p=String(v).replace(/^storage:videos\//,""); return '<a role="button" style="cursor:pointer" data-a="umPlay" data-p="'+esc(p)+'">▶ '+esc(L("الفيديو","Video"))+'</a> <a role="button" style="cursor:pointer" class="muted" data-a="umDl" data-p="'+esc(p)+'" title="'+esc(L("نزّله باسم الـ ID","Download named by ID"))+'">⬇</a> <a role="button" style="cursor:pointer" class="muted" data-a="umDel" data-id="'+esc(id||p.replace(/\..*$/,""))+'" title="'+esc(L("امسح","Delete"))+'">🗑</a> <span class="lb-tag">'+esc(L("من جادليتكس","GADLYTICS"))+"</span>"; }
 /* Dec 21 2026 (Mahmoud: «العرض ف مكتبة الكرييتف يظهر الأحدث فالأحدث»): المجموعات بقت مترتبة بأحدث فيديو فيها (تاريخ الإدخال ثم Creative ID)،
    والفيديوهات جوه نفس اليوم الأحدث Creative ID الأول. «الأعلى صرفًا الأول» لسه موجود في التجميع. */
 function lbNewest(rows){ let m=""; (rows||[]).forEach(r=>{ const k=String(r["تاريخ الإدخال"]||"")+"|"+String(r["Creative ID"]||""); if(k>m) m=k; }); return m; }
@@ -12992,7 +13051,7 @@ function lbCard(r){ const id=r.__id, st=r["حالة الإعلان"]||"", fat=St
       (r.__thumb?'<button class="lbc-zm" data-a="thZoom" data-id="'+esc(id)+'" title="'+esc(L("كبّر الصورة","Enlarge"))+'">⤢</button>':"")+"</div>"+
     '<div class="lbc-b"><div class="lbc-t"><b class="num">'+esc(id)+"</b>"+(r._score!=null?'<span class="lbc-r" title="'+esc(L("الدرجة من 100 مقارنة بفيديوهات حسابك","Score out of 100 vs your other videos"))+'">'+lbFmt("_score",r._score)+"</span>":"")+(r._rate?'<span class="lbc-r">'+lbFmt("_rate",r._rate)+"</span>":"")+"</div>"+
       (r._htype||r._angle?'<div class="lbc-s">'+esc([r._htype,r._angle,r._emo].filter(Boolean).join(" · "))+"</div>":"")+
-      '<div class="lbc-s">'+esc([r["المعلن"],r["الأسلوب"],st].filter(Boolean).join(" · ")||"—")+"</div>"+upBadges((LB.data.N||{})[id])+
+      '<div class="lbc-s">'+esc([r["المعلن"],r["الأسلوب"],st].filter(Boolean).join(" · ")||"—")+"</div>"+(/^storage:/.test(r.URL||"")?'<span class="lb-tag">'+esc(L("⬆ من جادليتكس","⬆ GADLYTICS"))+"</span>":"")+upBadges((LB.data.N||{})[id])+
       (r.__lf?'<span class="lf-b" title="'+esc(r.__lf)+'">💾 '+esc(L("على الجهاز","On this Mac"))+"</span>":"")+
       (hk||r.__thumb?"":'<div class="lbc-hk no">'+esc(r.__note==="no_video"?L("مفيش فيديو على الدرايف","No video on Drive"):L("لسه مفيش هوك","No hook yet"))+"</div>")+
       '<div class="lbc-m">'+met.map(m=>"<div><span>"+esc(m[0])+'</span><b class="num">'+esc(m[1])+"</b></div>").join("")+"</div>"+
@@ -13054,7 +13113,7 @@ ACT.thZoom=t=>{ const r=thumbRow(t.dataset.id), hk=htHook(r.hook);
   modal(L("الفيديو ","Video ")+r.id+(r.adv?" · "+r.adv:""),
     '<div class="thz">'+(r.thumb?'<div class="thz-i"><img src="'+esc(r.thumb)+'" alt="">'+(hk&&!r.burned?'<div class="ht-ov">'+esc(hk)+"</div>":"")+"</div>":hookThumb({proj:r.proj,hook:r.hook,adv:r.adv}))+
       (hk?'<div class="thz-h"><span>'+esc(L("الهوك","Hook"))+"</span>"+esc(hk)+"</div>":"")+"</div>",
-    (r.url?'<a class="btn" href="'+esc(r.url)+'" target="_blank" rel="noopener">▶ '+esc(L("افتح الفيديو","Open video"))+"</a>":"")+
+    (/^storage:/.test(r.url||"")?'<span class="btn">'+umCell(r.url,r.id)+"</span>":r.url?'<a class="btn" href="'+esc(r.url)+'" target="_blank" rel="noopener">▶ '+esc(L("افتح الفيديو","Open video"))+"</a>":"")+
     (LB.data&&LB.data.media.some(m=>m.creative_id===r.id)?'<button class="btn btn-p" data-a="clbOpen" data-id="'+esc(r.id)+'">'+esc(L("التفاصيل","Details"))+"</button>":"")); };
 
 /* ══════════ ميديا جديدة على Airtable: تنبيه في «لوحتي» وعلامة على «مكتبة الكريتيف» لحد ما تشوفها ══════════
@@ -13122,7 +13181,7 @@ function renderCreativeLibrary(){
     tb("cols","☰",L("الأعمدة","Fields"),0)+tb("ins","✦",L("الأنماط","Patterns"),0)+tb("launch","🚀",L("الإطلاقات","Launches"),0)+tb("filter","⧩",L("فلتر","Filter"),nF)+tb("group","▤",L("تجميع","Group"),nG)+tb("sort","⇅",L("ترتيب","Sort"),nS)+
     '<select class="sel lb-per" data-c="lbPer">'+selOpts([["all","الأرقام: كل الوقت","Numbers: all time"],["range","الأرقام: فترة","Numbers: date range"]],LB.per)+"</select>"+
     (LB.per==="range"?'<input class="inp" type="date" data-c="clbFrom" value="'+esc(LB.from)+'"><input class="inp" type="date" data-c="lbT" value="'+esc(LB.to)+'">':"")+
-    lbLocalBtn(all)+lbViewBar()+'<button class="btn btn-p btn-s" data-a="lbSync" style="margin-inline-start:auto">'+esc(LB.syncing?L("بيحدّث…","Syncing…"):L("↻ حدّث الميديا من Airtable","↻ Sync media from Airtable"))+"</button></div>";
+    lbLocalBtn(all)+lbViewBar()+'<button class="btn btn-s" data-a="upMine" style="margin-inline-start:auto">⬆ '+esc(L("ارفع فيديو","Upload video"))+'</button><button class="btn btn-p btn-s" data-a="lbSync">'+esc(LB.syncing?L("بيحدّث…","Syncing…"):L("↻ حدّث الميديا من Airtable","↻ Sync media from Airtable"))+"</button></div>";
   /* لوحة الإطلاقات الجديدة: أي فيديو أول صرف عليه في آخر ٢١ يوم، وحكمه حسب قاعدتك (حد أدنى للصرف + CPA مستهدف) — CPA من طلبات خزامى */
   if(LB.panel==="launch"){ const R=lnRule(all), since=addDays(todayISO(),-21);
     const ls=all.filter(r=>r._first&&r._first>=since).map(r=>Object.assign(r,{_ln:lnVerdict(r,R)})).sort((a,b)=>a._first<b._first?1:-1);
