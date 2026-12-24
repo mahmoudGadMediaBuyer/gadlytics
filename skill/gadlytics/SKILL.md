@@ -297,3 +297,5 @@ Sidebar «التعليقات» → view `ttcomments`. Data = `tt_comments` (+ re
 **Campaign-page totals include bio/comments/DM (Dec 21 2026, README §55):** with no platform/project filter, `cpModel` adds Khzama rows with no camp_no whose code is in `sgCfg().codes` to tot/ptot (`m.extra`). Checked 1–20 Dec = 248 / 65,275 like Khzama.
 
 **Library newest first (Dec 21 2026, README §56):** default group order `dir:"new"` (`lbNewest` = max entry date|Creative ID), ties inside a day broken by Creative ID desc; "sp" (highest spend) still selectable.
+
+**Own video uploads (Dec 24 2026, README §57):** library «⬆ ارفع فيديو» → RPC `gad_media_new` (Airtable-style 14-digit UTC ID, unique) → Storage `videos/<ID>.<ext>` (XHR with progress) → `gad_media_file`. Rows carry `fields._source="gadlytics"`; `gad_media_drop` deletes only those. Platform file cap currently 50 MB (413 above). For launches, the video file for these IDs is in Storage, not Drive — download it with ⬇ (named by ID).
