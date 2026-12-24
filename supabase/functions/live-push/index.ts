@@ -6,12 +6,12 @@
 //     and the TikTok rows' own campaign / ad group status + budget → camp_struct (TikTok's API app was rejected)
 // then rebuilds the entries of the client (rebuild_entries_dm1n4an / rebuild_entries_3sa3k1k) so the site and the
 // phone / iPad app show the new numbers on the next read. It also tells the extension when the site asked for a refresh
-// («تحديث الأرقام» → sys/campreq, «حدّث كل حاجة» → sys/pullreq) and closes that request.
+// («تحديث الأرقام» → sys/campreq, «حدّث كل حاجة» → sys/pullreq) and closes that request (1.6.0: a Khzama request only through /kzdone).
 // Auth = the extension's own key (api_keys, scope khzama; x-api-key header only). verify_jwt ON (anon key in Authorization).
 // Nothing on any ad account is changed. Heartbeat + per-source state: docs sys/live_sync.
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
-const VERSION = "1.5.0";
+const VERSION = "1.6.3";
 const env = (k: string) => Deno.env.get(k) || "";
 const SB_URL = env("SUPABASE_URL"), SRK = env("SUPABASE_SERVICE_ROLE_KEY");
 const sb = createClient(SB_URL, SRK, { auth: { persistSession: false } });
@@ -57,6 +57,26 @@ async function setDoc(path: string, d: Record<string, unknown>) {
   const { error } = await sb.from("docs").upsert({ path, coll: "sys", data: d, updated_at: new Date().toISOString() });
   if (error) throw new E(500, "db", "خطأ في قاعدة البيانات: " + error.message);
 }
+// 1.6.3 (R3, ChatGPT review): compare-and-set on a REQUEST doc (sys/campreq, sys/pullreq). We read the row (data + updated_at), build the
+// new state, and write it with ONE conditional UPDATE … WHERE path = p AND updated_at = <what we read> AND data->>at = <this request>.
+// If the site replaced the request (new «at») or anyone else wrote in between (new updated_at), 0 rows match → nothing is written and we
+// re-read (≤ 3 times). An old request can therefore never write its old object back over a newer one.
+async function casReq(path: string, at: number, next: (c: Record<string, any>) => Record<string, any> | null) {
+  for (let i = 0; i < 3; i++) {
+    const { data: row, error: e1 } = await sb.from("docs").select("data, updated_at").eq("path", path).maybeSingle();
+    if (e1) throw new E(500, "db", "خطأ في قاعدة البيانات: " + e1.message);
+    const c = (row?.data || null) as Record<string, any> | null;
+    if (!c || Number(c.at) !== at) return { ok: false, why: "other", c };
+    const nd = next(c);
+    if (!nd) return { ok: false, why: "skip", c };
+    const ts = new Date(Math.max(Date.now(), (Date.parse(String(row?.updated_at)) || 0) + 1)).toISOString();
+    const { data: hit, error } = await sb.from("docs").update({ data: nd, updated_at: ts })
+      .eq("path", path).eq("updated_at", row?.updated_at).eq("data->>at", String(at)).select("path");
+    if (error) throw new E(500, "db", "خطأ في قاعدة البيانات: " + error.message);
+    if (hit && hit.length) return { ok: true, why: null, c: nd };
+  }
+  return { ok: false, why: "contended", c: null };
+}
 // 1.1.0: one atomic SQL update (public.live_sync_mark) — the extension now reads its sources in parallel, and a
 // read-modify-write here would let two sources overwrite each other's state
 async function mark(source: string, patch: Record<string, unknown>) {
@@ -71,7 +91,16 @@ async function rebuild(client: string, from: string) {
 
 // ───────── /req — has the site asked for a refresh? ─────────
 async function epReq() {
-  const [c, p, d, cs] = await Promise.all([getDoc("sys/campreq"), getDoc("sys/pullreq"), getDoc(DOC), getDoc("config/season")]);
+  const [c, p, d, cs]: any[] = await Promise.all([getDoc("sys/campreq"), getDoc("sys/pullreq"), getDoc(DOC), getDoc("config/season")]);
+  // 1.6.2: a full pull request (sys/pullreq) is only ever taken by a Claude pull session. Nobody took it for 2 h → marked expired
+  // WITH a reason (never deleted), so the site stops showing it as pending and says why.
+  if (p && p.status === "pending" && Date.now() - Number(p.at || 0) > 2 * 3600e3) {
+    // 1.6.3: only if it is STILL that pending request (a new «حدّث كل حاجة» or a pull session taking it wins)
+    const r = await casReq("sys/pullreq", Number(p.at), (x) => x.status === "pending" && Date.now() - Number(x.at || 0) > 2 * 3600e3
+      ? { ...x, status: "expired", expired_at: Date.now(), expired_reason: "no_consumer_2h", expired_note: "محدش استلم طلب السحب خلال ساعتين (مفيش جلسة سحب شغالة)" } : null);
+    const now = r.ok ? r.c : await getDoc("sys/pullreq");
+    for (const k of Object.keys(p)) delete p[k]; if (now) Object.assign(p, now);
+  }
   const pick = (x: any) => x ? { at: Number(x.at) || 0, status: x.status || null, client: x.client || null } : null;
   // 1.2.0: season mode (same rule as season-tick: !off && (on || today >= auto_start)) — the extension speeds up only while it is on
   const auto = ISO.test(String(cs?.auto_start || "")) ? String(cs?.auto_start) : "2027-01-09";
@@ -259,16 +288,60 @@ async function epStatus(b: any) {
   return { source, state, notified: pushed };
 }
 
-// ───────── /done — the extension finished a run started by a site request → close sys/campreq (same «at» only) ─────────
+// ───────── /done — the extension finished a live-sources run started by a site request ─────────
+// 1.6.0 (Dec 15 2026): a request that includes Khzama (parts ["khzama"], the ملبي «تحديث الأرقام») is NOT closed here any more —
+// before, it showed «تم» while Khzama had failed for 8 hours. Only the live part is marked (live_done_at); /kzdone closes it.
 async function epDone(b: any) {
   const at = Number(b?.req_at) || 0, out: Record<string, unknown> = {};
-  const c = await getDoc("sys/campreq");
-  if (c && Number(c.at) === at && c.status === "pending") {
-    await setDoc("sys/campreq", { ...c, status: "done", done_at: Date.now(), done_by: "live-sync", live: b?.summary || null });
-    out.campreq = "done";
+  // 1.6.3: CAS — the live part is recorded on THIS request only, without undoing a Khzama answer that landed in between
+  if (at) {
+    let res: string | null = null;
+    const r = await casReq("sys/campreq", at, (c) => {
+      const waitsKz = Array.isArray(c.parts) && c.parts.indexOf("khzama") >= 0;
+      if (waitsKz) { res = "live_done"; return { ...c, live_done_at: Date.now(), live: b?.summary || null }; }   // keeps whatever status it has now
+      if (c.status !== "pending") return null;
+      res = "done"; return { ...c, status: "done", done_at: Date.now(), done_by: "live-sync", live: b?.summary || null };
+    });
+    if (r.ok) out.campreq = res; else if (r.why === "contended") out.campreq = "contended";
   }
   await mark("run", { at: Date.now(), summary: b?.summary || null, errs: b?.errs && typeof b.errs === "object" ? Object.fromEntries(Object.entries(b.errs).slice(0, 10).map(([k, v]) => [String(k).slice(0, 40), String(v).slice(0, 240)])) : null, interval_min: Number(b?.interval_min) || null, enabled: b?.enabled !== false });
   return out;
+}
+
+// ───────── /kzdone — 1.6.0: the Khzama read that answered a site request → close sys/campreq with ITS result (same «at» only) ─────────
+// body {req_at, state: done|unchanged|failed, code?, detail?, read_at?, stored?:{links,donations,amount}, ext?}
+// request_id = "r" + at: the site writes it, the extension carries it into the read and the save (gad-api /khzama/push rid) and back here.
+async function epKzDone(b: any) {
+  const at = Number(b?.req_at) || 0, state = String(b?.state || "");
+  if (["done", "unchanged", "failed"].indexOf(state) < 0) throw new E(400, "bad_state", "state: done | unchanged | failed");
+  const c0 = await getDoc("sys/campreq");
+  if (!c0 || Number(c0.at) !== at) return { campreq: "other" };                 // a newer request replaced it — that one gets its own answer
+  if (c0.status !== "pending" && c0.status !== "timeout") return { campreq: c0.status };
+  // 1.6.2 (ChatGPT review): «done» needs proof OF THIS REQUEST — gad-api must hold, for the request's Riyadh day, an entry
+  // answered["r"+at] written by a COMPLETE snapshot (complete:true, client ملبي, scope khzama) read at/after the request.
+  // Merged requests are explicit: one read answers several rids only when the push listed all of them. read_at alone is not proof.
+  let proof: any = null, why: string | null = null;
+  if (state !== "failed") {
+    const kd = (await getDoc("sys/khzama_live")) || {}, reqDay = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Riyadh", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(at));
+    const e = kd.days?.[reqDay]?.answered?.["r" + at];
+    why = !e ? "no_save_for_request" : e.complete !== true ? "incomplete_snapshot" : e.client !== "3sa3k1k" ? "other_client" : e.scope !== "khzama" ? "other_scope"
+      : !(Number(e.read_at) >= at) ? "read_before_request" : null;
+    if (!why) proof = { date: reqDay, rid: "r" + at, read_at: e.read_at, saved_at: e.at, complete: true, merged: e.merged || null, verify: e.verify || null, match: e.match || null, stored: e.stored || null };
+  }
+  const st = b?.stored && typeof b.stored === "object" ? { links: Number(b.stored.links) || 0, donations: Number(b.stored.donations) || 0, amount: Number(b.stored.amount) || 0 } : null;
+  const kz = why
+    ? { state: "failed", code: "no_proof", detail: "مفيش حفظ كامل لخزامى للطلب ده (" + why + ")", read_at: Number(b?.read_at) || null, ext: b?.ext ? String(b.ext).slice(0, 20) : null, at: Date.now() }
+    : { state, code: b?.code ? String(b.code).slice(0, 40) : null, detail: b?.detail ? String(b.detail).slice(0, 240) : null,
+        read_at: Number(b?.read_at) || null, stored: st, ext: b?.ext ? String(b.ext).slice(0, 20) : null, at: Date.now(), proof };
+  const final = why || state === "failed" ? "failed" : "done";
+  // 1.6.3 (R3): the close is a compare-and-set — written only if sys/campreq is still THIS request, still open, and unchanged since read
+  let seen = "";
+  const r = await casReq("sys/campreq", at, (c) => {
+    if (c.status !== "pending" && c.status !== "timeout") { seen = String(c.status); return null; }
+    return { ...c, rid: c.rid || "r" + at, status: final, done_at: Date.now(), done_by: "khzama", kz };
+  });
+  if (!r.ok) return { campreq: r.why === "other" ? "other" : r.why === "skip" ? seen || "closed" : "contended" };
+  return why ? { campreq: "failed", code: "no_proof", why } : { campreq: final };
 }
 
 Deno.serve(async (req: Request) => {
@@ -280,7 +353,7 @@ Deno.serve(async (req: Request) => {
     const len = Number(req.headers.get("content-length") || 0); if (len > 512e3) throw new E(413, "too_big", "الطلب كبير");
     let b: any = {}; try { b = await req.json(); } catch { b = {}; }
     const r = path === "/req" ? await epReq() : path === "/tiktok" ? await epTiktok(b) : path === "/backend" ? await epBackend(b) : path === "/salla" ? await epSalla(b) : path === "/asa" ? await epAsa(b)
-      : path === "/status" ? await epStatus(b) : path === "/done" ? await epDone(b) : (() => { throw new E(404, "not_found", "مفيش endpoint بالاسم ده"); })();
+      : path === "/status" ? await epStatus(b) : path === "/done" ? await epDone(b) : path === "/kzdone" ? await epKzDone(b) : (() => { throw new E(404, "not_found", "مفيش endpoint بالاسم ده"); })();
     return json({ ok: true, version: VERSION, ...r });
   } catch (e) {
     const x = e instanceof E ? e : new E(500, "error", String((e as Error)?.message || e).slice(0, 200));
