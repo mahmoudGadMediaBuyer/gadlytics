@@ -73,7 +73,7 @@ class _OneAtATime:
     def transcribe(self, *a, **k):
         with self.lock: return self.w.transcribe(*a, **k)
 
-def one(item, whisper, need_cover=True):
+def one(item, whisper, need_cover=True, keep_dir=None):
     vids = folder_videos(item["url"])
     if not vids: return None, None, "no video in the Drive folder"
     tmp = tempfile.mkdtemp(prefix="gad-media-")
@@ -84,7 +84,10 @@ def one(item, whisper, need_cover=True):
             def __init__(s, w, cid): s.w, s.cid = w, cid
             def transcribe(s, *a, **k): return s.w.transcribe(*a, **k)
         cover, hook = cover_and_hook(mp4, tmp, _W(whisper, item["id"]), need_hook=not item.get("h"))
-        os.remove(mp4)                                   # the video never stays on the Mac
+        if keep_dir:                                     # Dec 6 2026: new videos are kept in ~/Downloads as <CreativeID>.mp4
+            dst = os.path.join(keep_dir, item["id"] + ".mp4")
+            if not os.path.exists(dst): shutil.move(mp4, dst)
+        if os.path.exists(mp4): os.remove(mp4)
         return (cover if need_cover else None), hook, None
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
