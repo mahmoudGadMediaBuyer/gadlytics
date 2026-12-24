@@ -58,7 +58,8 @@ field "status": to = "ACTIVE" (تشغيل) أو "PAUSED" (إيقاف):
    - الإعلانات (عشان زرار التشغيل/الإيقاف): Meta level ad (name, adset_id, campaign_id, effective_status) للحملات اللي صرفت في الفترة · TikTok tool_execute "ad_get" (page_size 1000) · Snap snap_ads_ad_account_get_ads — المستوى :ad= في camp_struct_prep.
    SQL: update public.camp_struct set status='stale' where client_id='<client>';  ثم ingest table camp_struct.
 4. rebuild_entries.sql (ملبي) أو rebuild_entries_conv.sql (ديمان).
-5. update public.docs set data=data||jsonb_build_object('status','done','done_at',(extract(epoch from now())*1000)::bigint) where path='sys/campreq';
+5. update public.docs set data=data||jsonb_build_object('status','done','done_at',(extract(epoch from now())*1000)::bigint), updated_at=now() where path='sys/campreq' and data->>'at'='<AT اللي قريته في الخطوة 1>' and data->>'status'='pending' returning path;
+   (R3: الإغلاق مشروط بنفس الطلب ونفس الحالة. لو رجّع 0 صفوف = طلب أحدث حل مكانه أو اتقفل — متكتبش فوقه.)
 
 حسابات ملبي: Meta 312559678073897 + 1355849785679367 · TikTok 7338783723795595266 · Snap 828aa8bb-bd63-44ee-8cf8-b735981ca06f (+ Mulabbi [1] دولار 961fd033-… بالتوكن).
 حسابات ديمان: Meta 7804393009576374 · TikTok 7267941711098494977 · Snap 6a32423a-eeb3-46e3-92f6-e9db866afc4d.

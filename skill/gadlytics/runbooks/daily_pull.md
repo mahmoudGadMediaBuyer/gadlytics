@@ -47,6 +47,11 @@ camp-refresh (edge function): أي نداء ليها من Bash/سكريبت لا
 1. ToolSearch مرة واحدة لأدوات claude-in-chrome (tabs_context_mcp, tabs_create_mcp, navigate, javascript_tool, computer, browser_batch, tabs_close_mcp, select_browser).
    select_browser للمتصفح المسجّل دخول في خزامى، tabs_context_mcp، وبعدين tabs_create_mcp (تاب جديد بتاعك — متلمسش تابات تانية في الجروب، ساعات سيشن تانية شغالة فيها).
 2. الصفحة (بتتفتح بالـ URL، من غير ما تدوس على حاجة):
+   ⚠️ R3 (16 ديسمبر 2026) — صفحة خزامى الجديدة (من 9 ديسمبر): https://admin.molabi.sa/admin/marketing/links?donationsFrom=DT00:00&donationsTo=DT23:59&pageSize=1000
+   - البداية والنهاية الاتنين **شاملين الدقيقة كلها** (اتجرب 15 ديسمبر). يوم D = من D 00:00 لـ **D 23:59** — مش D+1 00:00 (دي بتدخّل تبرعات دقيقة 00:00 من اليوم اللي بعده).
+   - أي فترة جوه السيستم [start, end) وفي اللينك end − دقيقة: ساعة = HH:00→HH:59، ربع ساعة = HH:00→HH:14. ممنوع فترتين يشتركوا في دقيقة.
+   - المصدر الوحيد لبناء الفترة: kzWindow / kzDayWindow في khzama-live/reader.js (نفس الكود ينفع يتلزق في javascript_tool).
+   - الصفحة القديمة affiliateLinks تحت دي (fromDate/toDate، toDate حصري) للتاريخ بس.
    https://admin.molabi.sa/affiliateLinks?fromDate=DT00:00&toDate=D+1T00:00&size=1000&page=N
    - لازم `T00:00`: التاريخ لوحده خزامى بيقراه 03:00 بتوقيت الرياض، فتبرعات 00:00–03:00 كانت بتروح لليوم اللي قبله. خانات التاريخ لازم تبين «…, 00:00».
    - toDate حصري (نص الليل): يوم واحد = fromDate=اليوم&toDate=اليوم اللي بعده. fromDate=toDate بيرجع صفر. التواريخ بتوقيت الرياض (خانة التاريخ بتعرض «03:00»).
@@ -135,7 +140,8 @@ execute_sql بمحتوى ~/.gadlytics/rebuild_entries.sql (بيبني entries ل
 
 ## 6) اقفل طلب «حدّث كل حاجة» (لو موجود)
 بعد ما السحب يخلص، execute_sql:
-update public.docs set data = data || jsonb_build_object('status','done','done_at',(extract(epoch from now())*1000)::bigint) where path='sys/pullreq' and data->>'status'='pending';
+update public.docs set data = data || jsonb_build_object('status','done','done_at',(extract(epoch from now())*1000)::bigint), updated_at = now() where path='sys/pullreq' and data->>'status'='pending' and data->>'at'='<AT اللي قريته أول السحب>' returning path;
+-- R3: مشروط بنفس الطلب. 0 صفوف = طلب أحدث أو انتهى (expired بعد ساعتين) — متكتبش فوقه.
 (الزرار في «لوحتي» بيسجّل الطلب؛ ولو المستخدم قال «اسحب دلوقتي» نفّذ الـ runbook ده كله فوراً.)
 
 ---
