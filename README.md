@@ -1151,7 +1151,7 @@ Mahmoud picked **four alerts only** (everything else is off and hidden):
 | `meta` | «توكن ميتا هيخلص بعد N يوم» | META_TOKEN invalid or < 7 days left | — | **off** (`on:false`) unless switched on |
 
 **How a run works** (source `supabase/functions/camp-alerts/index.ts`, deployed **v2**):
-1. pg_cron job **`gad-camp-alerts`**, schedule `*/5 5-20 * * *` UTC = every 5 minutes from 08:00 to 23:55 Riyadh, does `net.http_post` to the function with the project's **public anon key** (the same key `config.js` ships) — no secret is stored in SQL. The gateway JWT check stays on.
+1. pg_cron job **`gad-camp-alerts`**, schedule `*/5 5-20 * * *` UTC = every 5 minutes from 08:00 to 23:55 Riyadh, does `net.http_post` to the function with the project's public anon key for the gateway **plus the `x-cron-key` header** (read at run time from `app_secrets`, never written in the job) — see §58. The gateway JWT check stays on.
 2. Self-throttle: one real run per 4 minutes (`sys_kv.alerts_last`, epoch ms). Extra calls return immediately, so a double trigger is harmless.
 3. Calls `camp-refresh` (server-to-server, service-role key that never leaves Supabase) → today's Meta + Snap spend, which also writes `camp_hourly`.
 4. Writes fine snapshots to **`alert_snap`** (`client_id, scope, key, at, acct, code, spend, rev, don`; scope `acct` = an ad-account pull mark, `camp` = cumulative spend of a campaign at that pull, `rev` = Khzama cumulative revenue at each Khzama pull, key `_total` for the client). Upsert on `client_id,scope,key,at` (duplicates ignored). Pruned to 3 days.
@@ -1175,7 +1175,7 @@ Current row: the defaults above (no `roas.alarm` — the client's `roasAlarm` is
 
 **Push `Topic` fix (push v5):** Apple rejects a Web Push `Topic` header that isn't valid base64url ≤ 32 chars — e.g. tag `ready` → `400 BadWebPushTopic`, which would have dropped every server alert on iPhone. `push` now sends `Topic` = first 32 hex chars of SHA-256(tag) (same tag → the newer notification still replaces the older).
 
-**Manual run / test** (signed-in or admin): POST `camp-alerts` with `{dry:true}` → evaluate only, no refresh / snapshot / send, and the reply lists every candidate alert with its `skip` reason and an `ev` note per rule; `{force:true}` ignores the throttle and hours; `{only:["spike"]}` runs one rule. A test push from the screen («جرّب تنبيه») goes through `push` `action:"test"` and is logged as kind `test`.
+**Manual run / test** (since Dec 24 2026 only from the server side, §58): POST `camp-alerts` with `{dry:true}` → evaluate only, no refresh / snapshot / send, and the reply lists every candidate alert with its `skip` reason and an `ev` note per rule; `{force:true}` ignores the throttle and hours; `{only:["spike"]}` runs one rule. A test push from the screen («جرّب تنبيه») goes through `push` `action:"test"` and is logged as kind `test`.
 
 **Status on Nov 10 2026:** the cron runs and succeeds every 5 minutes (last checked 14:40 Riyadh). `alerts_sent` holds 6 rows, all tests (5 sent, 1 failed on a stale subscription); `alert_snap` is still empty because neither client has spent since Oct 19 — the first real `spike`/`norev`/`roas` alerts will appear on the first day with spend. 2 active device subscriptions, both from Nov 10: an iPhone (iOS 18.7) and a Safari "Macintosh" device (the Mac's Safari or the iPad — iPadOS Safari reports itself as Macintosh).
 
@@ -1596,7 +1596,7 @@ Active = `!off && (on || today(Riyadh) >= auto_start)`. **Auto start: 1 Sha'ban 
 
 ### 35.2 `season-tick` + cron
 
-- Edge function `season-tick` v1, `supabase/functions/season-tick/index.ts`, **verify_jwt ON**. pg_cron job `gad-season-tick` (jobid 2), `*/2 * * * *`, `net.http_post` with the anon key header — the same command as `gad-camp-alerts`, only the URL differs.
+- Edge function `season-tick` v1, `supabase/functions/season-tick/index.ts`, **verify_jwt ON**. pg_cron job `gad-season-tick` (jobid 2), `*/2 * * * *`, `net.http_post` with the anon key header + `x-cron-key` (§58) — the same command as `gad-camp-alerts`, only the URL differs.
 - Inactive → one small read and returns (`{active:false, why:"waiting for 2027-01-09"}`, ~0.2–0.5 s inside the function).
 - Guard: skip if the last tick started < 90 s ago and is still running (`overlap`), or finished and started < 60 s ago (`throttled`) — repeated calls with the public anon key are harmless.
 - Heartbeat `docs` `sys/season`: `active`, `why`, `running`, `started_at`, `last_tick_at`, `ms`, `ok`, `clients.{id}` (`ok`, `ms`, `fn_ms`, `from`, `to`, `spend` per platform, `errors`), `last_alerts_at`, `last_alerts`, `ticks`, `yesterday_done`, `last_error_at`; marked `active:false` + `stopped_at` once when the season goes off.
@@ -2025,7 +2025,7 @@ The roster (view `roster`, «إدارة الحملات») fills itself from the 
 Example: 10 running on Meta, 3 stopped at midday → today shows 10 (3 «اتقفلت»), tomorrow starts with 7.
 
 **Data flow**
-- pg_cron **`gad-roster-sync`** (jobid 3, `*/30 * * * *`, 24 h, anon-key header, same command as `gad-season-tick`) → edge fn **`roster-sync`** (verify_jwt ON, source `supabase/functions/roster-sync/index.ts`).
+- pg_cron **`gad-roster-sync`** (jobid 3, `*/30 * * * *`, 24 h, anon-key header + `x-cron-key` (§58), same command as `gad-season-tick`) → edge fn **`roster-sync`** (verify_jwt ON, source `supabase/functions/roster-sync/index.ts`).
 - Per client of `config/app.clients`: (1) `camp-refresh` `{client, from: today, to: today}` first — skipped when `sys/season` is active with a tick < 10 min old (season-tick refreshes every 2 min); (2) read campaign rows of `camp_struct` (all platforms; ON = status `active`/`enabled`/`delivering`) and today's `ad_daily` rows with spend > 0; the entry is the campaign code (`camp_no`, else the `PM_CAMP` regex `[A-Z]{2,4}-\d{3,6}` on the name); (3) write the auto doc.
 - Doc `docs` `roster_auto/<client>__<YYYY-MM-DD>` (Riyadh day) = `{clientId, date, byPlatform:{pid:{CODE:{first_on, last_seen_on, off_at|null, source, carried, off_est?, late?, provisional?}}}, platforms:{pid:{fresh, struct_at}}, synced_at, backfill?}`.
   - New day: the first run after Riyadh midnight builds it from yesterday's codes that are still ON (`carried:true`, `first_on` kept). Yesterday's still-open codes that are no longer ON are closed on yesterday (`off_at` = the run time, capped at 23:59:59, `off_est:true`).
@@ -2140,7 +2140,7 @@ never touches cookies, storage, tokens or headers and never hooks requests: it o
 
 ## 42) السناب شوت من السيرفر + إشعار بأرقام كل لقطة (18 نوفمبر 2026)
 
-- **Edge function `snap-tick`** (`supabase/functions/snap-tick/index.ts`, verify_jwt ON). pg_cron `gad-snap-tick` calls it every minute, using the same anon header as `gad-season-tick`. When nothing is due it does one read and returns `due:false`.
+- **Edge function `snap-tick`** (`supabase/functions/snap-tick/index.ts`, verify_jwt ON). pg_cron `gad-snap-tick` calls it every minute, using the same headers as `gad-season-tick` (anon + `x-cron-key`, §58). When nothing is due it does one read and returns `due:false`.
 - **Schedule:** docs `config/snapsched`, set from the site (كل ربع ساعة / نص ساعة / ساعة / حسب الطلب, «خدها دلوقتي», «ابدأ سناب شوت»).
   - A snapshot is due when `requested` is set (and not in the future), or when `every > 0`, the Riyadh time is at or after `start` (default 09:00), and `now ≥ nextAt − 30 s`.
   - `nextAt` moves before the run starts, so a slow run is never taken twice.
@@ -2546,3 +2546,29 @@ Mahmoud wanted the same idea as Meta's tabs: see every ad set or ad from every c
 - الأكواد اللاتيني (Project/Product/Advertiser/Season/Style) بتتملى من لينكات Launch الموجودة (`umCodes`)؛ الجديد يتكتب بإيده. الحالة الافتراضية «معتمد للتشغيل» فبيظهر في «اختار من المكتبة» في إطلاق الحملات.
 - في الكارت/الجدول: ▶ (رابط موقّع ساعة) · ⬇ ينزل باسم الـ ID · 🗑 (`gad_media_drop` — بيمسح صفوف GADLYTICS بس) · شارة «⬆ من جادليتكس». لو الرفع فشل الـ ID المحجوز بيتمسح لوحده.
 - **حد الحجم 50 ميجا للملف** (حد Supabase في الباقة الحالية — 60 ميجا رجعت 413)، والمساحة الكلية للباقة 1 جيجا. الكود: `UM`/`umGo`/`umCell`.
+
+## 58) قفل الدوال على السيرفر (Dec 24 2026)
+- `camp-alerts` · `snap-tick` · `season-tick` · `roster-sync` بقت تقبل نداءين بس: الـ cron (header `x-cron-key` = `app_secrets.CRON_KEY`) أو دالة تانية من دوالنا (service role). أي حد تاني 401. الـ anon key اللي في `config.js` لوحده مبقاش كفاية. الفحص = `gateOk(req)` أول سطر بعد OPTIONS.
+- الأربع مواعيد في pg_cron بتقرا المفتاح وقت التشغيل من `app_secrets`، فالمفتاح مش مكتوب في الـ job ولا في الريبو. **ممنوع يتطبع أو يتكتب في شات.** لتغييره: `update app_secrets set value = <قيمة عشوائية جديدة> where name = 'CRON_KEY'` — مفيش حاجة تانية تتغير.
+- `ai` بقى للمستخدم المسجّل دخول بس (`auth.getUser()`). `camp_budget_total` اتقفلت على الزائر (authenticated + service_role بس).
+- أي دالة جديدة: `verify_jwt` لوحده **مش حماية** لأن الـ anon key عام — لازم فحص هوية جواها (cron key / مستخدم / مفتاح API).
+- التجربة اليدوي: من SQL بـ `net.http_post` بنفس أمر الـ cron مع تغيير الـ body، والرد في `net._http_response`.
+- النسخ القديمة للرجوع: `gadlytics-design/bak-20261224-cronkey/`.
+
+## 58) «📁 من درايف» — فيديوهات محمود من فولدر درايف (Dec 26 2026)
+- «⬆ ارفع فيديو» في المكتبة بقى يفتح «📁 سجّل فيديوهات من درايف» (الرفع من الجهاز لسه موجود بزرار «⬆ ملف من الجهاز بدل كده» → `ACT.upFile`).
+- محمود يلصق لينك فولدر درايف مشارك «أي حد معاه اللينك»: جواه فولدر لكل مشهور، وجوه كل فولدر نسخ الفيديو (نفس الفيديو بهوكات/ترتيب مختلف). لينك فيديو واحد ينفع كمان.
+- edge function `drive-list` v1 (verify_jwt true، مصدرها `supabase/functions/drive-list/index.ts`): بتقرا صفحة الفولدر العامة (من غير مفتاح جوجل) لحد 3 مستويات / 80 فولدر، وترجّع كل ملف `video/*` بـ `person` = اسم الفولدر الأول و `sub` = الفولدرات اللي تحته.
+- الجدول: اسم المشهور من اسم الفولدر (والكود اللاتيني بيتملى من Airtable)، المشروع/المنتج/الأسلوب/الموسم/الحالة مرة واحدة للدفعة. **كل ملف = ID لوحده** (عشان أداء كل هوك يتحسب لوحده)، والنسخ بتاعة نفس الفيديو مربوطة بـ `fields._group` = «المشهور / الفولدر الفرعي».
+- الملفات اللي اتسجّلت قبل كده (`fields._drive` = نفس file id) بتظهر «متسجّل: <ID>» ومش بتاخد ID تاني → «حدّث من درايف» = تلصق نفس اللينك وتسجّل الجديد بس.
+- RPC جديد `gad_media_link(p_id, p_file_id, p_launch, p_meta)`: `video_file` = `https://drive.google.com/file/d/<id>/view` (زي Airtable)، `fields._drive`، و `Launch`. المسح بـ `gad_media_drop` كالعادة (بيمسح الصف بس، الملف يفضل على درايف).
+- العرض: `URL` = `gdrive:<fileId>|<ID>` → `umCell`: ▶ يفتح embed درايف (`/preview`) جوه جادليتكس، ⬇ تنزيل من درايف، ↗ يفتحه على درايف، 🗑 يمسحه من جادليتكس بس.
+- اتجرب Dec 26: قراية فولدر حقيقي (4 فيديوهات)، تسجيل فيديو → ID `20261225215237` بالكودات الصح، تشغيل الـ embed، كشف المكرر، المسح (0 صفوف باقية). 1440 / 820 / 390.
+- **Dec 27:** كل الأسماء العربي بتتختار من قيم Airtable نفسها (قوائم مش كتابة): المشروع/المنتج/الأسلوب/الموسم للدفعة، والمعلن لكل فيديو (بيتطابق لوحده مع اسم الفولدر، ولو مالقاهوش بيظهر أحمر ولازم تختاره). المنتج بيتملى من آخر فيديو Airtable لنفس المشروع، والأكواد كلها من Airtable (مش بتتكتب). بيتنسخ كمان «النوع: Video» و«تصنيف» من آخر فيديو Airtable لنفس المعلن والمشروع، و«تاريخ الإدخال».
+
+## 59. رقم الحملة لفيديوهات جادليتكس في «إطلاق الحملات» (Dec 27 2026)
+- لما **كل** الـ Creative IDs في القالب فيديوهات متسجّلة من جادليتكس (`media.fields._source = 'gadlytics'`، مش في Airtable) والـ Campaign = New، بتظهر خانة إلزامية «رقم الحملة (MGG)» أول جزء Campaign- Adset Level. الرقم بس (`3250` → `MGG-03250`)، واسم الحملة بيتبني منه بـ `gad_naming.py`.
+- ميكس (Airtable + جادليتكس): الخانة مخفية، وملاحظة إن الرقم من أداة تمكين بفيديوهات Airtable وفيديوهاتك بتتسمّى بنفس الرقم.
+- تحذير لو الرقم موجود قبل كده في `camp_struct` / `ad_daily` / `khzama_link_daily` (`camp_no`).
+- البريف بيتبعت فيه سطرين جداد: `GADLYTICS IDs (not in Airtable): …` و`Own campaign number (GADLYTICS): MGG-xxxxx` (والصق بريف بيقرأ السطر التاني). `loadLib` بيقرأ `src:fields->>_source`.
+

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261224093042">
+<meta name="gad-build" content="20261227190244">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261224093042", last=0;
+(function(){ var B="20261227190244", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -12850,7 +12850,7 @@ function lbPerf(){ const D=LB.data, out={};
 function lbRows(){ const D=LB.data, pf=lbPerf()||{}; LB.fold=LB.fold||{};
   const rows=D.media.map(m=>{ const f=Object.assign({},m.fields||{}), p=pf[m.creative_id], n=D.N[m.creative_id]||{};
     if(f["المعلن"]) f["المعلن"]=exInf(f["المعلن"]); if(f["المشروع"]) f["المشروع"]=exNorm(f["المشروع"],null);
-    f["Creative ID"]=m.creative_id; if(m.video_file){ LB.fold[m.video_file]=f.URL||m.url||""; f.URL=m.video_file; }   // ▶ الفيديو = ملف الفيديو نفسه على درايف
+    f["Creative ID"]=m.creative_id; if(m.video_file){ LB.fold[m.video_file]=f.URL||m.url||""; f.URL=m.video_file; } if(f._drive&&f._source==="gadlytics") f.URL="gdrive:"+f._drive+"|"+m.creative_id;   // ▶ الفيديو = ملف الفيديو نفسه على درايف
     if(f["تاريخ الإدخال"]) f["تاريخ الإدخال"]=String(f["تاريخ الإدخال"]).slice(0,10);
     f._hook=n.hook||m.hook_auto||m.hook||f["نص تسويقي"]||"";
     f._spend=p?p.sp:0; f._sp_meta=p&&p.pl.meta||0; f._sp_tiktok=p&&p.pl.tiktok||0; f._sp_snap=p&&p.pl.snap||0;
@@ -12880,7 +12880,7 @@ function lbFmt(k,v){ if(v==null||v==="") return '<span class="muted">—</span>'
   if(k==="_views") return esc(fcompact(v,0)); if(k==="_freq") return fnum(v,2);
   if(k==="_tags") return String(v).split("، ").map(t=>'<span class="lb-tag">'+esc(t)+"</span>").join(" ");
   if(LB_NUM[k]) return fnum(v,0);
-  if(k==="URL"&&/^storage:/.test(String(v))) return umCell(v);
+  if(k==="URL"&&/^(storage|gdrive):/.test(String(v))) return umCell(v);
   if(k==="URL"){ const fo=LB.fold&&LB.fold[v]; return '<a href="'+esc(v)+'" target="_blank" rel="noopener">▶ '+esc(L("الفيديو","Video"))+"</a>"+(fo?' <a class="muted" href="'+esc(fo)+'" target="_blank" rel="noopener" title="'+esc(L("فولدر الفيديو على درايف (كل النسخ)","Drive folder (all versions)"))+'">· 📁</a>':""); }
   if(k==="Launch") return '<a href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(L("إطلاق","Launch"))+"</a>";
   if(k==="_first"||k==="_last") return esc(fdate(v));
@@ -12919,7 +12919,7 @@ function umCodes(){ const M={proj:{},prod:{},inf:{},season:{},style:{}}; ((LB.da
 function umDistinct(k){ const c={}; ((LB.data&&LB.data.media)||[]).forEach(m=>{ const v=String((m.fields||{})[k]||"").trim(); if(v) c[v]=(c[v]||0)+1; }); return Object.keys(c).sort((a,b)=>c[b]-c[a]); }
 function umRecent(k){ const ms=((LB.data&&LB.data.media)||[]).slice().sort((a,b)=>String(b.creative_id).localeCompare(String(a.creative_id))).slice(0,20); const c={}; ms.forEach(m=>{ const v=(m.fields||{})[k]; if(v) c[v]=(c[v]||0)+1; }); return Object.keys(c).sort((a,b)=>c[b]-c[a])[0]||""; }
 const UM_F=[["project","المشروع","proj",1],["product","المنتج","prod",1],["advertiser","المعلن","inf",1],["style","الأسلوب","style",1],["season","الموسم","season",1]];
-ACT.upMine=()=>{ if(!LB.data) return toast(L("استنى المكتبة تحمّل","Wait for the library to load"),true);
+ACT.upFile=()=>{ if(!LB.data) return toast(L("استنى المكتبة تحمّل","Wait for the library to load"),true);
   const dl=(id,k)=>'<datalist id="'+id+'">'+umDistinct(k).map(v=>'<option value="'+esc(v)+'">').join("")+"</datalist>";
   const row=x=>'<div class="fld"><label>'+esc(x[1])+' *</label><div style="display:flex;gap:6px"><input class="inp" style="flex:1" list="umdl-'+x[0]+'" data-um="'+x[0]+'" value="'+esc(x[0]==="style"?(umRecent("الأسلوب")||"مونتاج"):x[0]==="season"?umRecent("الموسم"):"")+'">'+
     '<input class="inp ltr" style="width:42%" data-umc="'+x[0]+'" placeholder="'+esc(L("الكود (لاتيني)","Code"))+'"></div>'+dl("umdl-"+x[0],x[1])+"</div>";
@@ -12934,6 +12934,72 @@ ACT.upMine=()=>{ if(!LB.data) return toast(L("استنى المكتبة تحمّ
   const C=umCodes(), f=document.getElementById("umForm"), fill=inp=>{ const k=inp.dataset.um, x=UM_F.find(z=>z[0]===k); if(!x) return; const ci=f.querySelector('[data-umc="'+k+'"]'); if(!ci||ci.dataset.touched) return; ci.value=C[x[2]][arKey(inp.value)]||""; };
   f.querySelectorAll("[data-um]").forEach(i=>{ fill(i); i.addEventListener("input",()=>fill(i)); });
   f.querySelectorAll("[data-umc]").forEach(i=>i.addEventListener("input",()=>{ i.dataset.touched="1"; })); };
+// Dec 26: «من درايف» — paste a public Drive folder (person folders inside, hook versions as files) → one Airtable-style ID per video file.
+// Dec 27: every Arabic value (المعلن/المشروع/المنتج/الأسلوب/الموسم) is picked from Airtable's own values, never typed, so they match the rest of the library; codes come from Airtable too.
+const UD={items:[],busy:false};
+const UD_F=[["project","المشروع","proj"],["product","المنتج","prod"],["style","الأسلوب","style"],["season","الموسم","season"]];
+function udAT(){ return ((LB.data&&LB.data.media)||[]).filter(m=>{ const f=m.fields||{}; return f._source!=="gadlytics" && (!f["العميل"]||f["العميل"]==="ملبي"); }); }
+function udVals(k){ const c={}; udAT().forEach(m=>{ const v=String((m.fields||{})[k]||"").trim(); if(v) c[v]=(c[v]||0)+1; }); return Object.keys(c).sort((x,y)=>c[y]-c[x]); }
+function udLatest(pred){ return udAT().filter(m=>pred(m.fields||{})).sort((x,y)=>String(y.creative_id).localeCompare(String(x.creative_id)))[0]; }
+function udNorm(s){ return arKey(s).replace(/(^|\s)بن(?=\s)/g," ").replace(/\s+/g,""); }
+function udMatch(name){ const list=udVals("المعلن"); if(!name) return ""; const k=arKey(name), n=udNorm(name);
+  let hit=list.find(v=>arKey(v)===k)||list.find(v=>udNorm(v)===n); if(hit) return hit;
+  const c=list.filter(v=>{ const m=udNorm(v); return m.length>3&&(m.indexOf(n)>=0||n.indexOf(m)>=0); }); return c.length===1?c[0]:""; }
+function udSel(attr,k,vals,cur,extra){ return '<select class="sel" style="flex:1;min-width:0" '+attr+(extra||"")+'><option value="">'+esc(L("— اختار من Airtable —","— pick from Airtable —"))+"</option>"+vals.map(v=>'<option'+(v===cur?" selected":"")+">"+esc(v)+"</option>").join("")+"</select>"; }
+function udCodeOf(x,v){ return v?(umCodes()[x][arKey(v)]||""):""; }
+function udRow(x){ const vals=udVals(x[1]); const def=x[0]==="style"?(vals.indexOf("مشهور")>=0?"مشهور":""):x[0]==="season"?umRecent("الموسم"):"";
+  return '<div class="fld" style="min-width:0"><label>'+esc(x[1])+' *</label><div style="display:flex;gap:6px;align-items:center">'+udSel('data-ud="'+x[0]+'"',x[0],vals,def)+
+  '<span class="ltr muted" style="width:40%;font-size:12px;overflow:hidden;text-overflow:ellipsis" data-udc="'+x[0]+'">'+esc(udCodeOf(x[2],def))+"</span></div></div>"; }
+ACT.upMine=()=>{ if(!LB.data) return toast(L("استنى المكتبة تحمّل","Wait for the library to load"),true); UD.items=[];
+  modal(L("📁 سجّل فيديوهات من درايف","📁 Add videos from Drive"),
+    '<div id="udForm"><div class="hint" style="margin-bottom:10px">'+esc(L("الصق لينك الفولدر الكبير على درايف (مشارك «أي حد معاه اللينك»). جواه فولدر لكل مشهور، وجوه كل فولدر نسخ الفيديو. كل ملف فيديو هياخد ID لوحده بصيغة Airtable. كل الأسماء بتتختار من قيم Airtable نفسها عشان تتكتب زي الباقي بالظبط.","Paste the shared Drive folder. Each video gets its own Airtable-style ID; every name is picked from Airtable's own values."))+'</div>'+
+    '<div class="fld"><label>'+esc(L("لينك فولدر درايف (أو لينك فيديو واحد)","Drive folder link (or one video link)"))+'</label><div style="display:flex;gap:6px"><input class="inp ltr" style="flex:1;min-width:0" id="udUrl" placeholder="https://drive.google.com/drive/folders/…"><button class="btn btn-p" data-a="udRead" id="udReadBtn">'+esc(L("اقرا","Read"))+'</button></div></div>'+
+    '<div class="hint" style="margin:6px 0 4px"><b>'+esc(L("للدفعة كلها (من Airtable)","For the whole batch (from Airtable)"))+'</b></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 12px">'+UD_F.map(udRow).join("")+
+    '<div class="fld"><label>'+esc(L("حالة الإعلان","Status"))+'</label><select class="sel" data-ud="status">'+["معتمد للتشغيل","بانتظار التقييم","تم التقييم","فرز الإعلان"].map(v=>"<option>"+esc(v)+"</option>").join("")+"</select></div></div>"+
+    '<div id="udList" style="margin-top:8px"></div><div id="udProg" class="hint"></div></div>',
+    '<button class="btn" data-a="upFile">⬆ '+esc(L("ملف من الجهاز بدل كده","Upload a file instead"))+'</button><button class="btn" data-a="mclose">'+esc(L("إلغاء","Cancel"))+'</button><button class="btn btn-p" data-a="udGo" id="udGoBtn" disabled>'+esc(L("سجّل المختار","Add selected"))+"</button>");
+  const f=document.getElementById("udForm");
+  f.querySelectorAll("[data-ud]").forEach(sel=>sel.addEventListener("change",()=>{ const k=sel.dataset.ud, x=UD_F.find(z=>z[0]===k); if(!x) return;
+    const sp=f.querySelector('[data-udc="'+k+'"]'); if(sp) sp.textContent=udCodeOf(x[2],sel.value);
+    if(k==="project"&&sel.value){ const t=udLatest(ff=>ff["المشروع"]===sel.value), ps=f.querySelector('[data-ud="product"]'); if(t&&ps){ ps.value=(t.fields||{})["المنتج"]||""; ps.dispatchEvent(new Event("change")); } }
+    udRender(); })); };
+function udKnown(){ const m={}; ((LB.data&&LB.data.media)||[]).forEach(x=>{ const d=(x.fields||{})._drive; if(d) m[d]=x.creative_id; }); return m; }
+function udRender(){ const box=document.getElementById("udList"); if(!box) return; const K=udKnown(), it=UD.items, advs=udVals("المعلن");
+  if(!it.length){ box.innerHTML=""; return; }
+  const nNew=it.filter(x=>!K[x.file_id]).length, bad=it.filter(x=>!K[x.file_id]&&(!x.adv||!udCodeOf("inf",x.adv))).length;
+  box.innerHTML='<div class="hint" style="margin-bottom:6px">'+esc(it.length+L(" فيديو · "," videos · ")+nNew+L(" جديد"," new")+(it.length-nNew?(" · "+(it.length-nNew)+L(" متسجّل قبل كده"," already added")):""))+(bad?' <b style="color:#E24B4A">· '+esc(bad+L(" محتاج تختار المعلن من Airtable"," need an Airtable influencer"))+"</b>":"")+'</div><div class="tw" style="max-height:46vh;overflow:auto"><table class="an-tbl"><tr><th></th><th>'+esc(L("الفولدر","Folder"))+'</th><th>'+esc(L("المعلن (Airtable)","Influencer (Airtable)"))+'</th><th>'+esc(L("الكود","Code"))+'</th><th>'+esc(L("الملف","File"))+'</th><th>'+esc(L("الحالة","State"))+"</th></tr>"+
+    it.map((x,i)=>{ const done=K[x.file_id], code=udCodeOf("inf",x.adv); return "<tr"+(done?' style="opacity:.55"':"")+'><td><input type="checkbox" data-udi="'+i+'"'+(done?" disabled":(x.sel!==false?" checked":""))+'></td><td>'+esc(x.person||"—")+"</td><td>"+udSel('data-uda="'+i+'"',"",advs,x.adv,' style="min-width:140px"')+'</td><td class="ltr" style="'+(code?"":"color:#E24B4A")+'">'+esc(code||L("مش موجود","missing"))+'</td><td><span class="ltr">'+esc((x.sub?x.sub+" / ":"")+x.name)+'</span></td><td>'+(done?esc(L("متسجّل: ","Added: ")+done):'<span class="lb-tag">'+esc(L("جديد","New"))+"</span>")+"</td></tr>"; }).join("")+"</table></div>";
+  box.querySelectorAll("[data-udi]").forEach(c=>c.addEventListener("change",()=>{ UD.items[+c.dataset.udi].sel=c.checked; }));
+  box.querySelectorAll("[data-uda]").forEach(c=>c.addEventListener("change",()=>{ UD.items[+c.dataset.uda].adv=c.value; udRender(); }));
+  const b=document.getElementById("udGoBtn"); if(b) b.disabled=!nNew; }
+ACT.udRead=async()=>{ const u=(document.getElementById("udUrl")||{}).value||"", prog=document.getElementById("udProg"), btn=document.getElementById("udReadBtn");
+  if(!/drive\.google\.com/.test(u)) return toast(L("الصق لينك من درايف","Paste a Google Drive link"),true);
+  btn.disabled=true; prog.textContent=L("بقرا الفولدر…","Reading the folder…");
+  try{ const C=window.GADLYTICS_CONFIG||{}, s=await SUPA_DB.client.auth.getSession(), tok=s&&s.data&&s.data.session&&s.data.session.access_token; if(!tok) throw new Error(L("سجّل دخول الأول","Sign in first"));
+    const r=await fetch(C.supabaseUrl+"/functions/v1/drive-list",{method:"POST",headers:{"content-type":"application/json",Authorization:"Bearer "+tok,apikey:C.supabaseAnonKey},body:JSON.stringify({url:u})}); const j=await r.json();
+    if(!r.ok||j.error) throw new Error(j.error==="not_a_drive_link"?L("ده مش لينك فولدر أو فيديو من درايف","Not a Drive folder/file link"):(j.error||("HTTP "+r.status)));
+    if(!j.items.length) throw new Error(L("مالقيتش فيديوهات. اتأكد إن الفولدر مشارك «أي حد معاه اللينك» وإن جواه ملفات فيديو.","No videos found. Make sure the folder is shared «anyone with the link» and has video files."));
+    UD.items=j.items.map(x=>({file_id:x.file_id,name:x.name||x.file_id,person:x.person,sub:x.sub,path:x.path,adv:udMatch(x.person),sel:true}));
+    prog.textContent=(j.errors&&j.errors.length)?L("⚠ فيه فولدرات ماتقرتش: ","⚠ Some folders could not be read: ")+j.errors.join("، "):""; udRender();
+  }catch(e){ prog.textContent=""; toast(e.message||String(e),true); } finally{ btn.disabled=false; } };
+ACT.udGo=async()=>{ if(UD.busy) return; const f=document.getElementById("udForm"), prog=document.getElementById("udProg"), btn=document.getElementById("udGoBtn"); if(!f) return;
+  const v={}, c={}; f.querySelectorAll("[data-ud]").forEach(i=>{ v[i.dataset.ud]=i.value.trim(); }); UD_F.forEach(x=>{ c[x[0]]=udCodeOf(x[2],v[x[0]]); });
+  const miss=UD_F.filter(x=>!v[x[0]]||!c[x[0]]).map(x=>x[1]); if(miss.length) return toast(L("اختار من Airtable: ","Pick from Airtable: ")+miss.join("، "),true);
+  const K=udKnown(), todo=UD.items.filter(x=>x.sel!==false&&!K[x.file_id]); if(!todo.length) return toast(L("مفيش فيديوهات جديدة مختارة","No new videos selected"),true);
+  const bad=todo.filter(x=>!x.adv||!udCodeOf("inf",x.adv)); if(bad.length) return toast(L("اختار المعلن من Airtable لـ: ","Pick the Airtable influencer for: ")+bad.map(x=>x.name).slice(0,4).join("، "),true);
+  UD.busy=true; btn.disabled=true; const sb=SUPA_DB.client, done=[];
+  try{ for(let i=0;i<todo.length;i++){ const x=todo[i], adv=x.adv, cc=Object.assign({},c,{advertiser:udCodeOf("inf",adv)});
+      const t=udLatest(ff=>ff["المعلن"]===adv&&ff["المشروع"]===v.project)||udLatest(ff=>ff["المعلن"]===adv), tf=(t&&t.fields)||{};
+      prog.textContent=L("بسجّل ","Adding ")+(i+1)+" / "+todo.length+" · "+x.name;
+      const fields={"العميل":"ملبي","النوع":"Video","تصنيف":tf["تصنيف"]||"نسخة","المشروع":v.project,"المنتج":v.product,"المعلن":adv,"الأسلوب":v.style,"الموسم":v.season,"حالة الإعلان":v.status,"صلاحية الترخيص":"فعال","تاريخ الإدخال":new Date().toISOString(),_codes:cc,_name:x.name,_drive_path:x.path,_group:[adv,x.sub].filter(Boolean).join(" / ")};
+      const r=await sb.rpc("gad_media_new",{p:{client:"ملبي",project:v.project,product:v.product,advertiser:adv,style:v.style,season:v.season,status:v.status,hook:null,fields:fields}}); if(r.error) throw r.error; const id=r.data;
+      const r2=await sb.rpc("gad_media_link",{p_id:id,p_file_id:x.file_id,p_launch:umLaunchUrl(id,Object.assign({},v,{advertiser:adv}),cc),p_meta:{}}); if(r2.error){ try{ await sb.rpc("gad_media_drop",{p_id:id}); }catch(_){} throw r2.error; }
+      done.push({id:id,adv:adv,name:(x.sub?x.sub+" / ":"")+x.name}); }
+  }catch(e){ toast(L("وقف عند فيديو: ","Stopped: ")+(e.message||e),true); }
+  UD.busy=false; closeModal(); LB.data=null; lbLoad(true);
+  if(done.length) modal(L("✅ اتسجّل ","✅ Added ")+done.length+L(" فيديو"," videos"),'<div class="tw" style="max-height:60vh;overflow:auto"><table class="an-tbl"><tr><th>ID</th><th>'+esc(L("المعلن","Influencer"))+'</th><th>'+esc(L("الملف","File"))+"</th></tr>"+done.map(d=>'<tr><td class="ltr"><b>'+esc(d.id)+"</b></td><td>"+esc(d.adv)+'</td><td class="ltr">'+esc(d.name)+"</td></tr>").join("")+"</table></div>",
+    '<button class="btn" data-a="umCopy" data-id="'+esc(done.map(d=>d.id+"\t"+d.adv+"\t"+d.name).join("\n"))+'">📋 '+esc(L("انسخ الكل","Copy all"))+'</button><button class="btn btn-p" data-a="mclose">'+esc(L("تمام","OK"))+"</button>"); };
 function umLaunchUrl(id,v,c){ const p=new URLSearchParams({prefill_CreativeId:id,prefill_ProductCode:c.product,prefill_ProductAr:v.product,prefill_ProjectCode:c.project,prefill_SeasonCode:c.season,prefill_StyleCode:c.style,
     prefill_AdvertiserCode:c.advertiser,prefill_Client:"ملبي",prefill_VariationAr:v.project,prefill_InfluencerAr:v.advertiser,prefill_ContentAr:v.style,prefill_Preview:""}); return "https://launch.tamkeen-agency.com/launch?"+p.toString(); }
 function umXhr(path,file,token,onp){ const C=window.GADLYTICS_CONFIG||{}; return new Promise((res,rej)=>{ const x=new XMLHttpRequest(); x.open("POST",C.supabaseUrl+"/storage/v1/object/videos/"+path);
@@ -12959,10 +13025,13 @@ ACT.umCopy=t=>{ try{ navigator.clipboard.writeText(t.dataset.id); toast(L("ات�
 async function umSigned(path,dl){ const r=await SUPA_DB.client.storage.from("videos").createSignedUrl(path,3600,dl?{download:dl}:undefined); if(r.error) throw r.error; return r.data.signedUrl; }
 ACT.umPlay=async t=>{ const w=window.open("about:blank","_blank"); try{ const u=await umSigned(t.dataset.p); if(w) w.location=u; else location.href=u; }catch(e){ if(w) w.close(); toast(e.message||String(e),true); } };
 ACT.umDl=async t=>{ try{ const u=await umSigned(t.dataset.p,t.dataset.p); const a=document.createElement("a"); a.href=u; a.download=t.dataset.p; document.body.appendChild(a); a.click(); a.remove(); }catch(e){ toast(e.message||String(e),true); } };
-ACT.umDel=t=>{ modal(L("امسح الفيديو؟","Delete video?"),'<div class="hint">'+esc(L("هيتمسح الفيديو "+t.dataset.id+" وملفه من GADLYTICS نهائي. ده بيمسح الفيديوهات اللي اترفعت من هنا بس.","Deletes this uploaded video and its file."))+"</div>",
+ACT.umPlayD=t=>{ modal(L("▶ الفيديو ","▶ Video ")+(t.dataset.id||""),'<div style="display:flex;justify-content:center"><iframe src="https://drive.google.com/file/d/'+esc(t.dataset.f)+'/preview" allow="autoplay; fullscreen" allowfullscreen style="width:min(360px,100%);aspect-ratio:9/16;border:0;border-radius:12px;background:#000"></iframe></div><div class="hint" style="text-align:center;margin-top:8px">'+esc(L("الفيديو من درايف — لو مااشتغلش، اتأكد إنه مشارك «أي حد معاه اللينك».","Played from Drive — it must be shared «anyone with the link»."))+'</div>','<a class="btn" href="https://drive.google.com/file/d/'+esc(t.dataset.f)+'/view" target="_blank" rel="noopener">↗ '+esc(L("افتحه على درايف","Open on Drive"))+'</a><button class="btn btn-p" data-a="mclose">'+esc(L("تمام","OK"))+'</button>'); };
+ACT.umDel=t=>{ modal(L("امسح الفيديو؟","Delete video?"),'<div class="hint">'+esc(L("هيتمسح الفيديو "+t.dataset.id+" من GADLYTICS نهائي (ولو كان مرفوع على GADLYTICS ملفه هيتمسح؛ لو على درايف الملف يفضل على درايف). ده بيمسح الفيديوهات اللي اتسجّلت من هنا بس.","Deletes this uploaded video and its file."))+"</div>",
   '<button class="btn" data-a="mclose">'+esc(L("لأ","No"))+'</button><button class="btn btn-p" data-a="umDelGo" data-id="'+esc(t.dataset.id)+'">'+esc(L("امسح","Delete"))+"</button>"); };
 ACT.umDelGo=async t=>{ const sb=SUPA_DB.client; try{ const r=await sb.rpc("gad_media_drop",{p_id:t.dataset.id}); if(r.error) throw r.error; if(r.data) await sb.storage.from("videos").remove([r.data]); closeModal(); LB.data=null; lbLoad(true); toast(L("اتمسح ","Deleted ")+t.dataset.id); }catch(e){ toast(e.message||String(e),true); } };
-function umCell(v,id){ const p=String(v).replace(/^storage:videos\//,""); return '<a role="button" style="cursor:pointer" data-a="umPlay" data-p="'+esc(p)+'">▶ '+esc(L("الفيديو","Video"))+'</a> <a role="button" style="cursor:pointer" class="muted" data-a="umDl" data-p="'+esc(p)+'" title="'+esc(L("نزّله باسم الـ ID","Download named by ID"))+'">⬇</a> <a role="button" style="cursor:pointer" class="muted" data-a="umDel" data-id="'+esc(id||p.replace(/\..*$/,""))+'" title="'+esc(L("امسح","Delete"))+'">🗑</a> <span class="lb-tag">'+esc(L("من جادليتكس","GADLYTICS"))+"</span>"; }
+function umCell(v,id){ if(/^gdrive:/.test(String(v))){ const g=String(v).slice(7).split("|"), fid=g[0], cid=id||g[1]||"";
+    return '<a role="button" style="cursor:pointer" data-a="umPlayD" data-f="'+esc(fid)+'" data-id="'+esc(cid)+'">▶ '+esc(L("الفيديو","Video"))+'</a> <a class="muted" href="https://drive.google.com/uc?export=download&id='+esc(fid)+'" target="_blank" rel="noopener" title="'+esc(L("نزّله من درايف","Download from Drive"))+'">⬇</a> <a class="muted" href="https://drive.google.com/file/d/'+esc(fid)+'/view" target="_blank" rel="noopener" title="'+esc(L("افتحه على درايف","Open on Drive"))+'">↗</a> <a role="button" style="cursor:pointer" class="muted" data-a="umDel" data-id="'+esc(cid)+'" title="'+esc(L("امسحه من جادليتكس (الملف يفضل على درايف)","Remove from GADLYTICS (file stays on Drive)"))+'">🗑</a> <span class="lb-tag">'+esc(L("درايف · جادليتكس","Drive · GADLYTICS"))+"</span>"; }
+  const p=String(v).replace(/^storage:videos\//,""); return '<a role="button" style="cursor:pointer" data-a="umPlay" data-p="'+esc(p)+'">▶ '+esc(L("الفيديو","Video"))+'</a> <a role="button" style="cursor:pointer" class="muted" data-a="umDl" data-p="'+esc(p)+'" title="'+esc(L("نزّله باسم الـ ID","Download named by ID"))+'">⬇</a> <a role="button" style="cursor:pointer" class="muted" data-a="umDel" data-id="'+esc(id||p.replace(/\..*$/,""))+'" title="'+esc(L("امسح","Delete"))+'">🗑</a> <span class="lb-tag">'+esc(L("من جادليتكس","GADLYTICS"))+"</span>"; }
 /* Dec 21 2026 (Mahmoud: «العرض ف مكتبة الكرييتف يظهر الأحدث فالأحدث»): المجموعات بقت مترتبة بأحدث فيديو فيها (تاريخ الإدخال ثم Creative ID)،
    والفيديوهات جوه نفس اليوم الأحدث Creative ID الأول. «الأعلى صرفًا الأول» لسه موجود في التجميع. */
 function lbNewest(rows){ let m=""; (rows||[]).forEach(r=>{ const k=String(r["تاريخ الإدخال"]||"")+"|"+String(r["Creative ID"]||""); if(k>m) m=k; }); return m; }
@@ -13051,7 +13120,7 @@ function lbCard(r){ const id=r.__id, st=r["حالة الإعلان"]||"", fat=St
       (r.__thumb?'<button class="lbc-zm" data-a="thZoom" data-id="'+esc(id)+'" title="'+esc(L("كبّر الصورة","Enlarge"))+'">⤢</button>':"")+"</div>"+
     '<div class="lbc-b"><div class="lbc-t"><b class="num">'+esc(id)+"</b>"+(r._score!=null?'<span class="lbc-r" title="'+esc(L("الدرجة من 100 مقارنة بفيديوهات حسابك","Score out of 100 vs your other videos"))+'">'+lbFmt("_score",r._score)+"</span>":"")+(r._rate?'<span class="lbc-r">'+lbFmt("_rate",r._rate)+"</span>":"")+"</div>"+
       (r._htype||r._angle?'<div class="lbc-s">'+esc([r._htype,r._angle,r._emo].filter(Boolean).join(" · "))+"</div>":"")+
-      '<div class="lbc-s">'+esc([r["المعلن"],r["الأسلوب"],st].filter(Boolean).join(" · ")||"—")+"</div>"+(/^storage:/.test(r.URL||"")?'<span class="lb-tag">'+esc(L("⬆ من جادليتكس","⬆ GADLYTICS"))+"</span>":"")+upBadges((LB.data.N||{})[id])+
+      '<div class="lbc-s">'+esc([r["المعلن"],r["الأسلوب"],st].filter(Boolean).join(" · ")||"—")+"</div>"+(/^(storage|gdrive):/.test(r.URL||"")?'<span class="lb-tag">'+esc(L("⬆ من جادليتكس","⬆ GADLYTICS"))+"</span>":"")+upBadges((LB.data.N||{})[id])+
       (r.__lf?'<span class="lf-b" title="'+esc(r.__lf)+'">💾 '+esc(L("على الجهاز","On this Mac"))+"</span>":"")+
       (hk||r.__thumb?"":'<div class="lbc-hk no">'+esc(r.__note==="no_video"?L("مفيش فيديو على الدرايف","No video on Drive"):L("لسه مفيش هوك","No hook yet"))+"</div>")+
       '<div class="lbc-m">'+met.map(m=>"<div><span>"+esc(m[0])+'</span><b class="num">'+esc(m[1])+"</b></div>").join("")+"</div>"+
@@ -13107,13 +13176,13 @@ function liveTop(D){
 /* ══════════ تكبير الغلاف: دوسة على الصورة الصغيرة (جدول المكتبة وإدارة الميديا) ══════════ */
 function thumbRow(id){ const a=(LB.data&&LB.data.media||[]).find(m=>m.creative_id===id)||(MA.data&&MA.data.media||[]).find(m=>m.creative_id===id)||{};
   const n=(LB.data&&LB.data.N||{})[id]||(MA.data&&MA.data.N||{})[id]||{}, f=a.fields||{};
-  return {id:id,burned:!!a.thumb_hook,thumb:THUMB[a.thumb]||"",hook:n.hook||a.hook_auto||a.hook||"",proj:a.project||f["المشروع"]||"",adv:a.advertiser||f["المعلن"]||"",url:a.video_file||a.url||f.URL||""}; }
+  return {id:id,burned:!!a.thumb_hook,thumb:THUMB[a.thumb]||"",hook:n.hook||a.hook_auto||a.hook||"",proj:a.project||f["المشروع"]||"",adv:a.advertiser||f["المعلن"]||"",url:(f._drive&&f._source==="gadlytics")?"gdrive:"+f._drive+"|"+id:(a.video_file||a.url||f.URL||"")}; }
 function thumbMini(id,proj,hook,thumb,note){ return '<button class="ht-zoom" data-a="thZoom" data-id="'+esc(id)+'" title="'+esc(L("كبّر الصورة","Enlarge"))+'">'+hookThumb({proj:proj,hook:hook,thumb:thumb,note:note,mini:true})+"</button>"; }
 ACT.thZoom=t=>{ const r=thumbRow(t.dataset.id), hk=htHook(r.hook);
   modal(L("الفيديو ","Video ")+r.id+(r.adv?" · "+r.adv:""),
     '<div class="thz">'+(r.thumb?'<div class="thz-i"><img src="'+esc(r.thumb)+'" alt="">'+(hk&&!r.burned?'<div class="ht-ov">'+esc(hk)+"</div>":"")+"</div>":hookThumb({proj:r.proj,hook:r.hook,adv:r.adv}))+
       (hk?'<div class="thz-h"><span>'+esc(L("الهوك","Hook"))+"</span>"+esc(hk)+"</div>":"")+"</div>",
-    (/^storage:/.test(r.url||"")?'<span class="btn">'+umCell(r.url,r.id)+"</span>":r.url?'<a class="btn" href="'+esc(r.url)+'" target="_blank" rel="noopener">▶ '+esc(L("افتح الفيديو","Open video"))+"</a>":"")+
+    (/^(storage|gdrive):/.test(r.url||"")?'<span class="btn">'+umCell(r.url,r.id)+"</span>":r.url?'<a class="btn" href="'+esc(r.url)+'" target="_blank" rel="noopener">▶ '+esc(L("افتح الفيديو","Open video"))+"</a>":"")+
     (LB.data&&LB.data.media.some(m=>m.creative_id===r.id)?'<button class="btn btn-p" data-a="clbOpen" data-id="'+esc(r.id)+'">'+esc(L("التفاصيل","Details"))+"</button>":"")); };
 
 /* ══════════ ميديا جديدة على Airtable: تنبيه في «لوحتي» وعلامة على «مكتبة الكريتيف» لحد ما تشوفها ══════════
@@ -18241,7 +18310,7 @@ const pickOk=r=>!!r&&r.kind===PICK_KIND;   /* أي فيديو في المكتب�
 const licOk=r=>!!r&&LC_LICENSE_OK.indexOf(r.license)>=0;
 
 function blank(p){
-  const f={platform:p,title:"",client:"Molabi",kind:KINDS[p][0],kindManual:false,ids:"",campMode:"New",campNum:"",country:"Saudi Arabia",
+  const f={platform:p,title:"",client:"Molabi",kind:KINDS[p][0],kindManual:false,ids:"",campMode:"New",campNum:"",ownNum:"",country:"Saudi Arabia",
     objective:p==="Snapchat"?"Conversion":"",link:"",customs:p==="Snapchat"?["SV","Story"]:[],ctype:{},v:{},snapAcc:""};   /* snapAcc = حساب سناب الإعلاني: بيتملى بحساب الريال أول ما القائمة تتحمّل (snapAccOpts) */
   fieldsOf(p).forEach(d=>{ f.v[d.k]=d.def||""; if(d.t==="budget") f.v.budgetLevel=d.levels[0]; if(d.t==="bid") f.v.targetCost=d.tcDef||""; });
   autoKind(f); return f; }
@@ -18268,6 +18337,14 @@ function autoTitle(f){ const g=(f.v.goal||"").toLowerCase(); let t="";
 const titleOf=f=>f.title.trim()||autoTitle(f);
 function guessPlat(s){ s=(s||"").toLowerCase(); if(/tik\s*tok|tiktok/.test(s))return"TikTok"; if(/snap/.test(s))return"Snapchat"; if(/meta|facebook|\bfb\b|instagram/.test(s))return"Meta"; return""; }
 
+/* Dec 27 2026 (طلبه): رقم الحملة لما كل الفيديوهات من جادليتكس (مش في Airtable) — أداة تمكين مش هتعرف تطلّع رقم */
+const OWN_DUP={};
+function ownIds(f){ return idInfo(f.ids).ids.filter(i=>ST.libMap&&ST.libMap[i]&&ST.libMap[i].src==="gadlytics"); }
+function allOwn(f){ const n=idInfo(f.ids).ids.length; return f.campMode==="New"&&n>0&&ownIds(f).length===n; }
+function mggNorm(x){ const m=String(x||"").match(/(\d{3,6})/); return m?"MGG-"+m[1].padStart(5,"0"):""; }
+async function ownDupCheck(num){ if(!num||num in OWN_DUP||!cloud()) return; OWN_DUP[num]=null;
+  try{ const q=await Promise.all([sb().from("camp_struct").select("camp_no").eq("camp_no",num).limit(1),sb().from("ad_daily").select("camp_no").eq("camp_no",num).limit(1),sb().from("khzama_link_daily").select("camp_no").eq("camp_no",num).limit(1)]);
+    OWN_DUP[num]=q.some(r=>r.data&&r.data.length); }catch(e){ delete OWN_DUP[num]; } if(F&&$("#lcBlocks")) live(); }
 /* ═════════ الفحص: الحقول الإجبارية في SKILL.md + فحوص لوحة الإطلاق القديمة ═════════ */
 function check(f){
   const Er={},N=[],W=m=>N.push({s:"warn",m}),I=m=>N.push({s:"info",m}),v=f.v,p=f.platform,X=idInfo(f.ids),cu=f.customs;
@@ -18282,6 +18359,13 @@ function check(f){
   else if(f.kind==="Bulk"&&n>50) Er.kind=ltr("Bulk")+" أقصاه "+ltr(50)+" فيديو";
   if(f.campMode==="Select"&&!f.campNum.trim()) Er.campaign="اكتب رقم الحملة";
   else if(f.campMode==="Same"&&f.kind!=="Single") Er.campaign=ltr("Same")+" متاح مع "+ltr("Single")+" بس";
+  { const own=ownIds(f);
+    if(allOwn(f)){ const num=mggNorm(f.ownNum);
+      if(!String(f.ownNum||"").trim()) Er.ownNum="اكتب رقم الحملة — كل الفيديوهات من جادليتكس ومش في "+ltr("Airtable")+"، فأداة تمكين مش هتطلّع رقم";
+      else if(!num) Er.ownNum="الرقم لازم يبقى زي "+ltr("MGG-03250");
+      else if(OWN_DUP[num]===true) W("رقم "+ltr(num)+" مستخدم قبل كده في حملة تانية — اتأكد إنه رقم جديد");
+      else if(!(num in OWN_DUP)) ownDupCheck(num); }
+    else if(own.length&&f.campMode==="New") I(ltr(own.length)+" فيديو من جادليتكس (مش في "+ltr("Airtable")+"): رقم الحملة من أداة تمكين بفيديوهات "+ltr("Airtable")+"، وفيديوهاتك بتتسمّى بنفس الرقم"); }
   if(!f.country.trim()) Er.country=miss("Country");
   if(!f.objective) Er.objective=miss("Objective");
   const link=f.link.trim();
@@ -18342,6 +18426,8 @@ function buildBrief(f){
   if(f.platform==="TikTok") A("Sales destination","Website — "+(f.kind==="Smart"?"Smart+ campaign":"Manual campaign"));   /* Dec 8 2026 (طلبه) */
   Ln.push("Creatives ID:");ids.forEach(i=>Ln.push(i));
   A("Campaign",f.campMode==="Select"?"Select (campaign number: "+f.campNum.trim()+")":f.campMode);
+  { const own=ownIds(f); if(own.length) A("GADLYTICS IDs (not in Airtable)",own.join(", "));
+    if(allOwn(f)) A("Own campaign number (GADLYTICS)",mggNorm(f.ownNum)); }
   A("Country",f.country);A("Objective",f.objective);A("Product Link",f.link.trim());
   Ln.push("Adsets ( Custom ):");cu.forEach((x,i)=>Ln.push((i+1)+"- "+x));Ln.push("");
   const line=d=>{ if(d.t==="budget"){ if(f.platform==="Snapchat"){ A("Budget level",v.budgetLevel);A("Budget",v.budget+" SAR"); } else A("Budget",v.budget+" SAR "+(v.budgetLevel==="Campaign"?"Campaign":"Every Adset")); }
@@ -18398,6 +18484,7 @@ function briefToForm(t){
     else if(/smart/i.test(sd)){ f.kind="Smart"; f.kindManual=true; } }
   const cv=pf["campaign"]||"",cmode=oneOf(cv,["New","Same","Select"]);
   if(cmode){ f.campMode=cmode; if(cmode==="Select"){ const nm=cv.match(/(?:MGG-)?\d{3,6}/i); f.campNum=nm?nm[0]:""; } }
+  if(pf["own campaign number (gadlytics)"]) f.ownNum=mggNorm(pf["own campaign number (gadlytics)"]);
   if(pf["country"]) f.country=pf["country"];
   const ob=(pf["objective"]||"").replace(/^conversions$/i,"Conversion"); const oh=OBJECTIVES.find(o=>o.toLowerCase()===ob.toLowerCase()); if(oh) f.objective=oh;
   if(pf["product link"]) f.link=pf["product link"];
@@ -18454,7 +18541,8 @@ function renderForm(){
       '<div class="lc-pre"><span class="hint">ضيف بسرعة:</span>'+PRESETS.map((g,i)=>'<button type="button" class="chip" data-a="lcPreset" data-i="'+i+'">+ '+(/[A-Za-z]/.test(g[0])?ltr(g[0]):E(g[0]))+"</button>").join("")+'<button type="button" class="chip" data-a="lcChipClear">شيل الكل</button></div>'+
       '<p class="lc-err" role="alert"></p></div>'+
     "</div></section>";
-  const b2='<section class="card lc-blk">'+blkHead(2,S2.adsetTitle,f.platform==="Snapchat"?"إعدادات الحملة، وبتتطبق على كل "+ltr("Ad Set"):"إعدادات الحملة وكل "+ltr("Ad Set")+" على المنصة")+'<div class="lc-fields">'+S2.adset.map(d=>fldHTML(d,f)).join("")+"</div></section>";
+  const b2='<section class="card lc-blk">'+blkHead(2,S2.adsetTitle,f.platform==="Snapchat"?"إعدادات الحملة، وبتتطبق على كل "+ltr("Ad Set"):"إعدادات الحملة وكل "+ltr("Ad Set")+" على المنصة")+'<div class="lc-fields">'+
+    '<div class="fld lc-wide" data-f="ownNum" id="lcOwnF" style="display:none"><label for="lcf_ownNum">رقم الحملة ('+ltr("MGG")+')<i class="lc-req">*</i><small>كل الفيديوهات من جادليتكس ومش في '+ltr("Airtable")+' — اكتب الرقم بس، واسم الحملة بيتبني منه</small></label><input class="inp num" id="lcf_ownNum" data-lk="ownNum" data-ls="top" dir="ltr" autocomplete="off" value="'+E(f.ownNum||"")+'" placeholder="MGG-03250"><p class="lc-err" role="alert"></p></div>'+S2.adset.map(d=>fldHTML(d,f)).join("")+"</div></section>";
   const b3='<section class="card lc-blk">'+blkHead(3,"AD Level","إعدادات كل إعلان")+'<div class="lc-fields">'+S2.ad.map(d=>fldHTML(d,f)).join("")+"</div>"+
     (S2.fixed?'<p class="hint" style="margin-top:12px">ثوابت '+ltr("TikTok")+" في كل إعلان: "+ltr(S2.fixed)+"</p>":"")+
     (f.platform==="Snapchat"?'<p class="hint" style="margin-top:12px">'+ltr("Ad type")+" و"+ltr("Ad Format")+" بيتحددوا من نوع كل "+ltr("Ad Set")+" (اضغط على النوع جوه الاسم فوق عشان تبدّله).</p>":"")+"</section>";
@@ -18472,6 +18560,7 @@ function live(){
   { const fb=$("#lcFxB"),fh=$("#lcTcH"),b$=fxTxt(f,f.v.budget),t$=hasTC(f)&&!cpa?fxTxt(f,f.v.targetCost):"";
     if(fb) fb.innerHTML=b$?ltr(b$)+" على حساب الدولار":""; if(fh&&t$) fh.innerHTML=ltr(t$)+" على حساب الدولار"; }
   const ti=$("#lcf_title"); if(ti) ti.placeholder=autoTitle(f);
+  { const of=$("#lcOwnF"); if(of) of.style.display=allOwn(f)?"":"none"; }
   const ch=countHTML(c.n,c.m,f.kind); $("#lcCount").innerHTML=ch;
   const errs=Object.keys(R.E).length, missT=touched&&errs?ltr(errs)+" حاجة ناقصة":"";
   $("#lcMiss").innerHTML=missT; const cm=$("#lcCountM"); if(cm) cm.innerHTML=missT?'<span class="lc-miss">'+missT+"</span> · "+ch:ch;
@@ -18484,7 +18573,7 @@ function paintErrors(Er){ document.querySelectorAll("#lcBlocks .fld").forEach(el
     el.classList.toggle("bad",!!m); if(pe) pe.innerHTML=m; el.querySelectorAll(".inp,.sel").forEach(i=>{ if(m) i.setAttribute("aria-invalid","true"); else i.removeAttribute("aria-invalid"); }); }); }
 function setForm(f){ F=normalize(f); touched=false; renderForm(); }
 function switchPlat(p){ if(p===F.platform) return; const old=F,ob=blank(old.platform),nf=blank(p);
-  ["title","client","ids","campMode","campNum","country","link"].forEach(k=>nf[k]=old[k]);
+  ["title","client","ids","campMode","campNum","ownNum","country","link"].forEach(k=>nf[k]=old[k]);
   if(old.objective) nf.objective=old.objective;
   if(old.customs.length&&old.customs.join("|")!==ob.customs.join("|")){ nf.customs=old.customs.slice(); nf.ctype=cl(old.ctype); }
   fieldsOf(p).forEach(d=>{ if(d.carry&&old.v[d.k]!=null&&old.v[d.k]!==""&&old.v[d.k]!==ob.v[d.k]) nf.v[d.k]=old.v[d.k]; });
@@ -18688,7 +18777,7 @@ function pasteModal(){ openModal(mHead("الصق بريف جاهز")+'<p class="
 /* ── المكتبة: نفس جدول media بتاع «مكتبة الكريتيف» (فيديوهات ملبي) ── */
 async function loadLib(force){
   if(!cloud()) return; if(ST.lib&&!force&&Date.now()-ST.libAt<300000) return;
-  try{ let rows=[]; for(let i=0;i<6;i++){ const q=await sb().from("media").select("creative_id,advertiser,product,project,status,license,kind,created_at").eq("client",LIB_CLIENT).order("created_at",{ascending:false}).order("creative_id",{ascending:false}).range(i*1000,i*1000+999);
+  try{ let rows=[]; for(let i=0;i<6;i++){ const q=await sb().from("media").select("creative_id,advertiser,product,project,status,license,kind,created_at,src:fields->>_source").eq("client",LIB_CLIENT).order("created_at",{ascending:false}).order("creative_id",{ascending:false}).range(i*1000,i*1000+999);
       if(q.error) throw q.error; rows=rows.concat(q.data||[]); if((q.data||[]).length<1000) break; }
     ST.lib=rows.filter(r=>/^\d{14}$/.test(r.creative_id||"")); ST.libMap={}; ST.lib.forEach(r=>{ ST.libMap[r.creative_id]=r; }); ST.libAt=Date.now(); ST.libErr="";
   }catch(e){ ST.libErr=(e&&e.message)||String(e); }
