@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261227190244">
+<meta name="gad-build" content="20261228070044">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261227190244", last=0;
+(function(){ var B="20261228070044", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -10419,6 +10419,14 @@ function renderRoster(){
 CHG.rfDays=v=>{ S.rf.days=+v; refresh(); };
 CHG.rfDate=v=>{ S.rf.date=v||null; S.rf.focus=null; render(); };
 ACT.rfToday=()=>{ S.rf.date=null; S.rf.focus=null; render(); };
+/* Dec 28 2026 (طلبه): اسكرول على صف التواريخ في جدول إدارة الحملات (عجلة الماوس أو التراك باد يمين/شمال) = أيام قبل/بعد. باقي الجدول اسكرول عادي. */
+(function(){ let acc=0, last=0;
+  document.addEventListener("wheel",e=>{ const h=e.target&&e.target.closest&&e.target.closest(".rs-t thead"); if(!h) return;   /* Dec 28 (طلبه): على صف التواريخ بس */
+    const dx=Math.abs(e.deltaX)>Math.abs(e.deltaY)? e.deltaX : e.deltaY; if(!dx) return;   /* العجلة العادية كمان: لتحت = أيام قبل، لفوق = أيام بعد */
+    e.preventDefault(); acc+=dx; const now=Date.now(); if(Math.abs(acc)<60||now-last<110) return;
+    const step=acc>0?-1:1; acc=0; last=now;   /* الأيام القديمة على اليمين: سحب لليمين (deltaX موجب) = يوم قبل */
+    const end=S.rf.date||todayISO(), nd=addDays(end,step); if(nd>todayISO()) return;
+    S.rf.date=nd===todayISO()? null : nd; S.rf.focus=null; render(); },{passive:false}); })();
 CHG.rfClient=v=>{ S.rf.client=v||null; S.rf.focus=null; render(); };
 ACT.rsFocus=t=>{ S.rf.focus=t.dataset.d; render(); };
 ACT.rsNext=async t=>{
@@ -17684,14 +17692,14 @@ function renderCampApp(){
     const tot=m.tot, ptot=m.ptot, tr=m.tr, tc=m.tc;
     const plName=CP.plats.length===1? ((platById(CP.plats[0])||{}).name||CP.plats[0]) : "";
     if(!tot.s&&!tot.r&&!tot.o){
-      h+='<div class="ma-nospend">'+esc(L("مفيش صرف","No spend")+(plName?L(" على "," on ")+plName:"")+" "+maPerLabel())+"</div>"+cxCardHTML(m);
+      h+='<div class="ma-nospend">'+esc(L("مفيش صرف","No spend")+(plName?L(" على "," on ")+plName:"")+" "+maPerLabel())+"</div>";   /* Dec 28: كارت «تعديلات النهارده» اتشال (طلبه) */
     } else {
       var SEC={k:"",c:""}, h0=h; h="";
       { const KS=cpKpis(m), LY=pad?cpLay():{}; if(LY.kpi!==false&&!(CP_MERGE&&!conv)){
       h+='<div class="ma-ks ma-k8'+(KS.length===12?" ma-k12":KS.length===10?" ma-k10":"")+(LY.kcols?' cpl-kc" style="--cpl-kc:'+LY.kcols:"")+'">'+KS.map(x=>'<div class="ma-k"><small>'+esc(pad?x.lb:(x.lbS||x.lb))+"</small><b>"+maN(x.cur==null?"—":x.fmt(x.cur))+(x.cur$&&x.cur!=null?"<small>"+esc(C)+"</small>":"")+"</b>"+
         (x.sub?'<em class="ma-ksub">'+esc(pad?x.sub:(x.subS||x.sub))+"</em>":(x.prev!==undefined&&x.prev!==null?maDelta(x.cur,x.prev,!!x.low):""))+
         (x.src?'<em class="ma-ksub ma-src">'+esc(x.src)+"</em>":"")+"</div>").join("")+"</div>"; } }
-      SEC.k=h+cxCardHTML(m); h=h0; SEC.c=cpPlatCards(m);   /* Dec 19: كارت «تعديلات النهارده» بعد كروت الأرقام */
+      SEC.k=h; h=h0;   /* Dec 28 (طلبه): اتشال كارت «تعديلات النهارده» — السجل نفسه لسه في «سجل التعديلات» */ SEC.c=cpPlatCards(m);   /* Dec 19: كارت «تعديلات النهارده» بعد كروت الأرقام */
     }
     if(conv) h+='<div class="ma-note">'+esc(L("الطلبات والإيراد الإجمالي من النظام + سلة — طلبات كل حملة من المنصة نفسها.","Total orders & revenue from System + Salla; each campaign's orders come from the platform."))+"</div>";
     const SC=SEC||{}; h+=secLayHTML(SC.k||"", SC.c||"", (tot.s||tot.r||tot.o)?cpChartHTML(m):"", kfHTML(m));
@@ -19168,11 +19176,12 @@ function sgHTML(){ if(!sgVisible()) return "";
   const s=sgState(), c=s.c, got=s.rev, left=Math.max(0,c.goal-got), pct=c.goal>0? Math.min(100,got/c.goal*100) : 0;
   const exact=v=>fnum(Math.round(v),0)+" "+L("ريال","SAR");
   const anim=SG.rows!=null&&!SG.anim; if(anim) SG.anim=1;   /* الشريط بيكبر مرة واحدة بس (أول ما الأرقام توصل)، مش مع كل render */
-  return sgClockHTML()+'<div class="sg'+(anim?" sg-anim":"")+'" data-a="sgTip" title="'+esc(L("جبت ","Raised ")+exact(got)+" · "+L("باقي ","Left ")+exact(left))+'">'+
+  return sgClockHTML()+'<div class="sg'+(anim?" sg-anim":"")+(SG.open?" open":"")+'" title="'+esc(L("جبت ","Raised ")+exact(got)+" · "+L("باقي ","Left ")+exact(left))+'">'+
     '<div class="sg-row"><span class="sg-k">'+esc(L("هدف الموسم","Season goal"))+(S.ws&&S.ws!==c.client?' '+esc(L("ملبي","Molabi")):"")+' <b>'+sgMoneyH(c.goal)+'</b></span>'+
     '<span class="sg-got">'+esc(L("جبت ","Raised "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(got),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b></span>'+
     '<span class="sg-left">'+esc(L("باقي ","Left "))+'<b><bdi class="sg-n" dir="ltr">'+fnum(Math.round(left),0)+'</bdi> '+esc(L("ريال","SAR"))+'</b></span>'+
-    '<span class="sg-pct"><bdi class="sg-n" dir="ltr">'+sgPct(pct)+'%</bdi></span></div>'+
+    '<span class="sg-pct"><bdi class="sg-n" dir="ltr">'+sgPct(pct)+'%</bdi></span>'+
+    '<button type="button" class="sg-tg" data-a="sgTip" aria-expanded="'+(SG.open?"true":"false")+'" title="'+esc(L("تقسيمة الهدف","Goal breakdown"))+'" aria-label="'+esc(L("تقسيمة الهدف","Goal breakdown"))+'"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>'+
     '<div class="sg-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="'+pct.toFixed(1)+'"><i style="--w:'+Math.max(pct,0.6).toFixed(2)+'%"></i></div>'+
     sgTipHTML(s,got,left,exact)+'</div></div>'; }
 function sgMount(){ const html=sgHTML(); document.querySelectorAll("#view .sg-host").forEach(n=>n.remove());
@@ -19184,11 +19193,10 @@ function sgMount(){ const html=sgHTML(); document.querySelectorAll("#view .sg-ho
   const nb=document.querySelector("#view .ma-nb"); if(nb){ nb.insertAdjacentHTML("afterend",host); return; }
   const ap=document.querySelector("#apRoot .ap-pg"); if(ap){ ap.insertAdjacentHTML("afterbegin",host); return; }
   const v=document.getElementById("view"); if(v) v.insertAdjacentHTML("afterbegin",host); }
-ACT.sgTip=(el)=>{ const c=(el&&el.closest)?el.closest(".sg"):document.querySelector(".sg"); if(c) c.classList.toggle("open"); };
+ACT.sgTip=(el)=>{ const c=(el&&el.closest)?el.closest(".sg"):document.querySelector(".sg"); SG.open=!SG.open; if(c){ c.classList.toggle("open",SG.open); const b=c.querySelector(".sg-tg"); if(b) b.setAttribute("aria-expanded",SG.open?"true":"false"); } };   /* Dec 28 (طلبه): بتتفتح بسهم صغير بس، مش بالـ hover */
 document.head.insertAdjacentHTML("beforeend",'<style id="sg-css">'+`
 .sg{--sg-red:#E5484D;--sg-red2:#FF8589;position:relative;margin:0 0 14px;padding:12px 16px;border-radius:14px;border:1px solid var(--line);background:var(--ground-1);
   font-family:"Almarai","Cairo",system-ui,sans-serif;letter-spacing:normal;line-height:1.5;color:var(--ink);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:border-color .2s}
-.sg:hover{border-color:color-mix(in srgb,var(--sg-red) 45%,var(--line))}
 .sg *{letter-spacing:normal}
 .sg-n{font-variant-numeric:tabular-nums;direction:ltr;unicode-bidi:isolate}
 .sg-row{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 18px;font-size:14px;color:var(--ink-2)}
@@ -19200,7 +19208,6 @@ document.head.insertAdjacentHTML("beforeend",'<style id="sg-css">'+`
 .sg-bar i{position:absolute;inset-block:0;inset-inline-start:0;inline-size:var(--w);border-radius:inherit;overflow:hidden;background:linear-gradient(90deg,var(--sg-red),var(--sg-red2))}
 [dir=rtl] .sg-bar i{background:linear-gradient(270deg,var(--sg-red),var(--sg-red2))}
 .sg-bar i::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,transparent,rgba(255,255,255,.35),transparent);transform:translateX(-100%);animation:sgShine 3.2s 1.2s ease-in-out infinite}
-.sg:hover .sg-bar{block-size:18px}
 @keyframes sgShine{0%{transform:translateX(-100%)}60%,100%{transform:translateX(220%)}}
 .sg-tip{display:none;opacity:0;font-size:13px;color:var(--ink-2);transition:opacity .2s}
 .sg-tip b{color:var(--ink)}
@@ -19213,7 +19220,13 @@ document.head.insertAdjacentHTML("beforeend",'<style id="sg-css">'+`
 .sg-pt th{font-weight:600;color:var(--ink-3);text-align:start;padding:5px 8px;border-bottom:1px solid var(--line)}
 .sg-pt td{padding:6px 8px;border-bottom:1px solid color-mix(in srgb,var(--line) 60%,transparent);color:var(--ink)}
 @media (max-width:760px){.sg-kp{grid-template-columns:repeat(2,minmax(0,1fr))}.sg-pt{font-size:12px}.sg-pt th,.sg-pt td{padding:4px 5px}}
-.sg.open .sg-tip,.sg:hover .sg-tip{display:block;opacity:1;margin-top:8px}
+.sg.open .sg-tip{display:block;opacity:1;margin-top:8px}
+.sg{cursor:default}
+.sg-tg{display:inline-grid;place-items:center;inline-size:26px;block-size:26px;padding:0;border-radius:8px;border:1px solid var(--line);background:var(--ground-2);color:var(--ink-2);cursor:pointer;align-self:center;transition:transform .2s,color .2s,border-color .2s}
+.sg-tg:hover{color:var(--ink);border-color:color-mix(in srgb,var(--sg-red) 45%,var(--line))}
+.sg-tg:focus-visible{outline:2px solid var(--sg-red2);outline-offset:2px}
+.sg.open .sg-tg svg{transform:rotate(180deg)}
+.sg-tg svg{transition:transform .2s}
 #sgbar .sg{margin:0 0 18px}
 .sg-clk{--sg-red:#E5484D;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 16px;font-size:13.5px;color:var(--ink-2);margin:0 0 10px;padding:10px 16px;border-radius:14px;border:1px solid var(--line);background:var(--ground-1);font-family:"Almarai","Cairo",system-ui,sans-serif;letter-spacing:normal;line-height:1.5}
 .sg-clk *{letter-spacing:normal}
