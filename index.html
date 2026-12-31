@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="gad-build" content="20261228070044">
+<meta name="gad-build" content="20261231065835">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -16,7 +16,7 @@
 <script>
 /* تحديث تلقائي للتطبيق على الموبايل/الآيباد: مفيش service worker ولا كاش. كل ما التطبيق يتفتح أو يرجع للواجهة
    بيجيب index.html جديد (no-store) ويقارن رقم البيلد؛ لو فيه نسخة أحدث بيفتحها على طول. */
-(function(){ var B="20261228070044", last=0;
+(function(){ var B="20261231065835", last=0;
   function busy(){ return document.querySelector("#cpIn:focus, .ma-sheet, input:focus, textarea:focus"); }
   function chk(){ var n=Date.now(); if(n-last<20000) return; last=n; if(busy()) return;
     /* Nov 16 2026: reads the tiny version.txt (≈15 bytes) instead of downloading the whole 1.7 MB page every time */
@@ -1411,6 +1411,13 @@ html.ma-on #maRoot{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 .sr-gbar{position:relative;height:10px;border-radius:999px;background:color-mix(in srgb,var(--ink-3) 15%,transparent);overflow:hidden}
 .sr-gbar i{position:absolute;inset-block:0;inset-inline-start:0;background:var(--good);border-radius:999px}
 .sr-gbar em{position:absolute;inset-block:-2px;width:2px;background:var(--ink)}
+.sr-plan{border-color:var(--c-rev,#A3A0FF)}
+.sr-rvbox{border:1px solid color-mix(in srgb,var(--acc,#7c7cff) 45%,var(--line));border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:10px}
+.sr-rvh{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap} .sr-rvh>div{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 220px} .sr-rvh span{color:var(--ink-3);font-size:13px;line-height:1.6}
+.sr-rvstep,.sr-rvmeta{color:var(--ink-2);font-size:13px;display:flex;align-items:center;gap:8px;flex-wrap:wrap} .sr-rvmeta .btn{margin-inline-start:auto}
+.sr-rvrow{border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px} .sr-rv-good{border-color:color-mix(in srgb,var(--good) 45%,var(--line))} .sr-rv-bad{border-color:color-mix(in srgb,var(--bad) 45%,var(--line))} .sr-rv-done{opacity:.7}
+.sr-rvt{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums} .sr-rvt th{color:var(--ink-3);font-weight:500;text-align:start;padding:3px 6px} .sr-rvt td{padding:3px 6px;border-top:1px solid var(--line)} .sr-rvt td:first-child{color:var(--ink-2)}
+.sr-rvk{color:var(--ink-2);font-size:13px} .sr-rvv{color:var(--ink-3);font-size:13px;line-height:1.6} .sr-rvrec{border-radius:10px;padding:8px 10px;display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--src,transparent) 6%,transparent)} .sr-rvsrc{color:var(--ink-3);font-weight:400}
 .sr-t-good{color:var(--good)!important} .sr-t-warn{color:var(--warn)!important} .sr-t-bad{color:var(--bad)!important}
 @media (max-width:760px){ .sr-met{grid-template-columns:repeat(3,1fr)} .sr-btns .btn{flex:1 1 auto} .sr-chip{white-space:normal} }
 </style>
@@ -15727,11 +15734,12 @@ ACT.srRef=()=>{ srEnsure(true); ACT.cpRefresh(); };
 ACT.srHideR=t=>{ srHide(t.dataset.k); SR.arm=null; SR.last=srAll(); cpPanelDraw(); };
 ACT.srArm=t=>{ SR.arm=t.dataset.k; cpPanelDraw(); };
 ACT.srDisarm=()=>{ SR.arm=null; cpPanelDraw(); };
-ACT.srApply=async t=>{ const k=t.dataset.k, s=SR.last, r=s&&s.recs.find(z=>z.key===k); if(!r||SR.busy[k]) return; SR.busy[k]=1; cpPanelDraw();
+ACT.srApply=async t=>{ const k=t.dataset.k, s=SR.last, r=(s&&s.recs.find(z=>z.key===k))||(SR.rv&&SR.rv.recs&&SR.rv.recs.find(z=>z.key===k)); if(!r||SR.busy[k]) return; SR.busy[k]=1; cpPanelDraw();
   const st=(CP.struct||[]).find(z=>z.platform==="snap"&&String(z.id)===String(r.objId));
   const res=await cpDo({pl:"snap",lvl:r.lvl,id:r.objId,name:r.lvl==="campaign"?r.x.code:r.x.name,field:r.field,bidType:r.field==="bid"?(st&&st.bid_type)||r.x.bt:null,from:r.from,to:r.to});
   delete SR.busy[k]; SR.arm=null;
   toast(res.ok? (res.queued? L("اتبعت — هيتطبق خلال دقيقتين تقريباً","Sent — applied within ~2 minutes") : L("اتطبق على سناب ✓","Applied on Snap ✓")) : L("مااتطبقش: ","Not applied: ")+(res.error||""),!res.ok);
+  if(res.ok&&SR.rv&&SR.rv.recs){ SR.rv.recs=SR.rv.recs.filter(z=>z.key!==k); (SR.rv.rows||[]).forEach(w=>{ w.recs=w.recs.filter(z=>z.key!==k); if(!w.recs.length&&w.tone!=="ok"){ w.tone="done"; w.verdict="اتطبق ✓"; } }); }
   SR.last=srAll(); cpPanelDraw(); render(); };
 ACT.srToggle=t=>{ SR.open[t.dataset.k]=!SR.open[t.dataset.k]; cpPanelDraw(); };
 ACT.srSave=async()=>{ const g=id=>{ const e=$("#"+id); return e? e.value : null; }, n=(id,d)=>{ const v=parseFloat(g(id)); return isFinite(v)&&v>0? v : d; };
@@ -15739,6 +15747,120 @@ ACT.srSave=async()=>{ const g=id=>{ const e=$("#"+id); return e? e.value : null;
     ramA:g("srRA")||"",ramB:g("srRB")||"",by:ME.email||"",at:Date.now()};
   Object.keys(SR.cfg||{}).forEach(k=>{ if(/^goal_/.test(k)&&o[k]==null) o[k]=SR.cfg[k]; }); { const gv=parseFloat(g("srGoal")); if(isFinite(gv)&&gv>=0) o["goal_"+cpCid()]=gv; } SR.ram=null; SR.goal=null;
   try{ await RT.set("config/snaprules",o); SR.cfg=o; SR.last=srAll(); toast(L("اتحفظ ✓","Saved ✓")); cpPanelDraw(); }catch(e){ toast((e&&e.message)||String(e),true); } };
+/* ══ «ابحث عن مقترحات لتطوير الأداء» (Dec 30–31 2026) — مراجعة كاملة عند الطلب ══
+   الزرار بيحدّث صرف سناب (camp-refresh) + بيطلب خزامى، وبيقرا امبارح وآخر ٧ أيام، وبيراجع كل Ad set شغال:
+   قواعد المساعد العادية (النهارده) + فرص من آخر ٧ أيام: ROAS ٧ أيام ≥ حد «كويس» والنهارده مش غالية وبتصرف معظم البادجت → كبّر البادجت ×1.5؛
+   ROAS ٧ أيام تحت حد الإنذار والنهارده كمان → نزّل التارجت خطوة. كل Ad set بيظهر حتى لو مفيش تعديل، ومعاه السبب.
+   مفيش أي تنفيذ من غير «طبّق» ← «أيوه، طبّق على سناب» (نفس مسار campchg + camp-apply). */
+SR.rv=null;
+ACT.srReview=async()=>{ if(SR.rv&&SR.rv.busy) return; const cid=cpCid(), T=todayISO(), y=addDays(T,-1), a7=addDays(T,-7);
+  SR.rv={busy:true,step:"بيحدّث صرف سناب…"}; cpPanelDraw();
+  try{ await ACT.cpRefresh();
+    SR.rv.step="بيقرا النهارده وامبارح وآخر ٧ أيام…"; cpPanelDraw();
+    delete EX.cache[cid+"|"+T+"|"+T]; SR.hrAt=0; srEnsure(false);
+    await Promise.all([exFetch(T,T),exFetch(y,y),exFetch(a7,y)]);
+    if(SR.hrP) await SR.hrP.catch(()=>{});
+    SR.last=srAll(); SR.rv=srReviewBuild(a7,y); }
+  catch(e){ SR.rv={err:(e&&e.message)||String(e)}; }
+  cpPanelDraw(); render(); };
+ACT.srReviewClose=()=>{ SR.rv=null; cpPanelDraw(); };
+function srReviewBuild(a7,y){ const s=SR.last; if(!s) return {err:"مفيش حالة الحملات — دوس «حدّث الأرقام» الأول."};
+  const W=exC(a7,y), WM=W? (cpBuild(W).snap||{camps:{}}).camps : {}, th=cpTh(), c=srCfg(), kz=cpKzState(), rows=[], recs=[];
+  const wOf=x=>{ const mc=WM[x.cid]; if(!mc) return cpZero(); return x.lvl==="campaign"? mc.v : ((mc.sets||{})[x.id]||{}).v||cpZero(); };
+  s.items.forEach(x=>{ const d=x.d||{}, v=x.v, w=wOf(x), yv=x.yv||cpZero();
+    const wR=w.s>0? w.r/w.s : null, wC=w.o>0? w.s/w.o : null, own=s.recs.filter(r=>r.x===x), act=own.filter(r=>!r.wait), wt=own.filter(r=>r.wait);
+    const mine=[]; act.forEach(r=>mine.push(Object.assign({},r,{key:"rv|"+r.key,src:"النهارده"})));
+    const bidOK=x.lvl==="adset"&&!!x.tgt, budOK=x.bud>0&&(x.lvl==="campaign"||!x.cbo), has=f=>own.some(r=>r.field===f);
+    const mk=(kind,field,to,why,tone,src)=>{ const from=field==="bid"?x.tgt:x.bud; if(to==null||from==null||Math.round(to*100)===Math.round(from*100)) return;
+      const lvl=field==="bid"?"adset":x.budLvl, objId=field==="bid"?x.id:(x.budLvl==="campaign"?x.cid:x.id), k=lvl+"|"+objId+"|"+field;
+      const le=srLastEdit(objId,field), mins=le? Math.round((Date.now()-(le.at||0))/60e3) : null;
+      mine.push({key:"rv|"+k,kind:kind,field:field,lvl:lvl,objId:objId,from:from,to:to,why:why,tone:tone,x:x,src:src||"آخر ٧ أيام",
+        wait:cpPend(objId,field)?"فيه تعديل مستني التنفيذ":(mins!=null&&mins<c.cooldown?"اتعدّلت من "+mins+" دقيقة — استنى "+(c.cooldown-mins)+" دقيقة":"")}); };
+    /* النهارده الأول (Mahmoud, Dec 31): لو النهارده واقعة نظبط حتى لو آخر ٧ أيام حلوة، والاسكيل لازم النهارده تأكده */
+    const tSp=v.s||0, tR=tSp>0? (v.r||0)/tSp : null, tEnough=tSp>=Math.max(150,2*(x.tgt||0)), tGood=tEnough&&tR!=null&&tR>=th.min;
+    if(th&&!act.length&&!has("bid")&&bidOK&&tEnough&&tR!=null&&tR<th.alarm&&(wR==null||wR>=th.min))
+      mk("down","bid",srStep(x,-1),"النهارده واقعة: صرفت "+fnum(tSp,0)+" بـ ROAS "+tR.toFixed(2)+"x (تحت الإنذار "+th.alarm.toFixed(2)+"x) رغم إن آخر ٧ أيام "+(wR!=null?wR.toFixed(2)+"x":"كويسة")+". نزّل التارجت خطوة دلوقتي وراجعها بعد ساعة.","bad","النهارده");
+    if(th&&wR!=null&&w.s>=Math.max(300,3*(x.tgt||0))&&!mine.some(r=>r.src==="النهارده"&&r.field==="bid")){
+      const yR=yv.s>=150&&yv.r>0? yv.r/yv.s : null, yOK=yR==null||yR>=th.min, tOK=tEnough? tGood : (yR!=null&&yR>=th.min);
+      if(!act.length&&!has("budget")&&budOK&&d.cost!=="exp"&&wR>=th.good&&yOK&&tOK&&(x.speed==null||x.speed>=0.5))
+        mk("up","budget",srBud(x,1.5),"فرصة اسكيل: آخر ٧ أيام صرفت "+fnum(w.s,0)+" بـ ROAS "+wR.toFixed(2)+"x (فوق حد «كويس» "+th.good.toFixed(2)+"x) والنهارده مش غالية"+(x.speed!=null?" وبتصرف "+Math.round(x.speed*100)+"% من سرعة البادجت":"")+". كبّر البادجت ×1.5 والتارجت زي ما هو.","good");
+      else if(!act.length&&!has("bid")&&bidOK&&wR<th.alarm&&(d.roas==null||d.roas<th.min))
+        mk("down","bid",srStep(x,-1),"آخر ٧ أيام ROAS "+wR.toFixed(2)+"x تحت حد الإنذار ("+th.alarm.toFixed(2)+"x) والنهارده مش أحسن. نزّل التارجت خطوة.","bad");
+      else if(!act.length&&!has("bid")&&bidOK&&wR>=th.good&&yOK&&tOK&&x.speed!=null&&x.speed<0.5&&d.cost!=="exp")
+        mk("up","bid",srStep(x,1),"أداء حلو بس بطيئة: آخر ٧ أيام ROAS "+wR.toFixed(2)+"x وبتصرف "+Math.round(x.speed*100)+"% بس من سرعة البادجت. علّي التارجت خطوة عشان تاخد ظهور أكتر — والبادجت زي ما هو.","good");
+      else if(!act.length&&!has("budget")&&budOK&&!bidOK&&wR<th.alarm&&(d.roas==null||d.roas<th.min))
+        mk("down","budget",srBud(x,0.7),"آخر ٧ أيام ROAS "+wR.toFixed(2)+"x تحت حد الإنذار ومفيش تارجت ننزّله. قلّل البادجت ٣٠% لحد ما الأداء يتحسن.","bad"); }
+    const live=mine.filter(r=>!r.wait);
+    const tone=live.some(r=>r.tone==="bad"||r.tone==="warn")?"bad":live.length?"good":"ok";
+    let verdict="";
+    if(!live.length){ const why=[];
+      if(wt.length||mine.some(r=>r.wait)) why.push((wt[0]||mine.find(r=>r.wait)).wait);
+      else if(d.cost==="exp") why.push("غالية النهارده بس اتعدّلت أو مفيش خطوة مناسبة دلوقتي");
+      else if(d.cost==="near") why.push("التكلفة قريبة من التارجت ("+(d.costWhy||"")+") — سيبها");
+      else if(d.cost==="cheap"&&d.spd==="norm") why.push("رخيصة وبتصرف بسرعة معقولة — سيبها تصرف");
+      else if(v.s<150&&!(v.o>0)) why.push("لسه صرف قليل النهارده ("+fnum(v.s,0)+") — مفيش حكم");
+      else why.push("ماشية كويس — مفيش تعديل");
+      if(s.slot&&(s.slot[2]==="noRaise"||s.slot[2]==="cut")&&d.spd==="slow") why.push("الساعة دي مش وقت رفع («"+s.slot[3]+"»)");
+      verdict=why.join(" · "); }
+    rows.push({x:x,v:v,yv:yv,w:w,wR:wR,wC:wC,d:d,recs:mine,tone:tone,verdict:verdict}); recs.push(...mine); });
+  const rank={bad:0,good:1,ok:2}; rows.sort((p,q)=>rank[p.tone]-rank[q.tone]||(q.v.s-p.v.s));
+  return {at:Date.now(),rows:rows,recs:recs,kz:kz,a7:a7,y:y}; }
+/* ══ «خطة بداية بكرة» (Dec 31 2026) — بيحسبها السيرفر (snap-plan) كل يوم 11:45 م، والتطبيق بإيدك بس ══ */
+SR.plan=null; SR.planAt=0;
+async function srPlanLoad(force){ if(!force&&Date.now()-SR.planAt<120e3) return; SR.planAt=Date.now(); try{ SR.plan=await RT.get("sys/snapplan"); }catch(e){} if(CP.panel&&CP.panel.type==="snap") cpPanelDraw(); }
+function srPlanRecs(){ const P=SR.plan, out=[]; if(!P||!P.rows) return out;
+  P.rows.forEach(r=>{ const x={code:r.camp_no,name:r.name,usd:!!r.usd,bt:r.bid_type,lvl:"adset",id:r.adset_id};
+    if(r.bid_to!=null&&r.bid_now!=null&&r.bid_to!==r.bid_now) out.push({key:"pl|adset|"+r.adset_id+"|bid",field:"bid",lvl:"adset",objId:r.adset_id,from:r.bid_now,to:r.bid_to,x:x,row:r,bt:r.bid_type});
+    if(r.bud_to!=null&&r.bud_now!=null&&r.bud_to!==r.bud_now) out.push({key:"pl|adset|"+r.adset_id+"|budget",field:"budget",lvl:"adset",objId:r.adset_id,from:r.bud_now,to:r.bud_to,x:x,row:r}); });
+  return out; }
+ACT.srPlanApply=async t=>{ const k=t.dataset.k, all=k==="*", list=srPlanRecs().filter(r=>all? !(SR.planDone||{})[r.key] : r.key===k); if(!list.length) return; SR.planDone=SR.planDone||{};
+  let ok=0, bad=[]; for(const r of list){ SR.busy[r.key]=1; cpPanelDraw();
+    const st=(CP.struct||[]).find(z=>z.platform==="snap"&&String(z.id)===String(r.objId));
+    if(st&&r.field==="bid"&&st.bid!=null&&Math.round(+st.bid*100)!==Math.round(r.from*100)){ delete SR.busy[r.key]; bad.push(r.x.code+": التارجت اتغيّر من ساعة الخطة ("+st.bid+")"); continue; }
+    if(st&&r.field==="budget"&&st.daily_budget!=null&&Math.round(+st.daily_budget)!==Math.round(r.from)){ delete SR.busy[r.key]; bad.push(r.x.code+": البادجت اتغيّر من ساعة الخطة ("+st.daily_budget+")"); continue; }
+    const res=await cpDo({pl:"snap",lvl:"adset",id:r.objId,name:r.x.name,field:r.field,bidType:r.field==="bid"?(st&&st.bid_type)||r.bt:null,from:r.from,to:r.to});
+    delete SR.busy[r.key]; if(res.ok){ ok++; SR.planDone[r.key]=1; } else bad.push(r.x.code+": "+(res.error||"فشل")); }
+  SR.arm=null; toast(ok? L("اتطبق "+ok+" تعديل على سناب ✓","Applied "+ok+" on Snap ✓")+(bad.length?" · "+bad.join(" · "):"") : L("مااتطبقش: ","Not applied: ")+bad.join(" · "),!ok); SR.last=srAll(); cpPanelDraw(); render(); };
+function srPlanHTML(){ srPlanLoad(false); const P=SR.plan; if(!P||!P.rows) return "";
+  const age=Date.now()-Date.parse(P.at||0), fresh=age<20*3600e3, recs=srPlanRecs(), done=SR.planDone||{}, left=recs.filter(r=>!done[r.key]);
+  let h='<div class="sr-rvbox sr-plan"><div class="sr-rvh"><div><b>خطة بداية بكرة'+(P.day?" ("+esc(P.day)+")":"")+'</b><span>بتتحسب كل يوم 11:45 م بنفس طريقة الحساب المرجعي (وفد): ابدأ بالتارجت اللي مسك، والبادجت ≈ ٢–٢.٥× الصرف المتوقع. مفيش حاجة بتتطبق من غير ما تدوس.</span></div>';
+  if(left.length>1) h+=(SR.arm==="pl*"? '<span class="sr-btns"><button class="btn btn-p" data-a="srPlanApply" data-k="*">أيوه، طبّق الـ '+left.length+' على سناب</button><button class="btn btn-s" data-a="srDisarm">لأ</button></span>' : '<button class="btn btn-p" data-a="srArm" data-k="pl*">طبّق الخطة كلها</button>');
+  h+="</div>";
+  h+='<div class="sr-rvmeta">اتحسبت '+esc(cpHM(Date.parse(P.at)))+(fresh?"":' · <span class="sr-t-warn">قديمة — من '+Math.round(age/3600e3)+" ساعة</span>")+(P.refresh&&P.refresh!=="ok"?' · <span class="sr-t-warn">تحديث الصرف '+esc(P.refresh)+"</span>":"")+(P.kzAt?" · خزامى "+esc(cpHM(Date.parse(P.kzAt))):' · <span class="sr-t-warn">مفيش خزامى</span>')+"</div>";
+  if(!P.rows.length) return h+'<div class="sr-rvv">'+esc(P.note||"مفيش Ad set شغال")+"</div></div>";
+  P.rows.forEach(r=>{ const cur=r.usd?"$":"", mine=recs.filter(z=>z.row===r), rr=v=>v==null?"—":v.toFixed(2)+"x";
+    h+='<div class="sr-rvrow sr-rv-'+(r.change?"good":"ok")+'"><div class="sr-ch"><b>'+esc(r.camp_no||"")+'</b><span class="sr-set" title="'+esc(r.name||"")+'">'+esc(r.name||"")+'</span><span class="sr-acc">'+(r.usd?"دولار":"ريال")+"</span></div>";
+    h+='<div class="sr-rvk">ROAS النهارده '+rr(r.roas.t)+" · امبارح "+rr(r.roas.y)+" · ٧ أيام "+rr(r.roas.w)+" · صرف النهارده "+fnum(r.today.s,0)+" ريال</div>";
+    h+='<div class="sr-rvk"><b>ابدأ بكرة:</b> التارجت '+(r.bid_now!=null? cur+r.bid_now+(r.bid_to!==r.bid_now?" ← <b>"+cur+r.bid_to+"</b>":" (زي ما هو)") : "—")+" · البادجت "+(r.bud_now!=null? cur+fnum(r.bud_now,0)+(r.bud_to!==r.bud_now?" ← <b>"+cur+fnum(r.bud_to,0)+"</b>":" (زي ما هو)") : "—")+"</div>";
+    h+='<div class="sr-why">'+esc(r.why||"")+"</div>";
+    mine.forEach(z=>{ const busy=SR.busy[z.key], d=done[z.key], arm=SR.arm===z.key;
+      h+='<div class="sr-btns">'+(d? '<span class="sr-t-good">'+(z.field==="bid"?"التارجت":"البادجت")+" اتطبق ✓</span>" : arm? '<button class="btn btn-p" data-a="srPlanApply" data-k="'+esc(z.key)+'"'+(busy?" disabled":"")+">"+esc(busy?"بيتطبق…":"أيوه، طبّق "+(z.field==="bid"?"التارجت":"البادجت")+" على سناب")+'</button><button class="btn btn-s" data-a="srDisarm">لأ</button>'
+        : '<button class="btn btn-s" data-a="srArm" data-k="'+esc(z.key)+'">طبّق '+(z.field==="bid"?"التارجت":"البادجت")+"</button>")+"</div>"; });
+    h+="</div>"; });
+  return h+"</div>"; }
+try{ if(new URLSearchParams(location.search).get("sr")==="plan"){ let n=0; const iv=setInterval(()=>{ n++; if(n>40){ clearInterval(iv); return; } if(S&&S.view==="campperf"&&typeof cpPanelOpen==="function"){ clearInterval(iv); srPlanLoad(true); ACT.srOpen({dataset:{}}); } },500); } }catch(e){}
+function srReviewHTML(){ const R=SR.rv;
+  let h='<div class="sr-rvbox"><div class="sr-rvh"><div><b>ابحث عن مقترحات لتطوير الأداء</b><span>بيراجع كل Ad set شغال (النهارده + امبارح + آخر ٧ أيام): اسكيل بس للي أداؤه حلو، وتظبيط تارجت أو بادجت للي غالي أو بطيء — بالأرقام.</span></div>';
+  h+='<button class="btn btn-p" data-a="srReview"'+(R&&R.busy?" disabled":"")+">"+esc(R&&R.busy? "بيراجع…" : R&&R.rows? "ابحث تاني" : "ابحث عن مقترحات لتطوير الأداء")+"</button></div>";
+  if(!R) return h+"</div>";
+  if(R.busy) return h+'<div class="sr-rvstep">'+esc(R.step||"")+"</div></div>";
+  if(R.err) return h+'<div class="sr-alert">'+esc(R.err)+"</div></div>";
+  const nAct=R.recs.filter(r=>!r.wait).length;
+  h+='<div class="sr-rvmeta">آخر مراجعة '+esc(cpHM(R.at))+" · "+R.rows.length+" اتراجع · <b>"+nAct+" مقترح</b>"+(R.kz&&R.kz.warn?' · <span class="sr-t-warn">خزامى متأخرة — أرقام التبرعات ممكن تكون ناقصة</span>':"")+' <button class="btn btn-s" data-a="srReviewClose">اقفل</button></div>';
+  const m=(x,val)=>srMoney(x,val).replace(" ريال","");
+  R.rows.forEach(w=>{ const x=w.x, roas=v=>v.s>0&&v.r>0? (v.r/v.s).toFixed(2)+"x" : "—", cpa=v=>v.o>0? fnum(v.s/v.o,0) : "—";
+    h+='<div class="sr-rvrow sr-rv-'+w.tone+'"><div class="sr-ch"><b>'+esc(x.code)+'</b><span class="sr-set" title="'+esc(x.name)+'">'+esc(x.lvl==="campaign"?"CBO · "+(x.nSets||0)+" مجموعات":x.name)+'</span><span class="sr-acc">'+(x.usd?"دولار":"ريال")+"</span></div>";
+    h+='<table class="sr-rvt"><thead><tr><th></th><th>صرف</th><th>تبرعات</th><th>تكلفة التبرع</th><th>ROAS</th></tr></thead><tbody>'+
+      [["النهارده",w.v],["امبارح",w.yv],["٧ أيام",w.w]].map(r=>"<tr><td>"+r[0]+"</td><td>"+fnum(r[1].s||0,0)+"</td><td>"+fnum(Math.round(r[1].o||0),0)+"</td><td>"+cpa(r[1])+"</td><td>"+roas(r[1])+"</td></tr>").join("")+"</tbody></table>";
+    h+='<div class="sr-rvk">التارجت '+(x.tgt?m(x,x.tgt):(x.bt?"—":"أقل تكلفة"))+" · البادجت "+(x.bud?m(x,x.bud):(x.cbo?"CBO":"—"))+" · السرعة "+(x.speed==null?"—":x.speed.toFixed(2))+"</div>";
+    if(w.recs.length) w.recs.forEach(r=>{ const arm=SR.arm===r.key, busy=SR.busy[r.key];
+      h+='<div class="sr-rvrec sr-c-'+r.tone+'"><div class="sr-act"><b>'+esc(srVerb(r))+"</b> "+esc("من "+srMoney(x,r.from)+" لـ "+srMoney(x,r.to))+' <small class="sr-rvsrc">'+esc(r.src)+"</small></div>"+
+        '<div class="sr-why">'+esc(r.why)+"</div>"+
+        (r.wait? '<div class="sr-wt">⏳ '+esc(r.wait)+"</div>" : '<div class="sr-btns">'+(arm? '<button class="btn btn-p" data-a="srApply" data-k="'+esc(r.key)+'"'+(busy?" disabled":"")+">"+esc(busy?"بيتطبق…":"أيوه، طبّق على سناب")+'</button><button class="btn btn-s" data-a="srDisarm">لأ</button>'
+          : '<button class="btn btn-p" data-a="srArm" data-k="'+esc(r.key)+'">طبّق</button>')+"</div>")+"</div>"; });
+    else h+='<div class="sr-rvv">'+esc(w.verdict||"")+"</div>";
+    h+="</div>"; });
+  return h+"</div>"; }
 function srHTML(p){ srTick(); const s=SR.last, c=srCfg(), sea=srSeason(), H=srHour(), slot=srSlot(sea.k,H.h);
   let b='<div class="sr">';
   /* ١) دلوقتي */
@@ -15751,6 +15873,7 @@ function srHTML(p){ srTick(); const s=SR.last, c=srCfg(), sea=srSeason(), H=srHo
   const kz=cpKzState(), fast=cpFast(), upd=fast&&fast.at? cpHM(fast.at) : "";
   b+='<div class="sr-fresh"><span>'+esc("الصرف: "+(upd?"آخر تحديث "+upd:"مش معروف"))+(kz.t?" · "+cpKzHTML():"")+'</span><button class="btn btn-s" data-a="srRef"'+(CP.fbusy?" disabled":"")+">"+esc(CP.fbusy?"بيتحدّث…":"حدّث الأرقام")+"</button></div>";
   if(kz.warn) b+='<div class="sr-alert">التبرعات من خزامى متأخرة — أي قرار على تكلفة التبرع ممكن يكون غلط لحد ما تتحدّث.</div>';
+  if(!p.focus){ b+=srPlanHTML(); b+=srReviewHTML(); }
   if(!s){ b+='<div class="sr-empty">'+esc(!(CP.struct||[]).length?"لسه مفيش حالة الحملات — دوس «حدّث الأرقام».":"بيحمّل أرقام النهارده…")+"</div></div>"; return {t:L("مساعد سناب","Snap assistant"),b:b+srRulesHTML(c)}; }
   const act=s.recs.filter(r=>!r.wait), wt=s.recs.filter(r=>r.wait);
   const fk=p.focus||"";
@@ -18424,7 +18547,7 @@ function snapAccOpts(f){ if(f.platform==="Snapchat"&&!f.snapAcc){ const d0=snapA
   return '<option value="">— اختار —</option>'+snapAccs().map(a=>'<option value="'+E(a.account_id)+'"'+(f.snapAcc===a.account_id?" selected":"")+">"+E(a.account_name+" · "+(a.currency==="SAR"?"ريال":a.currency==="USD"?"دولار":a.currency)+" ("+a.currency+")")+"</option>").join(""); }
 /* المبالغ بتتكتب بالريال دايماً؛ على حساب الدولار بتتحول بنفس سعر camp-apply الثابت (÷ 3.75) */
 function fxTxt(f,sar){ const a=snapAcc(f),n=parseFloat(String(sar==null?"":sar).replace(/,/g,"")); if(f.platform!=="Snapchat"||!a||!(a.fx>0)||a.fx===1||!(n>0)) return ""; return "= "+(a.currency==="USD"?"$":"")+(n/a.fx).toFixed(2)+(a.currency==="USD"?"":" "+a.currency); }
-function intro(p){ const w={TikTok:"تيك توك: ابنيها على TikTok بالـ MCP (TikTok for Business connector) — نوع الحملة من سطر Sales destination في البريف: Smart+ campaign = smart_plus_* ، Manual campaign = campaign_create/adgroup_create/ad_create العادية (tamkeen-launch، «TikTok Manual campaign»). الحملة وكل Ad group وكل إعلان operation_status=DISABLE (موقوفة، ممنوع أي حاجة تشتغل أو تصرف). Auto-generated assets OFF في كل إعلان (creative_auto_add_toggle=false و creative_auto_enhancement_strategy_list فاضية) واقراها تاني. الفيديوهات بالظبط اللي في البريف بس، والـ CTA Donate now بس، ولينك كل إعلان بالـ UTM بتاعه. ما تستخدمش tool_execute لتغيير حالة أو حذف. وفي التقرير حط «شيت البناء» برضه",Snapchat:"ابنيها على Snapchat بالـ Marketing API وسيبها Paused (من غير ما تنشر)، ولو الـ API ماينفعش يبقى من Snap Ads Manager في Chrome وسيبها درافت",Meta:"ابنيها على Meta بالـ connector: الحملة وكل Ad set وكل إعلان PAUSED (أدوات الإنشاء بتحطهم ACTIVE في الدرافت: بعد الإنشاء اعمل ads_update_entity بـ status=PAUSED للحملة وكل Ad set وكل إعلان)، وبعدين انشر الدرافت (ads_activate_entity على الحملة، publish_as_active=false) وهي موقوفة واقرا الحالة تاني — لازم الكل PAUSED ومفيش حاجة تصرف. الـ Bid strategy: Highest value للفاليو و Maximize conversions للكونفرجن. حساب الإنستجرام molabi_mecca (ID 7128170673888417) في كل إعلان. البلايسمنت Facebook و Instagram بس (من غير Audience Network ولا Threads). Customer lifecycle strategy = Get conversions from all audiences (مش Acquire new customers). اقفل اختيار «Reach more people likely to respond to your ads» في كل Ad set: targeting_automation = {advantage_audience:1, individual_setting:{geo:0}} واقراه تاني (geo لازم 0)"}[p];
+function intro(p){ const w={TikTok:"تيك توك: ابنيها على TikTok بالـ MCP (TikTok for Business connector) — نوع الحملة من سطر Sales destination في البريف: Smart+ campaign = smart_plus_* ، Manual campaign = campaign_create/adgroup_create/ad_create العادية (tamkeen-launch، «TikTok Manual campaign»). الحملة وكل Ad group وكل إعلان operation_status=DISABLE (موقوفة، ممنوع أي حاجة تشتغل أو تصرف). Auto-generated assets OFF في كل إعلان (creative_auto_add_toggle=false و creative_auto_enhancement_strategy_list فاضية) واقراها تاني. الفيديوهات بالظبط اللي في البريف بس، والـ CTA Donate now بس، ولينك كل إعلان بالـ UTM بتاعه. ما تستخدمش tool_execute لتغيير حالة أو حذف. وفي التقرير حط «شيت البناء» برضه",Snapchat:"ابنيها على Snapchat بالـ Marketing API وسيبها Paused (من غير ما تنشر)، ولو الـ API ماينفعش يبقى من Snap Ads Manager في Chrome وسيبها درافت",Meta:"ابنيها على Meta باتباع BUILD.md (Phase 4: سكريبت meta_build.py الأول — dry-run وبعدين البناء — ولو وقف بـ exit 7 أو فشل كمّل بالـ connector). القواعد في الحالتين: الحملة وكل Ad set وكل إعلان PAUSED (أدوات الإنشاء بتحطهم ACTIVE في الدرافت: بعد الإنشاء اعمل ads_update_entity بـ status=PAUSED للحملة وكل Ad set وكل إعلان)، وبعدين انشر الدرافت (ads_activate_entity على الحملة، publish_as_active=false) وهي موقوفة واقرا الحالة تاني — لازم الكل PAUSED ومفيش حاجة تصرف. الـ Bid strategy: Highest value للفاليو و Maximize conversions للكونفرجن. حساب الإنستجرام molabi_mecca (ID 7128170673888417) في كل إعلان. البلايسمنت Facebook و Instagram بس (من غير Audience Network ولا Threads). Customer lifecycle strategy = Get conversions from all audiences (مش Acquire new customers). اقفل اختيار «Reach more people likely to respond to your ads» في كل Ad set: targeting_automation = {advantage_audience:1, individual_setting:{geo:0}} واقراه تاني (geo لازم 0)"}[p];
   return "اعمل الحملة دي من تمكين ادز مانجر. "+w+". ما تستناش موافقات: انطلق على طول"+(p==="Meta"?"، وممنوع أي حاجة تشتغل أو تصرف: كل حاجة PAUSED، والنشر يبقى وهي PAUSED بس (publish_as_active=false).":"، وما تنشرش ولا تفعّل حاجة.")+"\n\n"; }
 function bidText(f){ const v=f.v; if(!hasTC(f)) return v.bid||""; if(cpaCustoms(f).length) return v.bid+" ( من اسم كل Custom )"; return v.targetCost?v.bid+" ( "+v.targetCost+" SAR )":v.bid; }
 function buildBrief(f){
